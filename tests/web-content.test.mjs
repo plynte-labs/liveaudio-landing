@@ -24,8 +24,8 @@ function walkFiles(dir) {
   return results;
 }
 
-test("centralized release config sets version 1.6.5 with no stray 1.6.0 installer or sponsors links", () => {
-  assert.equal(release.version, "1.6.5");
+test("centralized release config sets version 1.6.6 with no stray 1.6.0 installer or sponsors links", () => {
+  assert.equal(release.version, "1.6.6");
   assert.match(releaseModule, /LiveAudio-Setup-\$\{LIVEAUDIO_VERSION\}\.exe/);
   assert.match(releaseModule, /CHECKSUMS_URL\s*=\s*RELEASE_LATEST_URL/);
 
