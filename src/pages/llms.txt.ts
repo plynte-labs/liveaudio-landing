@@ -35,6 +35,7 @@ Key facts:
 - Session recording: saves .srt (DaVinci Resolve-ready), .vtt, and .jsonl locally on disk.
 - Dual-consent MCP server (liveaudio-cli mcp): granular stdio server with independent Style and System consent switches; CLI archives (${WINDOWS_CLI_FILENAME}, ${LINUX_CLI_FILENAME}) contain only the CLI and ASR worker, not the desktop app.
 - Additional v1.6.5 features: Follow OpenCohost Language switch, upgraded whole-word edge-trimming Blacklist (trims phrases only at utterance edges so long sentences are not dropped) with dedicated blacklist & context-prompt switches, automatic CPU threads switch, and redesigned Advanced tab.
+- Additional v1.6.6 features: Ribbon stack order (newest line on top or below), reading-speed subtitle duration (characters ÷ reading speed, with min/max and ?min=/?max=/?cps= overlay overrides), explicit Save/Discard on every tab, and a CPU-first "Parakeet (Recommended)" profile that is the default for new installs.
 
 ## Pages
 
