@@ -8,8 +8,8 @@ import Icon from "./Icon.astro";
 import { visualCopy } from "../../i18n/visual";
 import { localizedPath, type Locale } from "../../i18n/routes";
 
-interface Props { lang: Locale; alt?: boolean; id?: string }
-const { lang, alt = false, id = "flow-h2" } = Astro.props;
+interface Props { lang: Locale; alt?: boolean; id?: string; downloadHref?: string }
+const { lang, alt = false, id = "flow-h2", downloadHref } = Astro.props;
 const { flow } = visualCopy(lang);
 ---
 
@@ -29,7 +29,7 @@ const { flow } = visualCopy(lang);
           </span>
           <h3>{s.title}</h3>
           <p>{s.body}</p>
-          <a class="btn-tertiary" href={localizedPath(lang, s.route)}>{s.linkLabel} <span aria-hidden="true">→</span></a>
+          <a class="btn-tertiary" href={s.route === "download" && downloadHref ? downloadHref : localizedPath(lang, s.route)}>{s.linkLabel} <span aria-hidden="true">→</span></a>
         </li>
       ))}
     </ol>

@@ -75,13 +75,13 @@ const jsonLd = [
       <p class="dl-lede">{copy.subheading}</p>
     </div>
 
-    <div class="container dl-console-wrap">
+    <div class="container dl-console-wrap" id="download-installer" tabindex="-1">
       <OsDetect lang={lang} />
     </div>
   </section>
 
   {/* How it works in 3 steps */}
-  <StepFlow lang={lang} alt={true} />
+  <StepFlow lang={lang} alt={true} downloadHref="#download-installer" />
 
   {/* 4 — Trust, Community & Open Source Support */}
   <section class="section" aria-labelledby="dl-trust-h2">
@@ -351,7 +351,7 @@ const jsonLd = [
         {copy.closingHeading}
       </h2>
       <p class="dl-closing-body">{copy.closingBody}</p>
-      <Button variant="primary" href="#dl-h1" label={copy.download} />
+      <Button variant="primary" href="#download-installer" label={copy.download} />
     </div>
   </section>
 
@@ -376,6 +376,7 @@ const jsonLd = [
   }
   .dl-console-wrap {
     margin-top: var(--space-8);
+    scroll-margin-block-start: var(--space-11);
   }
 
   .dl-section-heading {

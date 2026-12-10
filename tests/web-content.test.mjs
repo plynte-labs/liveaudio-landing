@@ -72,6 +72,16 @@ test("download copy uses centralized installer and does not claim standalone", (
   assert.match(read("src/i18n/pages/download.ts"), /WINDOWS_INSTALLER_FILENAME/);
 });
 
+test("the download page's install step jumps to the installer controls", () => {
+  const page = read("src/components/DownloadPage.astro");
+  const flow = read("src/components/visual/StepFlow.astro");
+  const fragment = page.match(/<StepFlow\b[^>]*\bdownloadHref="#([^"]+)"/)?.[1];
+  assert.ok(fragment, "Install step must use a same-page fragment instead of reloading Downloads");
+  const installerControls = page.match(/<div\b[^>]*\bid="([^"]+)"[^>]*>\s*<OsDetect\b/)?.[1];
+  assert.equal(fragment, installerControls, "The fragment must land at the installer controls");
+  assert.match(flow, /s\.route === "download" && downloadHref\s*\? downloadHref\s*:\s*localizedPath\(lang, s\.route\)/);
+});
+
 test("copy does not guarantee first-run-only internet or universal latency", () => {
   excludes(content, /internet (?:is )?(?:needed|required) only|internet solo (?:en|la)|well under a second|sub-second to about one second/i);
 });
