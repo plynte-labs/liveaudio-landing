@@ -1,0 +1,632 @@
+---
+/**
+ * BenchmarkMatrix — Firsthand es_media benchmark + engine/hardware reference matrix.
+ *
+ * Pure Astro, zero React, zero client JS. Bilingual (EN / ES).
+ * Every figure and capability is traced strictly to src/i18n/pages/docs.ts
+ * and src/i18n/pages/download.ts:
+ *   - es_media clip: Parakeet-TDT 0.6B v3 DirectML 501 ms (WER 0.189),
+ *     Parakeet-TDT 0.6B v3 CPU int8 1390 ms (~2x faster than Whisper small),
+ *     Whisper small CPU 2877 ms.
+ *   - Disk: 250 MB app + ~500 MB-1.5 GB per cached model; RAM: 4 GB min (8 GB+ rec).
+ *   - OS: Windows 10/11 x64 (.exe) & Linux x86_64 (.AppImage / .deb). No macOS.
+ *
+ * Responsive layout mirrors ComparisonPage.astro:
+ *   - Desktop (>=768px): semantic .vs-table inside an overflow-x scroll box.
+ *   - Mobile (<768px): stacked semantic cards (display:none on desktop, zero aria-hidden bugs).
+ */
+import type { Locale } from "../i18n/routes";
+import { LIVEAUDIO_TAG } from "../config/release";
+
+interface Props {
+  lang?: Locale;
+  alt?: boolean;
+}
+
+const { lang = "en", alt = false } = Astro.props;
+
+interface BenchmarkRow {
+  engine: string;
+  backend: string;
+  timeMs: string;
+  barPct: number;
+  highlight?: "best" | "default";
+  badge?: string;
+  metric: string;
+  hallucinations: string;
+}
+
+interface EngineRefRow {
+  dimension: string;
+  parakeet: string;
+  whisper: string;
+}
+
+interface BenchmarkCopy {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  benchHeading: string;
+  benchCaption: string;
+  benchCols: [string, string, string, string];
+  benchRows: BenchmarkRow[];
+  caveatFlag: string;
+  caveatBody: string;
+  refHeading: string;
+  refCaption: string;
+  refCols: [string, string, string];
+  refRows: EngineRefRow[];
+}
+
+const COPY: Record<Locale, BenchmarkCopy> = {
+  en: {
+    eyebrow: `// firsthand benchmarks · ${LIVEAUDIO_TAG}`,
+    heading: "Measured local ASR speed and engine reference.",
+    intro:
+      "Side-by-side measurements from the es_media test clip plus hardware, language, and storage reference for both local engines bundled in LiveAudio (100% native Rust + ONNX Runtime, zero Python).",
+    benchHeading: "Measured es_media clip comparison",
+    benchCaption:
+      "Firsthand es_media benchmark comparing NVIDIA Parakeet-TDT 0.6B v3 on GPU DirectML and CPU int8 against Whisper small on CPU.",
+    benchCols: [
+      "Engine & backend",
+      "Measured time (es_media)",
+      "Relative speed / accuracy",
+      "Silence hallucinations",
+    ],
+    benchRows: [
+      {
+        engine: "NVIDIA Parakeet-TDT 0.6B v3",
+        backend: "ONNX Runtime · GPU DirectML (Windows DX12)",
+        timeMs: "501 ms",
+        barPct: 17.4,
+        highlight: "best",
+        badge: "fastest measured",
+        metric: "WER 0.189 · ~5.7× faster than Whisper small CPU",
+        hallucinations: "Near-zero (transducer emits blank on silence/noise)",
+      },
+      {
+        engine: "NVIDIA Parakeet-TDT 0.6B v3",
+        backend: "ONNX Runtime · CPU int8 · auto CPU threads",
+        timeMs: "1390 ms",
+        barPct: 48.3,
+        highlight: "default",
+        badge: "default profile",
+        metric: "~2× faster on CPU than Whisper small · 4-thread laptop ready",
+        hallucinations: "Near-zero (transducer emits blank on silence/noise)",
+      },
+      {
+        engine: "Whisper small",
+        backend: "ONNX Runtime · CPU",
+        timeMs: "2877 ms",
+        barPct: 100,
+        metric: "CPU baseline (1×) · multilingual & translate-to-English",
+        hallucinations: "Can emit phantom phrases in silence (mitigated via edge-trimming Blacklist)",
+      },
+    ],
+    caveatFlag: "methodology & variance",
+    caveatBody:
+      "Measured on the es_media benchmark clip. Real-world caption latency depends on speech segmentation (silence_timeout and max_chunk_duration), chosen model, CPU/GPU hardware, and overall system load.",
+    refHeading: "Engine & hardware reference matrix",
+    refCaption:
+      "Technical reference comparing NVIDIA Parakeet-TDT 0.6B v3 and Whisper models in LiveAudio across backends, languages, disk cache, RAM, and OS support.",
+    refCols: ["Specification", "NVIDIA Parakeet-TDT 0.6B v3", "Whisper (tiny / base / small / turbo)"],
+    refRows: [
+      {
+        dimension: "Execution backends",
+        parakeet: "ONNX Runtime (CPU int8, Windows DirectML GPU) · zero Python",
+        whisper: "ONNX Runtime (CPU, Windows DirectML) + opt-in NVIDIA CUDA 12.8 (CTranslate2 with automatic ONNX fallback)",
+      },
+      {
+        dimension: "Recommended use & languages",
+        parakeet: "Recommended default for English & Spanish; built-in Parakeet (Recommended) CPU-first profile",
+        whisper: "Additional languages, translate-to-English mode, and custom Whisper context prompts",
+      },
+      {
+        dimension: "Cached model disk size",
+        parakeet: "Within ~500 MB–1.5 GB per cached model (+ 250 MB app); SHA-256 verified on demand",
+        whisper: "tiny ~150 MB · base ~300 MB · small ~480 MB · turbo ~1.5 GB (~500 MB–1.5 GB typical cached range)",
+      },
+      {
+        dimension: "RAM & CPU guidance",
+        parakeet: "4 GB minimum RAM (8 GB+ recommended); smooth on 4-thread CPU-only laptops with auto_cpu_threads",
+        whisper: "4 GB minimum RAM (8 GB+ recommended); tiny/base fit modest CPUs, turbo is best with DirectML or optional CUDA GPU",
+      },
+      {
+        dimension: "Supported platforms",
+        parakeet: "Windows 10/11 x64 (.exe, WASAPI loopback) & Linux x86_64 (.AppImage / .deb, PipeWire/PulseAudio + ALSA). No macOS.",
+        whisper: "Windows 10/11 x64 (.exe, WASAPI loopback) & Linux x86_64 (.AppImage / .deb, PipeWire/PulseAudio + ALSA). No macOS.",
+      },
+    ],
+  },
+
+  es: {
+    eyebrow: `// benchmarks medidos · ${LIVEAUDIO_TAG}`,
+    heading: "Rendimiento ASR local medido y matriz de motores.",
+    intro:
+      "Mediciones de primera mano sobre el clip de prueba es_media junto con la referencia de hardware, idiomas y disco para ambos motores locales de LiveAudio (100% Rust nativo + ONNX Runtime, cero Python).",
+    benchHeading: "Comparativa medida en el clip es_media",
+    benchCaption:
+      "Benchmark medido en es_media comparando NVIDIA Parakeet-TDT 0.6B v3 en GPU DirectML y CPU int8 frente a Whisper small en CPU.",
+    benchCols: [
+      "Motor y backend",
+      "Tiempo medido (es_media)",
+      "Velocidad relativa / precisión",
+      "Alucinaciones en silencio",
+    ],
+    benchRows: [
+      {
+        engine: "NVIDIA Parakeet-TDT 0.6B v3",
+        backend: "ONNX Runtime · GPU DirectML (Windows DX12)",
+        timeMs: "501 ms",
+        barPct: 17.4,
+        highlight: "best",
+        badge: "más rápido medido",
+        metric: "WER 0.189 · ~5.7× más rápido que Whisper small en CPU",
+        hallucinations: "Casi cero (el transductor emite blanco en silencio o ruido)",
+      },
+      {
+        engine: "NVIDIA Parakeet-TDT 0.6B v3",
+        backend: "ONNX Runtime · CPU int8 · hilos automáticos",
+        timeMs: "1390 ms",
+        barPct: 48.3,
+        highlight: "default",
+        badge: "perfil predeterminado",
+        metric: "~2× más rápido en CPU que Whisper small · fluido en 4 hilos",
+        hallucinations: "Casi cero (el transductor emite blanco en silencio o ruido)",
+      },
+      {
+        engine: "Whisper small",
+        backend: "ONNX Runtime · CPU",
+        timeMs: "2877 ms",
+        barPct: 100,
+        metric: "Referencia CPU (1×) · multilingüe y traducción al inglés",
+        hallucinations: "Puede inventar frases en silencio (mitigado con Blacklist por bordes)",
+      },
+    ],
+    caveatFlag: "metodología y variabilidad",
+    caveatBody:
+      "Medido sobre el clip de referencia es_media. La latencia real de los subtítulos depende de la segmentación de voz (silence_timeout y max_chunk_duration), el modelo elegido, el hardware de CPU/GPU y la carga del sistema.",
+    refHeading: "Matriz de referencia de motores y hardware",
+    refCaption:
+      "Referencia técnica que compara NVIDIA Parakeet-TDT 0.6B v3 y los modelos Whisper en LiveAudio por backends, idiomas, disco en caché, RAM y sistemas soportados.",
+    refCols: ["Especificación", "NVIDIA Parakeet-TDT 0.6B v3", "Whisper (tiny / base / small / turbo)"],
+    refRows: [
+      {
+        dimension: "Backends de ejecución",
+        parakeet: "ONNX Runtime (CPU int8, GPU DirectML en Windows) · cero Python",
+        whisper: "ONNX Runtime (CPU, DirectML en Windows) + NVIDIA CUDA 12.8 opcional (CTranslate2 con respaldo automático a ONNX)",
+      },
+      {
+        dimension: "Uso recomendado e idiomas",
+        parakeet: "Opción recomendada para español e inglés; perfil predeterminado Parakeet (Recomendado) enfocado en CPU",
+        whisper: "Otros idiomas, modo traducir al inglés y prompts de contexto personalizados para Whisper",
+      },
+      {
+        dimension: "Espacio en disco por modelo",
+        parakeet: "Dentro del rango ~500 MB–1.5 GB por modelo en caché (+ 250 MB de app); descarga SHA-256 bajo demanda",
+        whisper: "tiny ~150 MB · base ~300 MB · small ~480 MB · turbo ~1.5 GB (rango típico ~500 MB–1.5 GB)",
+      },
+      {
+        dimension: "RAM y guía de CPU",
+        parakeet: "4 GB de RAM mínimo (8 GB+ recomendados); fluido en portátiles solo CPU de 4 hilos con auto_cpu_threads",
+        whisper: "4 GB de RAM mínimo (8 GB+ recomendados); tiny/base encajan en CPU modestas, turbo rinde mejor con DirectML o CUDA opcional",
+      },
+      {
+        dimension: "Plataformas soportadas",
+        parakeet: "Windows 10/11 x64 (.exe, loopback WASAPI) y Linux x86_64 (.AppImage / .deb, PipeWire/PulseAudio + ALSA). Sin macOS.",
+        whisper: "Windows 10/11 x64 (.exe, loopback WASAPI) y Linux x86_64 (.AppImage / .deb, PipeWire/PulseAudio + ALSA). Sin macOS.",
+      },
+    ],
+  },
+};
+
+const copy = COPY[lang];
+---
+
+<section
+  id="benchmarks"
+  class:list={["section", { "section-alt": alt }, "bm-section"]}
+  aria-labelledby="bm-h2"
+>
+  <div class="container">
+    <header class="bm-head">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="bm-h2" class="bm-heading">{copy.heading}</h2>
+      <p class="bm-intro">{copy.intro}</p>
+    </header>
+
+    <!-- Part 1: Measured es_media benchmark -->
+    <div class="bm-block">
+      <h3 class="bm-subhead">{copy.benchHeading}</h3>
+
+      <!-- Desktop table (>=768px) -->
+      <div class="bm-scroll">
+        <table class="vs-table bm-table">
+          <caption class="bm-sr-only">{copy.benchCaption}</caption>
+          <thead>
+            <tr>
+              {copy.benchCols.map((col) => <th scope="col">{col}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              copy.benchRows.map((row) => (
+                <tr class:list={[{ "bm-row-highlight": Boolean(row.highlight) }]}>
+                  <th scope="row" class="bm-engine-cell">
+                    <span class="bm-engine-name">{row.engine}</span>
+                    <span class="bm-engine-sub">{row.backend}</span>
+                    {row.badge && (
+                      <span
+                        class:list={[
+                          "pill bm-badge",
+                          row.highlight === "best" ? "pill-green" : "",
+                        ]}
+                      >
+                        {row.badge}
+                      </span>
+                    )}
+                  </th>
+                  <td class="bm-time-cell">
+                    <span
+                      class:list={[
+                        "bm-time-val mono",
+                        { "bm-time-fast": Boolean(row.highlight) },
+                      ]}
+                    >
+                      {row.timeMs}
+                    </span>
+                    <span class="bm-bar-track" aria-hidden="true">
+                      <span
+                        class:list={[
+                          "bm-bar-fill",
+                          { "bm-bar-fast": Boolean(row.highlight) },
+                        ]}
+                        style={`width: ${row.barPct}%`}
+                      />
+                    </span>
+                  </td>
+                  <td class="bm-text-cell">{row.metric}</td>
+                  <td class="bm-text-cell">{row.hallucinations}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile stacked cards (<768px) -->
+      <div class="bm-cards">
+        {
+          copy.benchRows.map((row) => (
+            <article
+              class:list={[
+                "bm-card",
+                { "bm-card-highlight": Boolean(row.highlight) },
+              ]}
+            >
+              <header class="bm-card-head">
+                <span class="bm-engine-name">{row.engine}</span>
+                <span class="bm-engine-sub">{row.backend}</span>
+                {row.badge && (
+                  <span
+                    class:list={[
+                      "pill bm-badge",
+                      row.highlight === "best" ? "pill-green" : "",
+                    ]}
+                  >
+                    {row.badge}
+                  </span>
+                )}
+              </header>
+              <dl class="bm-card-list">
+                <div class="bm-card-row">
+                  <dt>{copy.benchCols[1]}</dt>
+                  <dd>
+                    <span
+                      class:list={[
+                        "bm-time-val mono",
+                        { "bm-time-fast": Boolean(row.highlight) },
+                      ]}
+                    >
+                      {row.timeMs}
+                    </span>
+                    <span class="bm-bar-track" aria-hidden="true">
+                      <span
+                        class:list={[
+                          "bm-bar-fill",
+                          { "bm-bar-fast": Boolean(row.highlight) },
+                        ]}
+                        style={`width: ${row.barPct}%`}
+                      />
+                    </span>
+                  </dd>
+                </div>
+                <div class="bm-card-row">
+                  <dt>{copy.benchCols[2]}</dt>
+                  <dd>{row.metric}</dd>
+                </div>
+                <div class="bm-card-row">
+                  <dt>{copy.benchCols[3]}</dt>
+                  <dd>{row.hallucinations}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+
+      <!-- Explicit methodology & hardware variance caveat (amber operator semantic) -->
+      <aside class="bm-caveat" aria-label={copy.caveatFlag}>
+        <span class="pill pill-amber">{copy.caveatFlag}</span>
+        <p class="bm-caveat-body">{copy.caveatBody}</p>
+      </aside>
+    </div>
+
+    <!-- Part 2: Engine & Hardware Reference Matrix -->
+    <div class="bm-block">
+      <h3 class="bm-subhead">{copy.refHeading}</h3>
+
+      <!-- Desktop table (>=768px) -->
+      <div class="bm-scroll">
+        <table class="vs-table bm-table">
+          <caption class="bm-sr-only">{copy.refCaption}</caption>
+          <thead>
+            <tr>
+              <th scope="col" class="bm-dim-head">{copy.refCols[0]}</th>
+              <th scope="col" class="vs-col-self">{copy.refCols[1]}</th>
+              <th scope="col">{copy.refCols[2]}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              copy.refRows.map((row) => (
+                <tr>
+                  <th scope="row" class="bm-dim-cell">
+                    {row.dimension}
+                  </th>
+                  <td class="vs-col-self bm-text-cell">{row.parakeet}</td>
+                  <td class="bm-text-cell">{row.whisper}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile stacked cards (<768px) -->
+      <div class="bm-cards">
+        {
+          copy.refRows.map((row) => (
+            <article class="bm-card">
+              <header class="bm-card-head">
+                <span class="bm-engine-name">{row.dimension}</span>
+              </header>
+              <dl class="bm-card-list">
+                <div class="bm-card-row bm-card-row-self">
+                  <dt>{copy.refCols[1]}</dt>
+                  <dd>{row.parakeet}</dd>
+                </div>
+                <div class="bm-card-row">
+                  <dt>{copy.refCols[2]}</dt>
+                  <dd>{row.whisper}</dd>
+                </div>
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .bm-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .bm-head {
+    max-width: var(--measure);
+    margin-bottom: var(--space-7);
+  }
+  .bm-heading {
+    font-size: var(--text-2xl);
+    margin: var(--space-3) 0 var(--space-4);
+  }
+  .bm-intro {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .bm-block + .bm-block {
+    margin-top: var(--space-9);
+  }
+  .bm-subhead {
+    font-size: var(--text-lg);
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-strong);
+  }
+
+  /* Desktop scroll container (hidden on mobile; cards shown on mobile) */
+  .bm-scroll {
+    display: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface-2);
+  }
+  @media (min-width: 768px) {
+    .bm-scroll {
+      display: block;
+    }
+  }
+
+  .bm-table {
+    font-size: var(--text-xs);
+  }
+  .bm-table thead th {
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+    letter-spacing: 0.06em;
+  }
+  .bm-row-highlight {
+    background: var(--color-green-faint);
+  }
+  .bm-engine-cell {
+    text-transform: none;
+    font-family: var(--font-sans);
+    vertical-align: top;
+    min-width: 14rem;
+  }
+  .bm-engine-name {
+    display: block;
+    font-weight: 700;
+    font-size: var(--text-sm);
+    color: var(--color-text-strong);
+  }
+  .bm-engine-sub {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .bm-badge {
+    margin-top: var(--space-2);
+  }
+
+  .bm-time-cell {
+    vertical-align: top;
+    min-width: 9rem;
+  }
+  .bm-time-val {
+    display: block;
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--color-amber);
+  }
+  .bm-time-fast {
+    color: var(--color-green);
+  }
+  .bm-bar-track {
+    display: block;
+    width: 100%;
+    max-width: 140px;
+    height: 6px;
+    margin-top: var(--space-2);
+    border-radius: 9999px;
+    background: var(--color-border);
+    overflow: hidden;
+  }
+  .bm-bar-fill {
+    display: block;
+    height: 100%;
+    border-radius: 9999px;
+    background: var(--color-amber);
+  }
+  .bm-bar-fast {
+    background: var(--color-green);
+  }
+
+  .bm-text-cell {
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .bm-dim-head {
+    min-width: 11rem;
+  }
+  .bm-dim-cell {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-strong);
+    text-transform: none;
+    vertical-align: top;
+    white-space: nowrap;
+  }
+
+  /* Mobile stacked cards (<768px) */
+  .bm-cards {
+    display: grid;
+    gap: var(--space-4);
+  }
+  @media (min-width: 768px) {
+    .bm-cards {
+      display: none;
+    }
+  }
+  .bm-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface-2);
+    overflow: hidden;
+  }
+  .bm-card-highlight {
+    border-left: 2px solid var(--color-neon);
+    background: var(--color-green-faint);
+  }
+  .bm-card-head {
+    padding: var(--space-4) var(--space-5);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+  .bm-card-list {
+    margin: 0;
+    padding: 0;
+  }
+  .bm-card-row {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+  .bm-card-row:last-child {
+    border-bottom: 0;
+  }
+  .bm-card-row-self {
+    background: var(--color-green-faint);
+    border-left: 2px solid var(--color-neon);
+  }
+  .bm-card-row dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+  .bm-card-row dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+
+  /* Methodology caveat (amber warn/verify/timing semantic) */
+  .bm-caveat {
+    margin-top: var(--space-5);
+    padding: var(--space-4) var(--space-5);
+    border: 1px solid var(--color-amber);
+    border-radius: var(--radius);
+    background: var(--color-amber-faint);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+  .bm-caveat-body {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    max-width: var(--measure);
+  }
+</style>

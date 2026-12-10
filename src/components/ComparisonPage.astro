@@ -25,6 +25,7 @@
  */
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
+import BenchmarkMatrix from "./BenchmarkMatrix.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
 import { organizationWebSite, softwareApplication } from "../i18n/jsonld";
 import { vsCopy, type VsState } from "../i18n/pages/vs.ts";
@@ -71,8 +72,8 @@ const stateLabel = STATE_LABEL[lang];
   jsonLd={jsonLd}
   transport={true}
 >
-  <!-- Intro: mono eyebrow + the page's single answer-first H1 -->
-  <section class="section section-glow" aria-labelledby="vs-h1">
+  <!-- Compact hero: mono eyebrow + single answer-first H1 -->
+  <section class="section section-glow vs-hero" aria-labelledby="vs-h1">
     <div class="container">
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="vs-h1" class="vs-heading">{copy.heading}</h1>
@@ -147,11 +148,11 @@ const stateLabel = STATE_LABEL[lang];
       </div>
 
       <!-- MOBILE (<768px): one stacked card per competitor (same data + glyphs).
-           Reads top-to-bottom, never scrolls sideways. This is a VISUAL twin of
-           the table, so it is aria-hidden — the screen reader hears the real
-           <table> above (its <caption> + the per-cell sr-only state labels carry
-           the full accessible comparison), never the comparison twice. -->
-      <div class="vs-cards" aria-hidden="true">
+           Reads top-to-bottom, never scrolls sideways. Exposed to assistive tech
+           when mobile is active because .vs-scroll is display:none below 768px
+           (and .vs-cards is display:none at >=768px), so screen readers announce
+           only the active layout and never read the comparison twice. -->
+      <div class="vs-cards">
         {
           copy.columns.map((col, ci) => (
             <article
@@ -180,9 +181,11 @@ const stateLabel = STATE_LABEL[lang];
                       >
                         <span
                           class:list={["vs-glyph", STATE_CLASS[cell.state]]}
+                          aria-hidden="true"
                         >
                           {GLYPH[cell.state]}
                         </span>
+                        <span class="vs-sr-only">{stateLabel[cell.state]}:</span>
                         <span class="vs-card-note">{cell.note}</span>
                       </dd>
                     </div>
@@ -212,6 +215,33 @@ const stateLabel = STATE_LABEL[lang];
     </div>
   </section>
 
+  <!-- Firsthand es_media benchmarks & engine/hardware reference matrix -->
+  <BenchmarkMatrix lang={lang} alt={true} />
+
+  <!-- Deep-dive use case & alternative guides -->
+  <section class="section" aria-labelledby="vs-guides-h2">
+    <div class="container">
+      <p class="eyebrow">{copy.guidesEyebrow}</p>
+      <h2 id="vs-guides-h2" class="section-heading">{copy.guidesHeading}</h2>
+      <ul class="vs-guides-grid" role="list">
+        {
+          copy.guides.map((guide) => (
+            <li>
+              <a
+                class="card vs-guide-card"
+                href={localizedPath(lang, guide.route)}
+              >
+                <span class="vs-guide-title">{guide.label}</span>
+                <span class="vs-guide-desc">{guide.desc}</span>
+                <span class="btn-tertiary vs-guide-arrow" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
   <!-- Closing Download module -->
   <section class="section section-glow" aria-labelledby="vs-closing-h2">
     <div class="container closing">
@@ -232,25 +262,28 @@ const stateLabel = STATE_LABEL[lang];
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
   }
 
-  /* Intro */
+  /* Compact hero so the comparison table / cards start above the fold */
+  .vs-hero {
+    padding-block: clamp(2rem, 4.5vh, 3rem) var(--space-6);
+  }
   .vs-heading {
     font-size: var(--text-3xl);
-    margin: var(--space-3) 0 var(--space-5);
-    max-width: 18ch;
+    margin: var(--space-3) 0 var(--space-4);
+    max-width: 24ch;
   }
   .vs-intro {
     color: var(--color-text);
     max-width: var(--measure);
   }
 
-  /* Table section rhythm (matches .section without the glow stacking) */
+  /* Table section rhythm — immediately follows the compact hero */
   .vs-section {
-    padding-block: clamp(3rem, 7vh, 5rem) var(--section-pad);
+    padding-block: var(--space-5) var(--section-pad);
     position: relative;
   }
   .vs-table-caption {
@@ -274,7 +307,6 @@ const stateLabel = STATE_LABEL[lang];
     overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    -webkit-overflow-scrolling: touch;
   }
   @media (min-width: 768px) {
     .vs-scroll {
@@ -436,6 +468,54 @@ const stateLabel = STATE_LABEL[lang];
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
+  }
+
+  /* Deep-dive guides grid */
+  .vs-guides-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 768px) {
+    .vs-guides-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .vs-guides-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .vs-guide-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .vs-guide-card:hover {
+    text-decoration: none;
+  }
+  .vs-guide-title {
+    color: var(--color-text-strong);
+    font-weight: 700;
+    font-size: var(--text-base);
+  }
+  .vs-guide-card:hover .vs-guide-title {
+    color: var(--color-green);
+  }
+  .vs-guide-desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .vs-guide-arrow {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-sm);
   }
 
   /* Closing module (mirrors LandingPage closing) */

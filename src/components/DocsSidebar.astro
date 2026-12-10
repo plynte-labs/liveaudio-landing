@@ -34,7 +34,10 @@ const nav = getDocsNav(lang).map((item) => ({
 }));
 ---
 
-<nav class="docs-nav" aria-label="Documentation sections">
+<nav
+  class="docs-nav"
+  aria-label={lang === "es" ? "Secciones de documentación" : "Documentation sections"}
+>
   <ul class="docs-nav-list" role="list">
     {
       nav.map((item) => {

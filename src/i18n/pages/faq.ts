@@ -34,12 +34,12 @@ export interface FaqPageCopy {
 }
 
 const en: FaqPageCopy = {
-  title: "LiveAudio FAQ — local Parakeet-TDT & Whisper captions for OBS",
+  title: "OBS Local Live Captions FAQ (Parakeet & Whisper) — LiveAudio",
   description:
-    "Answers about LiveAudio: zero desktop data collection, NVIDIA Parakeet-TDT & Whisper on CPU/GPU, Windows & Linux loopback, free MIT license, hallucinations, and how it compares to cloud APIs and OBS plugins.",
+    "FAQ on local OBS live captions with LiveAudio: zero app data, CPU-only laptops, Linux .AppImage/.deb loopback, NVIDIA Parakeet-TDT vs Whisper, and MIT.",
   eyebrow: "// faq",
-  heading: "Answers about local, free, real-time captions.",
-  lede: `Short, source-backed answers to the questions people ask before downloading LiveAudio ${LIVEAUDIO_TAG}.`,
+  heading: "OBS local live captions FAQ: privacy, Linux, CPU, and accuracy.",
+  lede: `Direct answers about running local OBS live captions with LiveAudio ${LIVEAUDIO_TAG} on Windows and Linux — covering privacy, CPU-only laptops, latency, and hallucinations.`,
   items: [
     {
       question: "Is it really 100% local?",
@@ -69,7 +69,7 @@ const en: FaqPageCopy = {
     {
       question: "What's the latency?",
       answer:
-        "Latency depends on speech segmentation, the chosen model (Parakeet-TDT vs Whisper), your hardware, and system load. Profiles let you tune the balance between responsiveness and accuracy for your setup.",
+        "On the es_media benchmark clip, NVIDIA Parakeet-TDT 0.6B v3 measured 1390 ms on CPU int8 and 501 ms on GPU DirectML (WER 0.189), compared with 2877 ms for Whisper small on CPU (~2× faster on CPU). Real-world caption latency still depends on speech segmentation, the chosen model, your CPU/GPU hardware, audio cadence, and system load; profiles let you tune responsiveness for your setup.",
     },
     {
       question:
@@ -96,12 +96,12 @@ const en: FaqPageCopy = {
 };
 
 const es: FaqPageCopy = {
-  title: "Preguntas frecuentes de LiveAudio — subtítulos locales Parakeet-TDT y Whisper para OBS",
+  title: "Preguntas frecuentes sobre subtítulos locales para OBS",
   description:
-    "Respuestas sobre LiveAudio: cero recolección de datos en la app, NVIDIA Parakeet-TDT y Whisper en CPU/GPU, loopback en Windows y Linux, licencia MIT, alucinaciones y diferencias frente a APIs en la nube y plugins de OBS.",
+    "Respuestas sobre subtítulos locales para OBS con LiveAudio: cero datos, CPU sin GPU, Linux .AppImage/.deb, NVIDIA Parakeet-TDT, Whisper y licencia MIT.",
   eyebrow: "// preguntas frecuentes",
-  heading: "Respuestas sobre subtítulos locales, gratuitos y en tiempo real.",
-  lede: `Respuestas breves y verificables a las preguntas habituales antes de descargar LiveAudio ${LIVEAUDIO_TAG}.`,
+  heading: "Preguntas frecuentes sobre subtítulos locales en vivo para OBS.",
+  lede: `Respuestas directas sobre subtítulos locales en vivo para OBS con LiveAudio ${LIVEAUDIO_TAG} en Windows y Linux: privacidad, equipos sin GPU, latencia y alucinaciones.`,
   items: [
     {
       question: "¿De verdad es 100% local?",
@@ -131,7 +131,7 @@ const es: FaqPageCopy = {
     {
       question: "¿Cuál es la latencia?",
       answer:
-        "La latencia depende de la segmentación de voz, el modelo elegido (Parakeet-TDT o Whisper), tu hardware y la carga del sistema. Los perfiles permiten ajustar el equilibrio entre respuesta y precisión.",
+        "En el clip de referencia es_media, NVIDIA Parakeet-TDT 0.6B v3 midió 1390 ms en CPU int8 y 501 ms en GPU DirectML (WER 0.189), frente a 2877 ms de Whisper small en CPU (~2× más rápido en CPU). La latencia real sigue dependiendo de la segmentación de voz, el modelo elegido, tu hardware de CPU/GPU, el ritmo del habla y la carga del sistema; los perfiles permiten equilibrar respuesta y precisión.",
     },
     {
       question:

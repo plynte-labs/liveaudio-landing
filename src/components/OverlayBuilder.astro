@@ -1,0 +1,1406 @@
+---
+/**
+ * OverlayBuilder — Interactive OBS Overlay Theme Customizer & URL Builder.
+ *
+ * Pure Astro + scoped CSS + vanilla <script> (zero React, zero external deps).
+ * Bilingual (EN / ES). Every theme name, port default, and query parameter
+ * matches src/i18n/pages/docs.ts & src/i18n/pages/obs-setup.ts:
+ *   - 7 themes: default, karaoke, neon, minimal, bold, rgb, typewriter
+ *   - Base URL: http://127.0.0.1:<port>/overlay (default port 8765)
+ *   - v1.6.6 overrides: ?cps=<chars/sec>&min=<sec>&max=<sec> (emitted only when non-default)
+ *   - v1.6.6 Ribbon stack order: newest line on top vs. newest line below
+ */
+import type { Locale } from "../i18n/routes";
+import { LIVEAUDIO_TAG } from "../config/release";
+
+interface Props {
+  lang?: Locale;
+  alt?: boolean;
+}
+
+const { lang = "en", alt = false } = Astro.props;
+
+type ThemeId =
+  | "default"
+  | "karaoke"
+  | "neon"
+  | "minimal"
+  | "bold"
+  | "rgb"
+  | "typewriter";
+
+type BackdropId = "game" | "webcam" | "ide";
+
+interface ThemeOption {
+  id: ThemeId;
+  label: string;
+  desc: string;
+}
+
+interface BackdropOption {
+  id: BackdropId;
+  label: string;
+}
+
+interface OverlayBuilderCopy {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  stageLabel: string;
+  backdropLegend: string;
+  backdrops: BackdropOption[];
+  themeLegend: string;
+  themes: ThemeOption[];
+  textLegend: string;
+  newestLabel: string;
+  newestDefault: string;
+  previousLabel: string;
+  previousDefault: string;
+  ribbonLegend: string;
+  ribbonBottom: string;
+  ribbonTop: string;
+  timingLegend: string;
+  portLabel: string;
+  portHint: string;
+  cpsLabel: string;
+  minLabel: string;
+  maxLabel: string;
+  resetLabel: string;
+  durationPrefix: string;
+  charsUnit: string;
+  cpsUnit: string;
+  secUnit: string;
+  urlLabel: string;
+  copyLabel: string;
+  copiedLabel: string;
+  copyFailedLabel: string;
+  urlNote: string;
+  liveTag: string;
+  prevTag: string;
+  newTag: string;
+}
+
+const DEFAULTS = {
+  port: 8765,
+  cps: 18,
+  min: 2,
+  max: 8,
+  theme: "default" as ThemeId,
+  backdrop: "game" as BackdropId,
+  order: "bottom" as "bottom" | "top",
+};
+
+const COPY: Record<Locale, OverlayBuilderCopy> = {
+  en: {
+    eyebrow: `// interactive studio · ${LIVEAUDIO_TAG}`,
+    heading: "Preview OBS overlay themes & build your URL.",
+    intro:
+      "Test all 7 built-in LiveAudio themes across different stream backdrops, inspect v1.6.6 Ribbon stack order, and generate an OBS Browser Source URL with custom reading-speed duration overrides.",
+    stageLabel: "Live OBS caption preview canvas",
+    backdropLegend: "Stream backdrop",
+    backdrops: [
+      { id: "game", label: "Dark Game HUD" },
+      { id: "webcam", label: "Bright Webcam" },
+      { id: "ide", label: "Code IDE" },
+    ],
+    themeLegend: "Built-in OBS theme (7 styles)",
+    themes: [
+      {
+        id: "default",
+        label: "default",
+        desc: "White text on a semi-transparent black background with a soft fade.",
+      },
+      {
+        id: "karaoke",
+        label: "karaoke",
+        desc: "Staggered word pop-in; bright yellow text with a crisp black outline.",
+      },
+      {
+        id: "neon",
+        label: "neon",
+        desc: "Cyan glow, uppercase, and wide letter-spacing for dark scenes.",
+      },
+      {
+        id: "minimal",
+        label: "minimal",
+        desc: "No background box, subtle fade for streams with custom overlays.",
+      },
+      {
+        id: "bold",
+        label: "bold",
+        desc: "High-contrast thick typography with strong on-screen presence.",
+      },
+      {
+        id: "rgb",
+        label: "rgb",
+        desc: "Each word takes a distinct high-contrast rainbow color.",
+      },
+      {
+        id: "typewriter",
+        label: "typewriter",
+        desc: "Monospaced captions typing in with a blinking terminal cursor.",
+      },
+    ],
+    textLegend: "Sample caption lines",
+    newestLabel: "Newest caption line",
+    newestDefault: "Welcome to the stream — local Rust captions are live in OBS.",
+    previousLabel: "Previous line (Ribbon history)",
+    previousDefault: "Audio check passed with NVIDIA Parakeet-TDT on CPU.",
+    ribbonLegend: "v1.6.6 Ribbon stack order",
+    ribbonBottom: "Newest line below",
+    ribbonTop: "Newest line on top",
+    timingLegend: "v1.6.6 Reading-speed duration & port",
+    portLabel: "WebSocket / overlay port",
+    portHint: "Default 8765 (fallback range 8765–8774)",
+    cpsLabel: "Reading speed (cps)",
+    minLabel: "Min seconds (min)",
+    maxLabel: "Max seconds (max)",
+    resetLabel: "Reset defaults",
+    durationPrefix: "Display time",
+    charsUnit: "chars",
+    cpsUnit: "cps",
+    secUnit: "s",
+    urlLabel: "Generated OBS Browser Source URL",
+    copyLabel: "Copy OBS URL",
+    copiedLabel: "OBS URL copied to clipboard.",
+    copyFailedLabel: "Select the URL above to copy manually.",
+    urlNote:
+      "Note: Theme and Ribbon stack order are selected inside LiveAudio's Style and Subtitles tabs (applied live without refreshing OBS), while ?cps=, ?min=, and ?max= override reading-speed duration directly in the OBS Browser Source URL.",
+    liveTag: "OBS PREVIEW · 1920×1080",
+    prevTag: "prev",
+    newTag: "new",
+  },
+  es: {
+    eyebrow: `// estudio interactivo · ${LIVEAUDIO_TAG}`,
+    heading: "Previsualiza los temas de OBS y genera tu URL.",
+    intro:
+      "Prueba los 7 temas integrados de LiveAudio sobre distintos fondos de emisión, comprueba el orden de apilado Ribbon de v1.6.6 y genera la URL de Fuente de navegador con duración personalizada según velocidad de lectura.",
+    stageLabel: "Lienzo interactivo de vista previa de subtítulos para OBS",
+    backdropLegend: "Fondo del directo",
+    backdrops: [
+      { id: "game", label: "HUD juego oscuro" },
+      { id: "webcam", label: "Webcam brillante" },
+      { id: "ide", label: "Editor de código" },
+    ],
+    themeLegend: "Tema OBS integrado (7 estilos)",
+    themes: [
+      {
+        id: "default",
+        label: "default",
+        desc: "Texto blanco sobre fondo negro semitransparente con fundido suave.",
+      },
+      {
+        id: "karaoke",
+        label: "karaoke",
+        desc: "Palabras escalonadas con animación; amarillo brillante y borde negro.",
+      },
+      {
+        id: "neon",
+        label: "neon",
+        desc: "Brillo cian, mayúsculas y espaciado amplio para escenas oscuras.",
+      },
+      {
+        id: "minimal",
+        label: "minimal",
+        desc: "Sin caja de fondo y fundido sutil para directos con diseño propio.",
+      },
+      {
+        id: "bold",
+        label: "bold",
+        desc: "Tipografía gruesa de alto contraste y fuerte presencia en pantalla.",
+      },
+      {
+        id: "rgb",
+        label: "rgb",
+        desc: "Cada palabra toma un color arcoíris distinto de alto contraste.",
+      },
+      {
+        id: "typewriter",
+        label: "typewriter",
+        desc: "Subtítulos monoespaciados con cursor parpadeante tipo máquina.",
+      },
+    ],
+    textLegend: "Líneas de ejemplo",
+    newestLabel: "Línea más reciente",
+    newestDefault: "Bienvenidos al directo: subtítulos locales en OBS listos.",
+    previousLabel: "Línea anterior (historial Ribbon)",
+    previousDefault: "Prueba de audio lista con NVIDIA Parakeet-TDT en CPU.",
+    ribbonLegend: "Orden de apilado Ribbon (v1.6.6)",
+    ribbonBottom: "Línea más reciente abajo",
+    ribbonTop: "Línea más reciente arriba",
+    timingLegend: "Duración por velocidad de lectura y puerto (v1.6.6)",
+    portLabel: "Puerto WebSocket / overlay",
+    portHint: "Predeterminado 8765 (respaldo 8765–8774)",
+    cpsLabel: "Velocidad de lectura (cps)",
+    minLabel: "Mínimo en segundos (min)",
+    maxLabel: "Máximo en segundos (max)",
+    resetLabel: "Restablecer",
+    durationPrefix: "Duración estimada",
+    charsUnit: "car.",
+    cpsUnit: "cps",
+    secUnit: "s",
+    urlLabel: "URL generada para Fuente de navegador en OBS",
+    copyLabel: "Copiar URL de OBS",
+    copiedLabel: "URL de OBS copiada al portapapeles.",
+    copyFailedLabel: "Selecciona la URL arriba para copiarla manualmente.",
+    urlNote:
+      "Nota: El tema y el orden de apilado Ribbon se seleccionan en las pestañas Estilo y Subtítulos de LiveAudio (se aplican al instante sin recargar OBS), mientras que ?cps=, ?min= y ?max= anulan la duración por lectura directamente en la URL de la Fuente de navegador.",
+    liveTag: "VISTA OBS · 1920×1080",
+    prevTag: "ant.",
+    newTag: "nueva",
+  },
+};
+
+const copy = COPY[lang];
+
+const initialLen = copy.newestDefault.length;
+const initialDuration = Math.min(
+  DEFAULTS.max,
+  Math.max(DEFAULTS.min, initialLen / DEFAULTS.cps),
+);
+const initialUrl = `http://127.0.0.1:${DEFAULTS.port}/overlay`;
+
+const themeDescriptions = Object.fromEntries(
+  copy.themes.map((t) => [t.id, t.desc]),
+);
+
+const clientConfig = JSON.stringify({
+  defaults: DEFAULTS,
+  themeDescriptions,
+  copiedLabel: copy.copiedLabel,
+  copyFailedLabel: copy.copyFailedLabel,
+  copyLabel: copy.copyLabel,
+  durationPrefix: copy.durationPrefix,
+  charsUnit: copy.charsUnit,
+  cpsUnit: copy.cpsUnit,
+  secUnit: copy.secUnit,
+});
+---
+
+<section
+  id="overlay-builder"
+  class:list={["section", { "section-alt": alt }, "ob-section"]}
+  aria-labelledby="ob-h2"
+>
+  <div class="container">
+    <header class="ob-head">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="ob-h2" class="ob-heading">{copy.heading}</h2>
+      <p class="ob-intro">{copy.intro}</p>
+    </header>
+
+    <div class="ob-app console" data-ob data-ob-config={clientConfig}>
+      <!-- Top console chrome -->
+      <div class="ob-chrome">
+        <span class="ob-chrome-left">
+          <span class="mono">{copy.liveTag}</span>
+        </span>
+        <span class="ob-chrome-right mono">
+          <span class="pill" data-ob-active-theme-pill>{DEFAULTS.theme}</span>
+          <span class="pill pill-amber" data-ob-duration-readout aria-live="polite">
+            {copy.durationPrefix}: {initialDuration.toFixed(1)}{copy.secUnit} ({initialLen} {copy.charsUnit} ÷ {DEFAULTS.cps} {copy.cpsUnit})
+          </span>
+        </span>
+      </div>
+
+      <div class="ob-grid">
+        <!-- Left column: Preview Stage + Backdrop Switcher + Generated URL -->
+        <div class="ob-stage-col">
+          <fieldset class="ob-fieldset ob-backdrop-fieldset">
+            <legend class="ob-legend">{copy.backdropLegend}</legend>
+            <div class="ob-segmented" role="group">
+              {
+                copy.backdrops.map((bg) => (
+                  <button
+                    type="button"
+                    class:list={[
+                      "ob-seg-btn",
+                      { "is-active": bg.id === DEFAULTS.backdrop },
+                    ]}
+                    aria-pressed={bg.id === DEFAULTS.backdrop ? "true" : "false"}
+                    data-ob-backdrop={bg.id}
+                  >
+                    {bg.label}
+                  </button>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <!-- Pure CSS stage simulating OBS 16:9 canvas -->
+          <div
+            class="ob-stage"
+            data-ob-stage
+            data-backdrop={DEFAULTS.backdrop}
+            data-theme={DEFAULTS.theme}
+            role="region"
+            aria-label={copy.stageLabel}
+          >
+            <!-- Decorative pure-CSS backdrop layers -->
+            <div class="ob-bg-layer ob-bg-game" aria-hidden="true">
+              <div class="ob-hud-top-left">
+                <span class="ob-hud-bar"></span>
+                <span class="ob-hud-bar is-short"></span>
+              </div>
+              <div class="ob-hud-top-right"></div>
+              <div class="ob-hud-crosshair"></div>
+            </div>
+
+            <div class="ob-bg-layer ob-bg-webcam" aria-hidden="true">
+              <div class="ob-cam-window"></div>
+              <div class="ob-cam-bokeh"></div>
+              <div class="ob-cam-silhouette"></div>
+            </div>
+
+            <div class="ob-bg-layer ob-bg-ide" aria-hidden="true">
+              <div class="ob-ide-gutter"></div>
+              <div class="ob-ide-lines">
+                <span style="width: 44%"></span>
+                <span class="is-accent" style="width: 68%"></span>
+                <span style="width: 52%"></span>
+                <span class="is-amber" style="width: 76%"></span>
+                <span style="width: 39%"></span>
+                <span class="is-accent" style="width: 61%"></span>
+              </div>
+            </div>
+
+            <!-- Ribbon Caption Stack (DOM order swaps live on Ribbon toggle) -->
+            <div class="ob-stack" data-ob-stack aria-live="polite">
+              <div class="ob-line ob-line-prev" data-ob-line-prev>
+                <span class="ob-line-badge mono" aria-hidden="true">{copy.prevTag}</span>
+                <span class="ob-caption-text" data-ob-prev-text>
+                  {copy.previousDefault}
+                </span>
+              </div>
+              <div class="ob-line ob-line-newest" data-ob-line-newest>
+                <span class="ob-line-badge mono" aria-hidden="true">{copy.newTag}</span>
+                <span class="ob-caption-text" data-ob-newest-text>
+                  {copy.newestDefault}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <p class="ob-theme-desc mono" data-ob-theme-desc aria-live="polite">
+            {copy.themes[0].desc}
+          </p>
+
+          <!-- Generated OBS Browser Source URL -->
+          <div class="ob-url-box">
+            <label for="ob-url-output" class="ob-label">{copy.urlLabel}</label>
+            <div class="code-block ob-url-chrome">
+              <code id="ob-url-output" class="ob-url-code" data-ob-url>{initialUrl}</code>
+              <button
+                type="button"
+                class="btn btn-secondary ob-copy-btn"
+                data-ob-copy
+              >
+                {copy.copyLabel}
+              </button>
+            </div>
+            <p class="ob-copy-status mono" data-ob-copy-status aria-live="polite"></p>
+            <p class="ob-url-note">{copy.urlNote}</p>
+          </div>
+        </div>
+
+        <!-- Right column: Theme, Caption text, Ribbon Order, Timing & Port -->
+        <div class="ob-controls-col">
+          <!-- 7 Built-in Themes -->
+          <fieldset class="ob-fieldset">
+            <legend class="ob-legend">{copy.themeLegend}</legend>
+            <div class="ob-theme-grid" role="group">
+              {
+                copy.themes.map((t) => (
+                  <button
+                    type="button"
+                    class:list={[
+                      "ob-theme-btn",
+                      { "is-active": t.id === DEFAULTS.theme },
+                    ]}
+                    aria-pressed={t.id === DEFAULTS.theme ? "true" : "false"}
+                    data-ob-theme={t.id}
+                  >
+                    {t.label}
+                  </button>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <!-- Sample Caption Inputs -->
+          <fieldset class="ob-fieldset">
+            <legend class="ob-legend">{copy.textLegend}</legend>
+            <div class="ob-field">
+              <label for="ob-input-newest" class="ob-label">{copy.newestLabel}</label>
+              <input
+                id="ob-input-newest"
+                type="text"
+                class="ob-input"
+                maxlength="140"
+                value={copy.newestDefault}
+                data-ob-input-newest
+              />
+            </div>
+            <div class="ob-field">
+              <label for="ob-input-prev" class="ob-label">{copy.previousLabel}</label>
+              <input
+                id="ob-input-prev"
+                type="text"
+                class="ob-input"
+                maxlength="140"
+                value={copy.previousDefault}
+                data-ob-input-prev
+              />
+            </div>
+          </fieldset>
+
+          <!-- v1.6.6 Ribbon Stack Order -->
+          <fieldset class="ob-fieldset">
+            <legend class="ob-legend">{copy.ribbonLegend}</legend>
+            <div class="ob-segmented" role="group">
+              <button
+                type="button"
+                class="ob-seg-btn is-active"
+                aria-pressed="true"
+                data-ob-order="bottom"
+              >
+                {copy.ribbonBottom}
+              </button>
+              <button
+                type="button"
+                class="ob-seg-btn"
+                aria-pressed="false"
+                data-ob-order="top"
+              >
+                {copy.ribbonTop}
+              </button>
+            </div>
+          </fieldset>
+
+          <!-- v1.6.6 Reading-Speed Duration & Port -->
+          <fieldset class="ob-fieldset">
+            <div class="ob-legend-row">
+              <legend class="ob-legend">{copy.timingLegend}</legend>
+              <button type="button" class="btn-tertiary ob-reset-btn" data-ob-reset>
+                {copy.resetLabel}
+              </button>
+            </div>
+
+            <div class="ob-port-row">
+              <div class="ob-field">
+                <label for="ob-port" class="ob-label">{copy.portLabel}</label>
+                <input
+                  id="ob-port"
+                  type="number"
+                  class="ob-input ob-input-port mono"
+                  min="1024"
+                  max="65535"
+                  step="1"
+                  value={DEFAULTS.port}
+                  data-ob-port
+                />
+                <span class="ob-hint mono">{copy.portHint}</span>
+              </div>
+            </div>
+
+            <div class="ob-sliders">
+              <div class="ob-slider-field">
+                <div class="ob-slider-head">
+                  <label for="ob-cps" class="ob-label">{copy.cpsLabel}</label>
+                  <span class="ob-slider-val mono" data-ob-cps-val>{DEFAULTS.cps} {copy.cpsUnit}</span>
+                </div>
+                <input
+                  id="ob-cps"
+                  type="range"
+                  class="ob-range"
+                  min="8"
+                  max="35"
+                  step="1"
+                  value={DEFAULTS.cps}
+                  data-ob-cps
+                />
+              </div>
+
+              <div class="ob-slider-field">
+                <div class="ob-slider-head">
+                  <label for="ob-min" class="ob-label">{copy.minLabel}</label>
+                  <span class="ob-slider-val mono" data-ob-min-val>{DEFAULTS.min} {copy.secUnit}</span>
+                </div>
+                <input
+                  id="ob-min"
+                  type="range"
+                  class="ob-range"
+                  min="0.5"
+                  max="6"
+                  step="0.5"
+                  value={DEFAULTS.min}
+                  data-ob-min
+                />
+              </div>
+
+              <div class="ob-slider-field">
+                <div class="ob-slider-head">
+                  <label for="ob-max" class="ob-label">{copy.maxLabel}</label>
+                  <span class="ob-slider-val mono" data-ob-max-val>{DEFAULTS.max} {copy.secUnit}</span>
+                </div>
+                <input
+                  id="ob-max"
+                  type="range"
+                  class="ob-range"
+                  min="3"
+                  max="15"
+                  step="0.5"
+                  value={DEFAULTS.max}
+                  data-ob-max
+                />
+              </div>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const RGB_PALETTE = [
+    "#ff6b6b",
+    "#ffb84d",
+    "#ffe66d",
+    "#4ade80",
+    "#38bdf8",
+    "#a78bfa",
+    "#f472b6",
+  ];
+
+  function copyWithFallback(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => execCommandCopy(text),
+      );
+    }
+    return Promise.resolve(execCommandCopy(text));
+  }
+
+  function execCommandCopy(text: string): boolean {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function renderWords(container: HTMLElement, text: string, theme: string) {
+    container.textContent = "";
+    const trimmed = text.trim() || " ";
+    if (theme === "rgb" || theme === "karaoke") {
+      const words = trimmed.split(/\s+/);
+      words.forEach((word, idx) => {
+        const span = document.createElement("span");
+        span.className = "ob-word";
+        span.textContent = word;
+        if (theme === "rgb") {
+          span.style.color = RGB_PALETTE[idx % RGB_PALETTE.length];
+        } else if (theme === "karaoke") {
+          span.style.animationDelay = `${Math.min(idx * 55, 650)}ms`;
+        }
+        container.appendChild(span);
+        if (idx < words.length - 1) {
+          container.appendChild(document.createTextNode(" "));
+        }
+      });
+    } else {
+      container.textContent = trimmed;
+    }
+  }
+
+  function initOverlayBuilder(root: HTMLElement) {
+    const raw = root.getAttribute("data-ob-config");
+    if (!raw) return;
+    const cfg = JSON.parse(raw) as {
+      defaults: {
+        port: number;
+        cps: number;
+        min: number;
+        max: number;
+        theme: string;
+        backdrop: string;
+        order: "bottom" | "top";
+      };
+      themeDescriptions: Record<string, string>;
+      copiedLabel: string;
+      copyFailedLabel: string;
+      copyLabel: string;
+      durationPrefix: string;
+      charsUnit: string;
+      cpsUnit: string;
+      secUnit: string;
+    };
+
+    const stage = root.querySelector<HTMLElement>("[data-ob-stage]");
+    const stack = root.querySelector<HTMLElement>("[data-ob-stack]");
+    const linePrev = root.querySelector<HTMLElement>("[data-ob-line-prev]");
+    const lineNewest = root.querySelector<HTMLElement>("[data-ob-line-newest]");
+    const prevTextEl = root.querySelector<HTMLElement>("[data-ob-prev-text]");
+    const newestTextEl = root.querySelector<HTMLElement>("[data-ob-newest-text]");
+    const themePill = root.querySelector<HTMLElement>("[data-ob-active-theme-pill]");
+    const themeDescEl = root.querySelector<HTMLElement>("[data-ob-theme-desc]");
+    const durationEl = root.querySelector<HTMLElement>("[data-ob-duration-readout]");
+    const urlEl = root.querySelector<HTMLElement>("[data-ob-url]");
+    const copyBtn = root.querySelector<HTMLButtonElement>("[data-ob-copy]");
+    const copyStatusEl = root.querySelector<HTMLElement>("[data-ob-copy-status]");
+
+    const inputNewest = root.querySelector<HTMLInputElement>("[data-ob-input-newest]");
+    const inputPrev = root.querySelector<HTMLInputElement>("[data-ob-input-prev]");
+    const portInput = root.querySelector<HTMLInputElement>("[data-ob-port]");
+    const cpsInput = root.querySelector<HTMLInputElement>("[data-ob-cps]");
+    const minInput = root.querySelector<HTMLInputElement>("[data-ob-min]");
+    const maxInput = root.querySelector<HTMLInputElement>("[data-ob-max]");
+    const cpsValEl = root.querySelector<HTMLElement>("[data-ob-cps-val]");
+    const minValEl = root.querySelector<HTMLElement>("[data-ob-min-val]");
+    const maxValEl = root.querySelector<HTMLElement>("[data-ob-max-val]");
+    const resetBtn = root.querySelector<HTMLButtonElement>("[data-ob-reset]");
+
+    const themeBtns = root.querySelectorAll<HTMLButtonElement>("[data-ob-theme]");
+    const backdropBtns = root.querySelectorAll<HTMLButtonElement>("[data-ob-backdrop]");
+    const orderBtns = root.querySelectorAll<HTMLButtonElement>("[data-ob-order]");
+
+    if (
+      !stage ||
+      !stack ||
+      !linePrev ||
+      !lineNewest ||
+      !prevTextEl ||
+      !newestTextEl ||
+      !urlEl
+    ) {
+      return;
+    }
+
+    const state = {
+      theme: cfg.defaults.theme,
+      backdrop: cfg.defaults.backdrop,
+      order: cfg.defaults.order,
+      port: cfg.defaults.port,
+      cps: cfg.defaults.cps,
+      min: cfg.defaults.min,
+      max: cfg.defaults.max,
+    };
+
+    function formatNum(n: number): string {
+      return Number.isInteger(n) ? String(n) : n.toFixed(1);
+    }
+
+    function updatePreviewText() {
+      const newest = inputNewest?.value ?? "";
+      const prev = inputPrev?.value ?? "";
+      renderWords(newestTextEl!, newest, state.theme);
+      renderWords(prevTextEl!, prev, state.theme);
+    }
+
+    function updateStackOrder() {
+      if (state.order === "top") {
+        stack!.appendChild(lineNewest!);
+        stack!.appendChild(linePrev!);
+      } else {
+        stack!.appendChild(linePrev!);
+        stack!.appendChild(lineNewest!);
+      }
+    }
+
+    function updateTimingAndUrl() {
+      const rawPort = Number.parseInt(portInput?.value ?? "", 10);
+      state.port =
+        Number.isFinite(rawPort) && rawPort >= 1024 && rawPort <= 65535
+          ? rawPort
+          : cfg.defaults.port;
+
+      const cps = Number.parseFloat(cpsInput?.value ?? String(cfg.defaults.cps));
+      let minSec = Number.parseFloat(minInput?.value ?? String(cfg.defaults.min));
+      let maxSec = Number.parseFloat(maxInput?.value ?? String(cfg.defaults.max));
+
+      if (minSec > maxSec) {
+        maxSec = minSec;
+        if (maxInput) maxInput.value = String(maxSec);
+      }
+
+      state.cps = cps;
+      state.min = minSec;
+      state.max = maxSec;
+
+      if (cpsValEl) cpsValEl.textContent = `${formatNum(cps)} ${cfg.cpsUnit}`;
+      if (minValEl) minValEl.textContent = `${formatNum(minSec)} ${cfg.secUnit}`;
+      if (maxValEl) maxValEl.textContent = `${formatNum(maxSec)} ${cfg.secUnit}`;
+
+      const sentenceLen = (inputNewest?.value ?? "").trim().length;
+      const rawDur = cps > 0 ? sentenceLen / cps : minSec;
+      const clamped = Math.min(maxSec, Math.max(minSec, rawDur));
+
+      if (durationEl) {
+        durationEl.textContent = `${cfg.durationPrefix}: ${clamped.toFixed(1)}${cfg.secUnit} (${sentenceLen} ${cfg.charsUnit} ÷ ${formatNum(cps)} ${cfg.cpsUnit})`;
+      }
+
+      const params = new URLSearchParams();
+      if (cps !== cfg.defaults.cps) params.set("cps", formatNum(cps));
+      if (minSec !== cfg.defaults.min) params.set("min", formatNum(minSec));
+      if (maxSec !== cfg.defaults.max) params.set("max", formatNum(maxSec));
+
+      const query = params.toString();
+      urlEl!.textContent = `http://127.0.0.1:${state.port}/overlay${query ? `?${query}` : ""}`;
+    }
+
+    function setTheme(theme: string) {
+      state.theme = theme;
+      stage!.setAttribute("data-theme", theme);
+      if (themePill) themePill.textContent = theme;
+      if (themeDescEl && cfg.themeDescriptions[theme]) {
+        themeDescEl.textContent = cfg.themeDescriptions[theme];
+      }
+      themeBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-ob-theme") === theme;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      updatePreviewText();
+    }
+
+    function setBackdrop(backdrop: string) {
+      state.backdrop = backdrop;
+      stage!.setAttribute("data-backdrop", backdrop);
+      backdropBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-ob-backdrop") === backdrop;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function setOrder(order: "bottom" | "top") {
+      state.order = order;
+      orderBtns.forEach((btn) => {
+        const active = btn.getAttribute("data-ob-order") === order;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      updateStackOrder();
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-ob-theme");
+        if (val) setTheme(val);
+      });
+    });
+
+    backdropBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-ob-backdrop");
+        if (val) setBackdrop(val);
+      });
+    });
+
+    orderBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.getAttribute("data-ob-order");
+        if (val === "top" || val === "bottom") setOrder(val);
+      });
+    });
+
+    inputNewest?.addEventListener("input", () => {
+      updatePreviewText();
+      updateTimingAndUrl();
+    });
+    inputPrev?.addEventListener("input", updatePreviewText);
+    portInput?.addEventListener("input", updateTimingAndUrl);
+    cpsInput?.addEventListener("input", updateTimingAndUrl);
+    minInput?.addEventListener("input", updateTimingAndUrl);
+    maxInput?.addEventListener("input", updateTimingAndUrl);
+
+    resetBtn?.addEventListener("click", () => {
+      if (portInput) portInput.value = String(cfg.defaults.port);
+      if (cpsInput) cpsInput.value = String(cfg.defaults.cps);
+      if (minInput) minInput.value = String(cfg.defaults.min);
+      if (maxInput) maxInput.value = String(cfg.defaults.max);
+      updateTimingAndUrl();
+    });
+
+    let copyTimer: number | undefined;
+    copyBtn?.addEventListener("click", async () => {
+      const value = urlEl.textContent?.trim() ?? "";
+      if (!value) return;
+      const ok = await copyWithFallback(value);
+      if (copyStatusEl) {
+        copyStatusEl.textContent = ok ? cfg.copiedLabel : cfg.copyFailedLabel;
+      }
+      if (ok && copyBtn) {
+        copyBtn.setAttribute("data-copied", "true");
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
+          copyBtn.removeAttribute("data-copied");
+          if (copyStatusEl) copyStatusEl.textContent = "";
+        }, 2500);
+      }
+    });
+
+    updatePreviewText();
+    updateStackOrder();
+    updateTimingAndUrl();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-ob]").forEach(initOverlayBuilder);
+</script>
+
+<style>
+  .ob-head {
+    max-width: var(--measure);
+    margin-bottom: var(--space-7);
+  }
+  .ob-heading {
+    font-size: var(--text-2xl);
+    margin: var(--space-3) 0 var(--space-4);
+  }
+  .ob-intro {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .ob-app {
+    overflow: hidden;
+  }
+  .ob-chrome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .ob-chrome-left,
+  .ob-chrome-right {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ob-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    padding: var(--space-6);
+  }
+  @media (min-width: 960px) {
+    .ob-grid {
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      align-items: start;
+    }
+  }
+  .ob-stage-col,
+  .ob-controls-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+
+  /* Fieldsets & controls */
+  .ob-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .ob-legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .ob-legend {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+    padding: 0;
+  }
+  .ob-reset-btn {
+    font-size: var(--text-xs);
+  }
+
+  .ob-segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .ob-seg-btn,
+  .ob-theme-btn {
+    min-height: 36px;
+    padding: 6px var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    transition:
+      border-color 120ms,
+      color 120ms,
+      background 120ms;
+  }
+  .ob-seg-btn:hover,
+  .ob-theme-btn:hover {
+    color: var(--color-text-strong);
+    border-color: var(--color-green);
+  }
+  .ob-seg-btn.is-active,
+  .ob-theme-btn.is-active {
+    background: var(--color-green);
+    border-color: var(--color-green);
+    color: var(--color-bg);
+    font-weight: 700;
+  }
+
+  .ob-theme-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Live Preview Stage */
+  .ob-stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    min-height: 240px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: var(--space-5);
+    isolation: isolate;
+  }
+  .ob-bg-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--ease-mech);
+  }
+  .ob-stage[data-backdrop="game"] .ob-bg-game,
+  .ob-stage[data-backdrop="webcam"] .ob-bg-webcam,
+  .ob-stage[data-backdrop="ide"] .ob-bg-ide {
+    opacity: 1;
+  }
+
+  /* Backdrop 1: Dark Game HUD */
+  .ob-bg-game {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(20, 42, 60, 0.72), rgba(6, 10, 16, 0.96) 72%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0 1px,
+        transparent 1px 28px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.025) 0 1px,
+        transparent 1px 28px
+      ),
+      #070b10;
+  }
+  .ob-hud-top-left {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ob-hud-bar {
+    display: block;
+    width: 112px;
+    height: 8px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.75) 74%, rgba(255, 255, 255, 0.14) 74%);
+  }
+  .ob-hud-bar.is-short {
+    width: 78px;
+    height: 6px;
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.65) 60%, rgba(255, 255, 255, 0.12) 60%);
+  }
+  .ob-hud-top-right {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.14), transparent 70%);
+  }
+  .ob-hud-crosshair {
+    position: absolute;
+    top: 42%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50%;
+  }
+
+  /* Backdrop 2: Bright Webcam */
+  .ob-bg-webcam {
+    background:
+      radial-gradient(circle at 22% 20%, rgba(255, 247, 224, 0.92), transparent 48%),
+      radial-gradient(circle at 80% 30%, rgba(196, 224, 245, 0.78), transparent 52%),
+      linear-gradient(155deg, #e7e2d5 0%, #c8d7df 52%, #a6bac7 100%);
+  }
+  .ob-cam-window {
+    position: absolute;
+    top: 12%;
+    right: 10%;
+    width: 28%;
+    height: 44%;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.65);
+  }
+  .ob-cam-bokeh {
+    position: absolute;
+    top: 22%;
+    left: 14%;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: rgba(255, 232, 179, 0.55);
+  }
+  .ob-cam-silhouette {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44%;
+    height: 48%;
+    border-radius: 50% 50% 0 0;
+    background: linear-gradient(180deg, rgba(62, 74, 86, 0.28), rgba(45, 55, 65, 0.42));
+  }
+
+  /* Backdrop 3: Code IDE */
+  .ob-bg-ide {
+    background: #11161f;
+  }
+  .ob-ide-gutter {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 46px;
+    background: #0b0f16;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .ob-ide-lines {
+    position: absolute;
+    top: 20px;
+    left: 64px;
+    right: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .ob-ide-lines span {
+    display: block;
+    height: 7px;
+    border-radius: 3px;
+    background: rgba(148, 163, 184, 0.22);
+  }
+  .ob-ide-lines span.is-accent {
+    background: rgba(16, 185, 129, 0.28);
+  }
+  .ob-ide-lines span.is-amber {
+    background: rgba(255, 180, 84, 0.25);
+  }
+
+  /* Ribbon stack inside stage */
+  .ob-stack {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    width: 100%;
+    text-align: center;
+  }
+  .ob-line {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    max-width: 96%;
+    transition: opacity 150ms;
+  }
+  .ob-line-prev {
+    opacity: 0.72;
+    transform: scale(0.92);
+  }
+  .ob-line-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(5, 8, 12, 0.78);
+    color: var(--color-text-muted);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    flex: none;
+  }
+  .ob-line-newest .ob-line-badge {
+    color: var(--color-green);
+    border-color: rgba(16, 185, 129, 0.5);
+  }
+  .ob-caption-text {
+    display: inline-block;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+
+  /* ---- 7 Built-in LiveAudio Theme Styles ---- */
+  .ob-stage[data-theme="default"] .ob-caption-text {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.76);
+    color: #ffffff;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    font-weight: 500;
+  }
+
+  .ob-stage[data-theme="karaoke"] .ob-caption-text {
+    padding: 4px 10px;
+    color: #ffe600;
+    font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+    font-weight: 800;
+    text-shadow:
+      -2px -2px 0 #000,
+      2px -2px 0 #000,
+      -2px 2px 0 #000,
+      2px 2px 0 #000,
+      0 3px 8px rgba(0, 0, 0, 0.85);
+  }
+  .ob-stage[data-theme="karaoke"] :global(.ob-word) {
+    display: inline-block;
+    animation: ob-pop-in 240ms var(--ease-mech) both;
+  }
+
+  .ob-stage[data-theme="neon"] .ob-caption-text {
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: rgba(2, 10, 18, 0.72);
+    border: 1px solid rgba(0, 240, 255, 0.45);
+    color: #7df9ff;
+    font-size: clamp(0.92rem, 1.35vw, 1.12rem);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.11em;
+    text-shadow:
+      0 0 10px rgba(0, 240, 255, 0.85),
+      0 0 22px rgba(0, 180, 255, 0.55);
+  }
+
+  .ob-stage[data-theme="minimal"] .ob-caption-text {
+    padding: 4px 8px;
+    background: transparent;
+    color: #ffffff;
+    font-size: clamp(0.95rem, 1.4vw, 1.15rem);
+    font-weight: 500;
+    text-shadow:
+      0 1px 4px rgba(0, 0, 0, 0.9),
+      0 0 12px rgba(0, 0, 0, 0.7);
+  }
+
+  .ob-stage[data-theme="bold"] .ob-caption-text {
+    padding: 8px 18px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.86);
+    color: #ffffff;
+    font-size: clamp(1.1rem, 1.75vw, 1.38rem);
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .ob-stage[data-theme="rgb"] .ob-caption-text {
+    padding: 8px 16px;
+    border-radius: 8px;
+    background: rgba(5, 8, 12, 0.82);
+    font-size: clamp(1rem, 1.5vw, 1.22rem);
+    font-weight: 800;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .ob-stage[data-theme="typewriter"] .ob-caption-text {
+    padding: 8px 14px;
+    border-radius: 4px;
+    background: rgba(8, 12, 10, 0.88);
+    border-left: 3px solid var(--color-green);
+    color: #e8f5ee;
+    font-family: var(--font-mono);
+    font-size: clamp(0.88rem, 1.3vw, 1.05rem);
+    font-weight: 500;
+  }
+  .ob-stage[data-theme="typewriter"] .ob-line-newest .ob-caption-text::after {
+    content: "▌";
+    margin-left: 4px;
+    color: var(--color-neon);
+    animation: caret-blink 1.05s steps(1) infinite;
+  }
+
+  @keyframes ob-pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(5px) scale(0.92);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .ob-theme-desc {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* Generated URL block */
+  .ob-url-box {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+  .ob-url-chrome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+  }
+  .ob-url-code {
+    flex: 1 1 14rem;
+    min-width: 0;
+    color: var(--color-green);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .ob-copy-btn {
+    min-height: 38px;
+    padding: 0 var(--space-4);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+  }
+  .ob-copy-btn[data-copied="true"] {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+  .ob-copy-status {
+    margin: 0;
+    min-height: 1.25em;
+    font-size: var(--text-xs);
+    color: var(--color-green);
+  }
+  .ob-url-note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+
+  /* Form inputs & sliders */
+  .ob-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .ob-label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--color-text-strong);
+  }
+  .ob-input {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text-strong);
+    font-size: var(--text-sm);
+  }
+  .ob-input:focus {
+    border-color: var(--color-green);
+  }
+  .ob-input-port {
+    max-width: 10rem;
+  }
+  .ob-hint {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  .ob-sliders {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: var(--space-2);
+  }
+  .ob-slider-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+  .ob-slider-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .ob-slider-val {
+    font-size: var(--text-xs);
+    color: var(--color-amber);
+    font-weight: 600;
+  }
+  .ob-range {
+    width: 100%;
+    height: 28px;
+    accent-color: var(--color-green);
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ob-stage[data-theme="karaoke"] :global(.ob-word),
+    .ob-stage[data-theme="typewriter"] .ob-line-newest .ob-caption-text::after {
+      animation: none;
+    }
+  }
+</style>

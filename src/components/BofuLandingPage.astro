@@ -1,0 +1,533 @@
+---
+/**
+ * BofuLandingPage — reusable bottom-of-funnel landing page shell (EN + ES).
+ *
+ * Pure Astro, zero React. Reuses Layout.astro, Button.astro, CtaBand.astro,
+ * astro:assets <Picture>, and design tokens from global.css.
+ *
+ * Sections (alternating surface cadence):
+ *   1. Hero (section-glow): visible breadcrumbs, eyebrow, single <h1>,
+ *      benefit-first intro, primary Download CTA, secondary Compare/OBS CTA,
+ *      and crisp <Picture> product capture.
+ *   2. Key differentiators / proof points (static .card grid — no false hover).
+ *   3. How it works in 3 steps linking to /obs-setup/.
+ *   4. Honest "When the other option may fit better" tradeoffs.
+ *   5. Related guides (internal links to /download/, /vs/, /faq/, /obs-setup/,
+ *      and 2 related BoFu pages).
+ *   6. Closing Download CtaBand.
+ *
+ * JSON-LD: SoftwareApplication + BreadcrumbList matching visible breadcrumbs
+ * 1:1 (never FAQPage).
+ */
+import { Picture } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import Button from "./Button.astro";
+import BenchmarkMatrix from "./BenchmarkMatrix.astro";
+import CtaBand from "./visual/CtaBand.astro";
+import { localizedPath, type BofuSlug, type Locale } from "../i18n/routes";
+import { bofuCopy } from "../i18n/pages/bofu";
+import { breadcrumbList, softwareApplication } from "../i18n/jsonld";
+import setupHomeImg from "../assets/media/v1-6-0-setup-home.webp";
+import styleEditorImg from "../assets/media/v1-6-0-style-editor.webp";
+
+interface Props {
+  lang?: Locale;
+  slug: BofuSlug;
+}
+
+const { lang = "en", slug } = Astro.props;
+const copy = bofuCopy(lang, slug);
+
+const path = localizedPath(lang, slug);
+const downloadHref = localizedPath(lang, "download");
+const secondaryHref = localizedPath(lang, copy.secondaryCta.route);
+const obsSetupHref = localizedPath(lang, "obs-setup");
+
+const homeLabel = lang === "es" ? "Inicio" : "Home";
+const compareLabel = lang === "es" ? "Comparar" : "Compare";
+const crumbs = [
+  { name: homeLabel, path: localizedPath(lang, "") },
+  { name: compareLabel, path: localizedPath(lang, "vs") },
+  { name: copy.breadcrumbLabel, path },
+];
+
+const jsonLd = [
+  softwareApplication({ lang }),
+  breadcrumbList(crumbs),
+].filter((node): node is Record<string, unknown> => node !== null);
+
+const media =
+  copy.heroMedia.image === "style"
+    ? {
+        src: styleEditorImg,
+        widths: [480, 977] as number[],
+      }
+    : {
+        src: setupHomeImg,
+        widths: [480, 960, 1440] as number[],
+      };
+
+const breadcrumbAriaLabel =
+  lang === "es" ? "Ruta de navegación" : "Breadcrumb";
+const showBenchmarkMatrix = slug === "nvidia-parakeet-obs-captions";
+---
+
+<Layout
+  title={copy.title}
+  description={copy.description}
+  lang={lang}
+  path={path}
+  jsonLd={jsonLd}
+  transport={true}
+>
+  <!-- 1 · Above-the-fold hero -->
+  <section class="section section-glow bofu-hero" aria-labelledby="bofu-h1">
+    <div class="container bofu-hero-grid">
+      <div class="bofu-hero-copy">
+        <nav class="bofu-breadcrumb" aria-label={breadcrumbAriaLabel}>
+          <ol class="bofu-breadcrumb-list" role="list">
+            {
+              crumbs.map((crumb, index) => {
+                const isLast = index === crumbs.length - 1;
+                return (
+                  <li class="bofu-breadcrumb-item">
+                    {index > 0 && (
+                      <span class="bofu-breadcrumb-sep" aria-hidden="true">
+                        /
+                      </span>
+                    )}
+                    {isLast ? (
+                      <span aria-current="page" class="bofu-breadcrumb-current">
+                        {crumb.name}
+                      </span>
+                    ) : (
+                      <a href={crumb.path} class="bofu-breadcrumb-link">
+                        {crumb.name}
+                      </a>
+                    )}
+                  </li>
+                );
+              })
+            }
+          </ol>
+        </nav>
+
+        <p class="eyebrow bofu-eyebrow">
+          {copy.eyebrow}
+        </p>
+
+        <h1 id="bofu-h1" class="bofu-h1">{copy.h1}</h1>
+        <p class="bofu-intro">{copy.intro}</p>
+
+        <div class="bofu-ctas">
+          <Button
+            variant="primary"
+            href={downloadHref}
+            label={copy.downloadCta}
+          />
+          <Button
+            variant="secondary"
+            href={secondaryHref}
+            label={copy.secondaryCta.label}
+          />
+        </div>
+      </div>
+
+      <figure class="bofu-hero-media">
+        <Picture
+          src={media.src}
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          widths={media.widths}
+          sizes="(max-width: 959px) 92vw, 540px"
+          alt={copy.heroMedia.alt}
+          fetchpriority="high"
+          loading="eager"
+          decoding="async"
+          class="bofu-hero-img"
+        />
+        <figcaption class="bofu-hero-caption">{copy.heroMedia.caption}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 2 · Key differentiators / proof points (static cards — no hover affordance) -->
+  <section class="section section-alt" aria-labelledby="bofu-proof-h2">
+    <div class="container">
+      <header class="bofu-sec-head">
+        <p class="eyebrow">{copy.proof.eyebrow}</p>
+        <h2 id="bofu-proof-h2" class="bofu-h2">{copy.proof.heading}</h2>
+      </header>
+
+      <div class="bofu-proof-grid">
+        {
+          copy.proof.cards.map((card) => (
+            <article class="card bofu-proof-card">
+              <p class="tile-kicker">{card.kicker}</p>
+              <h3 class="bofu-card-title">{card.title}</h3>
+              <p class="bofu-card-body">{card.body}</p>
+              {card.spec && <p class="bofu-card-spec mono">{card.spec}</p>}
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b · Firsthand benchmark & engine matrix (Parakeet landing page) -->
+  {showBenchmarkMatrix && <BenchmarkMatrix lang={lang} alt={false} />}
+
+  <!-- 3 · How it works in 3 steps -->
+  <section
+    class:list={["section", { "section-alt": showBenchmarkMatrix }]}
+    aria-labelledby="bofu-steps-h2"
+  >
+    <div class="container">
+      <header class="bofu-sec-head">
+        <p class="eyebrow">{copy.steps.eyebrow}</p>
+        <h2 id="bofu-steps-h2" class="bofu-h2">{copy.steps.heading}</h2>
+        <p class="bofu-sec-intro">{copy.steps.intro}</p>
+      </header>
+
+      <ol class="bofu-steps-grid" role="list">
+        {
+          copy.steps.items.map((step, i) => (
+            <li class="card bofu-step-card">
+              <span class="bofu-step-num mono" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 class="bofu-card-title">{step.title}</h3>
+              <p class="bofu-card-body">{step.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+
+      <p class="bofu-steps-cta">
+        <a class="btn-tertiary" href={obsSetupHref}>
+          {copy.steps.obsLinkLabel} <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <!-- 4 · Honest tradeoffs ("When the other option may fit better") -->
+  <section
+    class:list={["section", { "section-alt": !showBenchmarkMatrix }]}
+    aria-labelledby="bofu-tradeoffs-h2"
+  >
+    <div class="container">
+      <header class="bofu-sec-head">
+        <p class="eyebrow">{copy.tradeoffs.eyebrow}</p>
+        <h2 id="bofu-tradeoffs-h2" class="bofu-h2">{copy.tradeoffs.heading}</h2>
+        <p class="bofu-sec-intro">{copy.tradeoffs.intro}</p>
+      </header>
+
+      <div class="bofu-tradeoffs-grid">
+        {
+          copy.tradeoffs.items.map((item) => (
+            <article class="card bofu-tradeoff-card">
+              <h3 class="bofu-card-title">{item.title}</h3>
+              <p class="bofu-card-body">{item.body}</p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 · Related guides (contextual internal links) -->
+  <section
+    class:list={["section", { "section-alt": showBenchmarkMatrix }]}
+    aria-labelledby="bofu-related-h2"
+  >
+    <div class="container">
+      <header class="bofu-sec-head">
+        <p class="eyebrow">{copy.related.eyebrow}</p>
+        <h2 id="bofu-related-h2" class="bofu-h2">{copy.related.heading}</h2>
+      </header>
+
+      <ul class="bofu-related-grid" role="list">
+        {
+          copy.related.links.map((link) => (
+            <li>
+              <a
+                class="card bofu-related-card"
+                href={localizedPath(lang, link.route)}
+              >
+                <span class="bofu-related-title">{link.label}</span>
+                <span class="bofu-related-desc">{link.desc}</span>
+                <span class="btn-tertiary bofu-related-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · Closing Download CTA -->
+  <CtaBand lang={lang} kind="download" alt={!showBenchmarkMatrix} />
+</Layout>
+
+<style>
+  /* Hero */
+  .bofu-hero {
+    padding-block: clamp(2rem, 5vh, 3.75rem) clamp(2.5rem, 6vh, 4.5rem);
+  }
+  .bofu-hero-grid {
+    display: grid;
+    gap: var(--space-8);
+    align-items: center;
+  }
+  @media (min-width: 960px) {
+    .bofu-hero-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(320px, 0.92fr);
+      gap: var(--space-9);
+    }
+  }
+  .bofu-hero-copy {
+    min-width: 0;
+  }
+
+  /* Breadcrumb */
+  .bofu-breadcrumb {
+    margin-bottom: var(--space-4);
+  }
+  .bofu-breadcrumb-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .bofu-breadcrumb-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  .bofu-breadcrumb-sep {
+    color: var(--color-border);
+  }
+  .bofu-breadcrumb-link {
+    color: var(--color-text-muted);
+  }
+  .bofu-breadcrumb-link:hover {
+    color: var(--color-green);
+  }
+  .bofu-breadcrumb-current {
+    color: var(--color-text);
+  }
+
+  .bofu-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+  }
+  .bofu-h1 {
+    font-size: var(--text-3xl);
+    margin: 0 0 var(--space-5);
+    max-width: 22ch;
+  }
+  .bofu-intro {
+    color: var(--color-text);
+    font-size: var(--text-base);
+    margin: 0 0 var(--space-6);
+    max-width: var(--measure);
+  }
+  .bofu-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  /* Hero media */
+  .bofu-hero-media {
+    margin: 0;
+    padding: var(--space-3);
+    width: 100%;
+    max-width: 560px;
+    justify-self: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--highlight-top);
+    overflow: hidden;
+  }
+  @media (min-width: 960px) {
+    .bofu-hero-media {
+      justify-self: end;
+    }
+  }
+  .bofu-hero-media :global(picture) {
+    display: block;
+    width: 100%;
+  }
+  .bofu-hero-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+  }
+  .bofu-hero-caption {
+    margin-top: var(--space-3);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* Section heads */
+  .bofu-sec-head {
+    display: grid;
+    gap: var(--space-3);
+    margin-bottom: var(--space-7);
+    max-width: var(--measure);
+  }
+  .bofu-h2 {
+    font-size: var(--text-2xl);
+    margin: 0;
+  }
+  .bofu-sec-intro {
+    margin: 0;
+    color: var(--color-text-muted);
+  }
+
+  /* Proof grid (static cards) */
+  .bofu-proof-grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 768px) {
+    .bofu-proof-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .bofu-proof-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .bofu-card-title {
+    font-size: var(--text-lg);
+    line-height: 1.25;
+    margin: 0;
+  }
+  .bofu-card-body {
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    margin: 0;
+  }
+  .bofu-card-spec {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+
+  /* 3-step grid (static cards) */
+  .bofu-steps-grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 768px) {
+    .bofu-steps-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .bofu-step-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+  .bofu-step-num {
+    color: var(--color-neon);
+    font-size: var(--text-xl);
+    font-weight: 700;
+  }
+  .bofu-steps-cta {
+    margin: var(--space-6) 0 0;
+  }
+
+  /* Honest tradeoffs (static cards with subtle amber indicator) */
+  .bofu-tradeoffs-grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 768px) {
+    .bofu-tradeoffs-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .bofu-tradeoff-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    border-left: 2px solid var(--color-amber);
+    min-width: 0;
+  }
+
+  /* Related links grid (genuinely interactive anchor cards) */
+  .bofu-related-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 768px) {
+    .bofu-related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1024px) {
+    .bofu-related-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .bofu-related-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    height: 100%;
+    text-decoration: none;
+    color: var(--color-text);
+  }
+  .bofu-related-card:hover {
+    text-decoration: none;
+  }
+  .bofu-related-title {
+    color: var(--color-text-strong);
+    font-weight: 700;
+    font-size: var(--text-base);
+  }
+  .bofu-related-card:hover .bofu-related-title {
+    color: var(--color-green);
+  }
+  .bofu-related-desc {
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+  .bofu-related-arrow {
+    margin-top: auto;
+    padding-top: var(--space-2);
+    font-size: var(--text-sm);
+  }
+</style>

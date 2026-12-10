@@ -46,6 +46,7 @@ const baseHref = localizedPath(lang, "docs");
 const anchors = getDocAnchors(content);
 const railLabel = onThisPageLabel(lang);
 const navSummary = docsNavLabel(lang);
+const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
 ---
 
 <Layout
@@ -147,6 +148,27 @@ const navSummary = docsNavLabel(lang);
               }
               return null;
             })
+          }
+
+          {
+            content.relatedLinks && content.relatedLinks.length > 0 && (
+              <nav class="docs-related" aria-label={relatedHeading}>
+                <p class="eyebrow docs-related-heading">{relatedHeading}</p>
+                <ul class="docs-related-list" role="list">
+                  {content.relatedLinks.map((link) => (
+                    <li>
+                      <a
+                        class="pill docs-related-link"
+                        href={localizedPath(lang, link.route)}
+                      >
+                        {link.label}
+                        <span aria-hidden="true">→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )
           }
         </article>
 
@@ -351,6 +373,38 @@ const navSummary = docsNavLabel(lang);
   .docs-callout :global(code) {
     color: var(--color-amber);
     border-color: var(--color-amber);
+  }
+
+  /* Related guides row ---------------------------------------------- */
+  .docs-related {
+    margin-top: var(--space-10);
+    padding-top: var(--space-6);
+    border-top: 1px solid var(--color-border-soft);
+    max-width: var(--measure-docs);
+  }
+  .docs-related-heading {
+    margin: 0 0 var(--space-4);
+  }
+  .docs-related-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .docs-related-link {
+    text-transform: none;
+    color: var(--color-text);
+    text-decoration: none;
+    transition:
+      color 120ms var(--ease-mech),
+      border-color 120ms var(--ease-mech);
+  }
+  .docs-related-link:hover {
+    color: var(--color-green);
+    border-color: var(--color-green);
+    text-decoration: none;
   }
 
   /* Left rail: desktop sticky nav vs mobile <details> --------------- */

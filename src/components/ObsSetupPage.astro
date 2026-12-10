@@ -20,6 +20,7 @@
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import WsDiagram from "./WsDiagram.astro";
+import OverlayBuilder from "./OverlayBuilder.astro";
 import CtaBand from "./visual/CtaBand.astro";
 import TechDetails from "./visual/TechDetails.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
@@ -35,6 +36,10 @@ const path = localizedPath(lang, "obs-setup");
 const downloadHref = localizedPath(lang, "download");
 
 const copy = obsSetupCopy(lang);
+const builderJumpLabel =
+  lang === "es"
+    ? "Abrir previsualizador de temas y generador de URL"
+    : "Jump to theme previewer & URL builder";
 
 /** Zero-padded mono step numeral ("01".."05"). */
 function stepNum(i: number): string {
@@ -61,20 +66,22 @@ const jsonLd = [
   jsonLd={jsonLd}
   transport={true}
 >
-  <!-- 1 · What it is: single H1 + plain-language lead -->
-  <section class="section section-glow" aria-labelledby="obs-h1">
+  <!-- 1 · What it is: compact H1 + plain-language lead -->
+  <section class="section section-glow obs-hero" aria-labelledby="obs-h1">
     <div class="container obs-head">
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="obs-h1" class="obs-title">{copy.h1}</h1>
       <p class="obs-intro">{copy.introPlain}</p>
+      <p class="obs-jump">
+        <a class="btn-tertiary" href="#overlay-builder">
+          {builderJumpLabel} <span aria-hidden="true">↓</span>
+        </a>
+      </p>
     </div>
   </section>
 
-  <!-- 2 · Need the app first? -->
-  <CtaBand lang={lang} kind="download" />
-
-  <!-- 3 · Visual walkthrough: number, what to click, what you should see -->
-  <section class="section section-alt" aria-labelledby="obs-steps-h2">
+  <!-- 2 · Visual walkthrough: overlay URL + numbered steps immediately below hero -->
+  <section class="section section-alt obs-steps-section" aria-labelledby="obs-steps-h2">
     <div class="container">
       <p class="eyebrow">{copy.stepsEyebrow}</p>
       <h2 id="obs-steps-h2" class="obs-section-heading">{copy.stepsHeading}</h2>
@@ -130,6 +137,12 @@ const jsonLd = [
       </ol>
     </div>
   </section>
+
+  <!-- 2b · Interactive OBS overlay theme previewer & URL builder -->
+  <OverlayBuilder lang={lang} alt={false} />
+
+  <!-- 3 · Need the app first? (moved after steps so overlay URL + Step 1 sit above the fold) -->
+  <CtaBand lang={lang} kind="download" alt={true} />
 
   <!-- 4 · Technical details (collapsed): how it works + signal path + payload -->
   <section class="section" aria-labelledby="obs-tech-h2">
@@ -206,7 +219,7 @@ const jsonLd = [
   </section>
 
   <!-- 6 · Help -->
-  <CtaBand lang={lang} kind="help" />
+  <CtaBand lang={lang} kind="help" alt={false} />
 </Layout>
 
 <script>
@@ -241,14 +254,17 @@ const jsonLd = [
     padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
     border: 0;
   }
 
+  .obs-hero { padding-block: clamp(2rem, 4.5vh, 3rem) var(--space-6); }
+  .obs-steps-section { padding-block-start: var(--space-7); }
   .obs-head { max-width: var(--measure); }
   .obs-title { font-size: var(--text-3xl); margin: var(--space-3) 0 var(--space-4); }
   .obs-intro { color: var(--color-text); font-size: var(--text-lg); margin: 0; overflow-wrap: anywhere; }
+  .obs-jump { margin: var(--space-4) 0 0; font-size: var(--text-xs); }
 
   .obs-section-heading { font-size: var(--text-2xl); margin: var(--space-3) 0 var(--space-6); max-width: var(--measure); }
   .obs-sub-heading { font-size: var(--text-xl); margin: var(--space-6) 0 var(--space-3); }
@@ -320,7 +336,6 @@ const jsonLd = [
     overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    -webkit-overflow-scrolling: touch;
   }
   .obs-payload-table { min-width: 32rem; }
   .obs-payload-field { color: var(--color-green); font-weight: 500; text-transform: none; white-space: nowrap; }

@@ -17,6 +17,17 @@ export type Locale = (typeof LOCALES)[number];
 
 export const DEFAULT_LOCALE: Locale = "en";
 
+/** Registered bottom-of-funnel (BoFu) logical slugs — shared across EN and ES. */
+export const BOFU_ROUTES = [
+  "alternatives/localvocal",
+  "alternatives/caption-ninja",
+  "nvidia-parakeet-obs-captions",
+  "linux-obs-live-captions",
+  "obs-live-captions-no-gpu",
+] as const;
+
+export type BofuSlug = (typeof BOFU_ROUTES)[number];
+
 /** Strip leading/trailing slashes and collapse to a clean path segment list. */
 function normalizeSegment(path: string): string {
   return path.replace(/^\/+/, "").replace(/\/+$/, "");

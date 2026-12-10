@@ -57,7 +57,7 @@ A real-time, 100% local automatic-speech-recognition (ASR) desktop application f
 ## Key features (${LIVEAUDIO_TAG})
 
 - NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES) + Whisper (multilingual, translate-to-English, context prompts) on native Rust + ONNX Runtime (CPU int8 / DirectML) + optional CUDA 12.8 (CTranslate2).
-- 7 live OBS themes (\`default\`, \`karaoke\`, \`neon\`, \`minimal\`, \`bold\`, \`rgb\`, \`typewriter\`) with sanitized CSS tokens, WCAG AA contrast validation, and anti-burst \`/overlay\` reconnection.
+- 7 live OBS themes (\`default\`, \`karaoke\`, \`neon\`, \`minimal\`, \`bold\`, \`rgb\`, \`typewriter\`) with sanitized CSS tokens, WCAG AA contrast validation, Ribbon stack order (newest line on top or below), reading-speed subtitle duration (\`?min=\`/\`?max=\`/\`?cps=\` overlay overrides), and anti-burst \`/overlay\` reconnection.
 - Local session recording to \`.srt\` (DaVinci Resolve-ready), \`.vtt\`, and \`.jsonl\`.
 - Dual-consent MCP server (\`liveaudio-cli mcp\`): granular stdio server for AI assistants with separate Style and System consent switches (loopback allowlist and filesystem paths strictly excluded from AI mutation).
 - "Follow OpenCohost Language": OpenCohost locale sync behind an opt-in switch.
@@ -67,7 +67,7 @@ A real-time, 100% local automatic-speech-recognition (ASR) desktop application f
 - Silero VAD (configurable onset pre-roll + threshold) + optional local RNNoise noise suppression.
 - WebSocket Loopback Origin Allowlist in Advanced against Cross-Site WebSocket Hijacking (CSWSH) with real-time rejected-connection monitor.
 - OBS backlog policy (\`auto\` / \`live_only\` / \`send_all\`) controlling only live OBS display while saving every valid line locally.
-- FPS-aware profiles: Fast, Balanced (recommended), Quality, Stable Streaming.
+- FPS-aware profiles: CPU-first "Parakeet (Recommended)" (default for new installs), Fast, Balanced, Quality, Stable Streaming, with explicit Save/Discard on every tab.
 - Local-first diagnostics (sanitizes secrets and paths, excludes raw audio and full transcripts, zero telemetry).
 - Bilingual UI (English / Spanish).
 
