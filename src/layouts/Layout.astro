@@ -76,6 +76,9 @@ const ogD = ogDescription ?? description;
 const ldNodes = (jsonLd ?? []).filter(Boolean);
 
 const skipHref = "#main";
+const enableClarity =
+  import.meta.env.PROD &&
+  (process.env.VERCEL_ENV === undefined || process.env.VERCEL_ENV === "production");
 ---
 
 <!doctype html>
@@ -151,9 +154,10 @@ const skipHref = "#main";
     }
 
     {
-      import.meta.env.PROD && (
+      enableClarity && (
         <script is:inline>
           (function(c,l,a,r,i,t,y){
+            if (window.location.hostname !== "liveaudio.opencohost.com") return;
             c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
             t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
             y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
@@ -167,7 +171,7 @@ const skipHref = "#main";
 
     <Header lang={lang} path={currentPath} />
 
-    <main id="main" class:list={{ "has-transport": transport !== false }}>
+    <main id="main">
       <slot />
     </main>
 

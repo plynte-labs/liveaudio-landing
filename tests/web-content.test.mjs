@@ -140,11 +140,15 @@ test("privacy and terms disclosures are accurate, have no Vulkan/GGML/GGUF, and 
   const layout = read("src/layouts/Layout.astro");
   excludes(layout, /@vercel\/analytics/);
   assert.match(layout, /import\.meta\.env\.PROD/);
+  assert.match(layout, /process\.env\.VERCEL_ENV/);
+  assert.match(layout, /window\.location\.hostname !== "liveaudio\.opencohost\.com"/);
   assert.match(layout, /ytopmwq4lc/);
 });
 
-test("vercel.json enforces security headers, Clarity CSP, and /sitemap.xml redirect", () => {
+test("vercel.json enforces security headers, Clarity CSP, trailingSlash, and redirects", () => {
   const vercel = JSON.parse(read("vercel.json"));
+  assert.equal(vercel.trailingSlash, true);
+
   const rootRule = vercel.headers.find((h) => h.source === "/(.*)");
   assert.ok(rootRule, "vercel.json must define /(.*) headers");
 
@@ -153,17 +157,31 @@ test("vercel.json enforces security headers, Clarity CSP, and /sitemap.xml redir
   assert.match(headerMap["Content-Security-Policy"], /https:\/\/\*\.clarity\.ms/);
   assert.match(headerMap["Content-Security-Policy"], /https:\/\/c\.clarity\.ms https:\/\/c\.bing\.com/);
   assert.equal(/vercel-scripts|vercel-insights/i.test(headerMap["Content-Security-Policy"]), false);
+  assert.equal(headerMap["Strict-Transport-Security"], "max-age=63072000; includeSubDomains; preload");
+  assert.equal(headerMap["Cross-Origin-Opener-Policy"], "same-origin");
   assert.equal(headerMap["X-Content-Type-Options"], "nosniff");
   assert.equal(headerMap["X-Frame-Options"], "DENY");
   assert.equal(headerMap["Referrer-Policy"], "strict-origin-when-cross-origin");
   assert.equal(headerMap["Permissions-Policy"], "camera=(), microphone=(), geolocation=()");
 
-  const sitemapRedirect = (vercel.redirects ?? []).find((r) => r.source === "/sitemap.xml");
-  assert.deepEqual(sitemapRedirect, {
-    source: "/sitemap.xml",
-    destination: "/sitemap-index.xml",
-    permanent: true,
-  });
+  const mediaRule = vercel.headers.find((h) => h.source === "/media/(.*)");
+  assert.ok(mediaRule, "vercel.json must define /media/(.*) cache headers");
+  assert.equal(mediaRule.headers[0]?.value, "public, max-age=2592000");
+
+  const redirects = vercel.redirects ?? [];
+  for (const expected of [
+    { source: "/sitemap.xml", destination: "/sitemap-index.xml", permanent: true },
+    { source: "/docs", destination: "/docs/overview/", permanent: true },
+    { source: "/docs/", destination: "/docs/overview/", permanent: true },
+    { source: "/es/docs", destination: "/es/docs/overview/", permanent: true },
+    { source: "/es/docs/", destination: "/es/docs/overview/", permanent: true },
+  ]) {
+    assert.deepEqual(
+      redirects.find((r) => r.source === expected.source),
+      expected,
+      `vercel.json missing redirect for ${expected.source}`,
+    );
+  }
 });
 
 test("404 emits noindex, nofollow via Layout.astro", () => {

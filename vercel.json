@@ -1,9 +1,30 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
   "redirects": [
     {
       "source": "/sitemap.xml",
       "destination": "/sitemap-index.xml",
+      "permanent": true
+    },
+    {
+      "source": "/docs",
+      "destination": "/docs/overview/",
+      "permanent": true
+    },
+    {
+      "source": "/docs/",
+      "destination": "/docs/overview/",
+      "permanent": true
+    },
+    {
+      "source": "/es/docs",
+      "destination": "/es/docs/overview/",
+      "permanent": true
+    },
+    {
+      "source": "/es/docs/",
+      "destination": "/es/docs/overview/",
       "permanent": true
     }
   ],
@@ -14,6 +35,14 @@
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.clarity.ms https://scripts.clarity.ms; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://c.clarity.ms https://c.bing.com; connect-src 'self' https://*.clarity.ms; frame-ancestors 'none'; base-uri 'self'; object-src 'none'"
+        },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
         },
         {
           "key": "X-Content-Type-Options",
@@ -47,6 +76,12 @@
     },
     {
       "source": "/demo/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=2592000" }
+      ]
+    },
+    {
+      "source": "/media/(.*)",
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=2592000" }
       ]
