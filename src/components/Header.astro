@@ -2,7 +2,7 @@
 /**
  * Header / Nav — THE SIGNAL DESK sticky glass nav (per the design system).
  *
- * Left:   wordmark `LiveAudio` (Inter 800) + mono release pill + neon live-dot.
+ * Left:   wordmark `LiveAudio` (Inter 800) + outlined release link.
  * Center: mono lowercase links (product-tour / getting-started / obs-setup /
  *         docs); active link carries a `>` caret + emerald color.
  * Right:  persistent .btn-primary Download + GitHub icon link + en/es toggle.
@@ -31,6 +31,8 @@ const navItems = [
   { seg: "product-tour", label: tt("nav.productTour") },
   { seg: "getting-started", label: tt("nav.gettingStarted") },
   { seg: "obs-setup", label: tt("nav.obsSetup") },
+  { seg: "vs", label: tt("nav.vs") },
+  { seg: "faq", label: tt("nav.faq") },
   { seg: "docs/overview", label: tt("nav.docs") },
 ].map((item) => ({
   ...item,
@@ -59,22 +61,28 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
 ---
 
 <header class="site-header glass" data-header>
-  <nav class="container site-nav" aria-label="Primary">
+  <nav
+    class="container site-nav"
+    aria-label={lang === "es" ? "Navegación principal" : "Primary"}
+  >
     <!-- Brand -->
     <div class="brand">
       <a class="brand-link" href={homeHref} aria-label={tt("brand.name")}>
         <span class="brand-name">{tt("brand.name")}</span>
       </a>
       <a
-        class="pill brand-version"
+        class="brand-version"
         href={RELEASE_LATEST_URL}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={tt("brand.versionLinkLabel")}
       >
         {tt("brand.version")}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 3h4v4m0-4L7 9m5 0v4H3V4h4" />
+        </svg>
       </a>
-      <span class="live-dot" aria-hidden="true"></span>
+
     </div>
 
     <!-- Center nav (desktop) -->
@@ -103,8 +111,10 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
       <Button
         variant="primary"
         href={downloadHref}
-        label={tt("cta.download")}
+        label={tt("nav.download")}
+        ariaLabel={tt("cta.download")}
         size="sm"
+        class="nav-download-btn"
       />
       <a
         class="btn btn-secondary nav-icon-link"
@@ -160,6 +170,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     <!-- Mobile drawer island -->
     <div class="nav-mobile">
       <MobileNav
+        lang={lang}
         links={mobileLinks}
         downloadHref={downloadHref}
         downloadLabel={tt("cta.download")}
@@ -184,15 +195,14 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     z-index: 50;
     border-bottom: 1px solid var(--color-border-soft);
     /* Top "signal in" hairline — a quiet emerald edge that reads as the
-       instrument's input rail. Faint token only; NO glow (glow law: CTA +
-       live-dot only). */
+       instrument's input rail. Faint token only; no glow. */
     box-shadow: inset 0 1px 0 var(--color-green-faint);
   }
   .site-nav {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-6);
+    gap: var(--space-4);
     min-height: 64px;
   }
   /* Every flex zone may shrink without forcing horizontal overflow. */
@@ -200,8 +210,6 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     min-width: 0;
   }
 
-  /* Brand — tight lockup so wordmark + version pill + live-dot read as one
-     instrument badge, distinct from the mono link group. */
   .brand {
     display: inline-flex;
     align-items: center;
@@ -224,17 +232,23 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     font-size: var(--text-lg);
   }
   .brand-version {
-    text-transform: none;
-    /* sit closer to the wordmark than to the live-dot */
-    margin-inline-start: calc(var(--space-1) * -1);
-    transition:
-      color 120ms var(--ease-mech),
-      border-color 120ms var(--ease-mech);
-  }
-  .brand-version:hover {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 32px;
+    padding-inline: var(--space-2);
+    border: 1px solid var(--color-green);
+    border-radius: var(--radius-sm);
     color: var(--color-green);
-    border-color: var(--color-green);
-    text-decoration: none;
+    background: var(--color-green-faint);
+    font: 600 var(--text-xs)/1 var(--font-mono);
+    white-space: nowrap;
+  }
+  .brand-version:hover,
+  .brand-version:focus-visible {
+    color: var(--color-text-strong);
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
 
   /* Center links — a discrete control group centered between brand and
@@ -242,7 +256,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
   .nav-links {
     display: none;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     flex: 1 1 auto;
@@ -251,14 +265,15 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
   }
   .nav-link {
     font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    font-size: var(--text-eyebrow);
     color: var(--color-text-muted);
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-2);
     border-radius: var(--radius-sm);
+    white-space: nowrap;
     transition:
       color 120ms var(--ease-mech),
       background 120ms var(--ease-mech);
@@ -311,8 +326,11 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
   .nav-actions {
     display: none;
     align-items: center;
-    gap: var(--space-3);
+    gap: var(--space-2);
     flex: 0 0 auto;
+  }
+  .nav-actions :global(.nav-download-btn) {
+    white-space: nowrap;
   }
   .nav-sep {
     width: 1px;
@@ -344,7 +362,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     display: flex;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1200px) {
     .nav-links,
     .nav-actions {
       display: flex;

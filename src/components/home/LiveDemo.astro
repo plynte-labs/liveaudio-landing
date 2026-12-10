@@ -2,22 +2,21 @@
 /**
  * LiveDemo — "Live Demo" section on `/` and `/es/`.
  *
- * Displays real native Rust + Tauri 2 desktop captures already bundled in
- * `public/media/liveaudio-v1.6.0/`:
+ * Displays real native Rust + Tauri 2 desktop captures bundled in
+ * `src/assets/media/` via Astro's `<Picture>` (responsive AVIF + WebP):
  *   1. Setup Home (`v1-6-0-setup-home.webp`) — audio source, language, profile,
  *      live subtitles feed, and OBS Studio Browser Source URL.
  *   2. Style Editor (`v1-6-0-style-editor.webp`) — live preview and theme/preset
  *      controls for the 7 built-in OBS overlay themes.
  *
- * TODO (post-v1.6.5 tag): Drop in a fresh v1.6.5 NVIDIA Parakeet-TDT desktop
- * screenshot and/or silent WebM/MP4 loop under `public/media/liveaudio-v1.6.5/`
- * and update the image/video sources below once captured.
- *
- * Captions remain strictly honest about what the current captures show.
- * Zero React. Tokens/classes only. Props: lang.
+ * Each screenshot opens in a lightweight native `<dialog>` lightbox with CSS
+ * `@starting-style` + `allow-discrete` transitions. Zero React. Props: lang.
  */
+import { Picture } from "astro:assets";
 import type { Locale } from "../../i18n/routes";
 import { homeCopy } from "../../i18n/pages/home";
+import setupHomeImg from "../../assets/media/v1-6-0-setup-home.webp";
+import styleEditorImg from "../../assets/media/v1-6-0-style-editor.webp";
 
 interface Props {
   lang?: Locale;
@@ -25,6 +24,36 @@ interface Props {
 
 const { lang = "en" } = Astro.props;
 const copy = homeCopy(lang).demo;
+
+const captures = [
+  {
+    id: "setup",
+    image: setupHomeImg,
+    widths: [480, 960, 1440, 1917],
+    sizes: "(max-width: 1023px) 92vw, 680px",
+    title: copy.setupTitle,
+    alt: copy.setupAlt,
+    caption: copy.setupCaption,
+  },
+  {
+    id: "style",
+    image: styleEditorImg,
+    widths: [480, 977],
+    sizes: "(max-width: 1023px) 92vw, 470px",
+    title: copy.styleTitle,
+    alt: copy.styleAlt,
+    caption: copy.styleCaption,
+  },
+] as const;
+
+const dialogItems = captures.map((item) => ({
+  src: item.image.src,
+  width: item.image.width,
+  height: item.image.height,
+  title: item.title,
+  alt: item.alt,
+  caption: item.caption,
+}));
 ---
 
 <section class="section section-glow demo" aria-labelledby="demo-h2">
@@ -35,44 +64,162 @@ const copy = homeCopy(lang).demo;
       <p class="demo-lead">{copy.lead}</p>
     </header>
 
-    <!-- Real-capture trust badge: neon live-dot = SIGNAL (real/live). -->
     <p class="pill demo-badge">
-      <span class="live-dot" aria-hidden="true"></span>
+
       {copy.badge}
     </p>
 
-    <!-- Native Rust + Tauri 2 desktop captures (setup home + 7-theme style editor).
-         Replace with public/media/liveaudio-v1.6.5/ Parakeet capture or silent
-         WebM/MP4 loop once v1.6.5 UI media is recorded. -->
     <div class="demo-grid">
-      <figure class="console demo-frame">
-        <img
-          class="demo-image"
-          src="/media/liveaudio-v1.6.0/v1-6-0-setup-home.webp"
-          width="1917"
-          height="1025"
-          alt={copy.setupAlt}
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption class="demo-caption">{copy.setupCaption}</figcaption>
-      </figure>
-
-      <figure class="console demo-frame">
-        <img
-          class="demo-image"
-          src="/media/liveaudio-v1.6.0/v1-6-0-style-editor.webp"
-          width="977"
-          height="850"
-          alt={copy.styleAlt}
-          loading="lazy"
-          decoding="async"
-        />
-        <figcaption class="demo-caption">{copy.styleCaption}</figcaption>
-      </figure>
+      {
+        captures.map((item, index) => (
+          <figure class="console demo-frame">
+            <button
+              type="button"
+              class="demo-trigger"
+              data-demo-trigger
+              data-index={index}
+              aria-label={`${copy.expandLabel}: ${item.title}`}
+            >
+              <Picture
+                src={item.image}
+                formats={["avif", "webp"]}
+                fallbackFormat="webp"
+                widths={[...item.widths]}
+                sizes={item.sizes}
+                alt={item.alt}
+                loading="lazy"
+                decoding="async"
+                class="demo-image"
+              />
+              <span class="demo-expand-badge mono" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline points="15 3 21 3 21 9" />
+                  <polyline points="9 21 3 21 3 15" />
+                  <line x1="21" x2="14" y1="3" y2="10" />
+                  <line x1="3" x2="10" y1="21" y2="14" />
+                </svg>
+                {copy.expandLabel}
+              </span>
+            </button>
+            <figcaption class="demo-caption">{item.caption}</figcaption>
+          </figure>
+        ))
+      }
     </div>
   </div>
+
+  <dialog
+    class="demo-dialog"
+    aria-labelledby="demo-dialog-title"
+    data-demo-dialog
+  >
+    <div class="demo-dialog-shell">
+      <div class="demo-dialog-tools">
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <button type="button" class="demo-dialog-close" data-demo-close>
+          {copy.closeLabel}
+        </button>
+      </div>
+      <h3 id="demo-dialog-title" class="demo-dialog-title" data-demo-title>
+        {copy.dialogLabel}
+      </h3>
+      <div class="demo-dialog-image-wrap">
+        <img data-demo-image alt="" />
+      </div>
+      <div class="demo-dialog-nav" aria-label={copy.dialogLabel}>
+        <button type="button" class="btn btn-secondary" data-demo-prev>
+          {copy.previousLabel}
+        </button>
+        <span class="demo-dialog-count mono" data-demo-count></span>
+        <button type="button" class="btn btn-secondary" data-demo-next>
+          {copy.nextLabel}
+        </button>
+      </div>
+    </div>
+  </dialog>
 </section>
+
+<script is:inline define:vars={{ dialogItems }}>
+  (() => {
+    const dialog = document.querySelector("[data-demo-dialog]");
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    const triggers = Array.from(document.querySelectorAll("[data-demo-trigger]"));
+    const closeBtn = dialog.querySelector("[data-demo-close]");
+    const prevBtn = dialog.querySelector("[data-demo-prev]");
+    const nextBtn = dialog.querySelector("[data-demo-next]");
+    const image = dialog.querySelector("[data-demo-image]");
+    const title = dialog.querySelector("[data-demo-title]");
+    const count = dialog.querySelector("[data-demo-count]");
+    let active = 0;
+    let opener = null;
+
+    const render = () => {
+      const item = dialogItems[active];
+      if (!(image instanceof HTMLImageElement) || !item) return;
+      image.src = item.src;
+      image.width = item.width;
+      image.height = item.height;
+      image.alt = item.alt;
+      if (title) title.textContent = item.title;
+      if (count) count.textContent = `${active + 1} / ${dialogItems.length}`;
+      if (prevBtn instanceof HTMLButtonElement) prevBtn.disabled = active === 0;
+      if (nextBtn instanceof HTMLButtonElement) nextBtn.disabled = active === dialogItems.length - 1;
+    };
+
+    const open = (index, trigger) => {
+      active = index;
+      opener = trigger;
+      render();
+      if (!dialog.open) dialog.showModal();
+      closeBtn?.focus();
+    };
+
+    triggers.forEach((trigger) =>
+      trigger.addEventListener("click", () => open(Number(trigger.dataset.index), trigger)),
+    );
+    closeBtn?.addEventListener("click", () => dialog.close());
+    prevBtn?.addEventListener("click", () => {
+      if (active > 0) {
+        active -= 1;
+        render();
+      }
+    });
+    nextBtn?.addEventListener("click", () => {
+      if (active < dialogItems.length - 1) {
+        active += 1;
+        render();
+      }
+    });
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" && active > 0) {
+        event.preventDefault();
+        active -= 1;
+        render();
+      }
+      if (event.key === "ArrowRight" && active < dialogItems.length - 1) {
+        event.preventDefault();
+        active += 1;
+        render();
+      }
+    });
+    dialog.addEventListener("close", () => {
+      opener?.focus();
+      opener = null;
+    });
+  })();
+</script>
 
 <style>
   .demo-heading {
@@ -111,17 +258,58 @@ const copy = homeCopy(lang).demo;
       grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     }
   }
-  .demo-image {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--radius);
-    background: var(--color-surface-2);
-  }
   .demo-frame {
     margin: 0;
     padding: var(--space-3);
     overflow: hidden;
+  }
+  .demo-trigger {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-surface-2);
+    cursor: zoom-in;
+    text-align: left;
+    transition: border-color 150ms var(--ease-mech);
+  }
+  .demo-trigger:hover,
+  .demo-trigger:focus-visible {
+    border-color: var(--color-green);
+  }
+  .demo-trigger :global(picture) {
+    display: block;
+    width: 100%;
+  }
+  .demo-image {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius) - 1px);
+    background: var(--color-surface-2);
+  }
+  .demo-expand-badge {
+    position: absolute;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: var(--radius-sm);
+    background: rgba(5, 8, 12, 0.86);
+    border: 1px solid var(--color-border);
+    color: var(--color-green);
+    font-size: var(--text-xs);
+    line-height: 1;
+    transition: border-color 150ms var(--ease-mech);
+  }
+  .demo-trigger:hover .demo-expand-badge,
+  .demo-trigger:focus-visible .demo-expand-badge {
+    border-color: var(--color-green);
   }
   .demo-caption {
     margin: var(--space-3) 0 0;
@@ -130,5 +318,113 @@ const copy = homeCopy(lang).demo;
     color: var(--color-text-muted);
     padding-inline: var(--space-1);
     line-height: 1.5;
+  }
+
+  /* Native <dialog> lightbox with @starting-style + allow-discrete */
+  .demo-dialog {
+    width: min(1180px, calc(100vw - var(--space-6)));
+    height: calc(100dvh - var(--space-6));
+    max-width: calc(100vw - var(--space-6));
+    max-height: calc(100dvh - var(--space-6));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(var(--space-3));
+    transition:
+      opacity 180ms var(--ease-mech),
+      transform 180ms var(--ease-mech),
+      overlay 180ms var(--ease-mech) allow-discrete,
+      display 180ms var(--ease-mech) allow-discrete;
+  }
+  .demo-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @starting-style {
+    .demo-dialog[open] {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+  }
+  .demo-dialog::backdrop {
+    background: rgba(5, 8, 12, 0.86);
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-mech),
+      overlay 180ms var(--ease-mech) allow-discrete,
+      display 180ms var(--ease-mech) allow-discrete;
+  }
+  .demo-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .demo-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  .demo-dialog-shell {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    gap: var(--space-4);
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: var(--space-5);
+  }
+  .demo-dialog-tools,
+  .demo-dialog-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+  .demo-dialog-tools .eyebrow {
+    margin: 0;
+  }
+  .demo-dialog-close {
+    border: 0;
+    background: transparent;
+    color: var(--color-green);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    min-height: 36px;
+    padding-inline: var(--space-2);
+    cursor: pointer;
+  }
+  .demo-dialog-close:hover {
+    text-decoration: underline;
+  }
+  .demo-dialog-title {
+    margin: 0;
+    font-size: var(--text-xl);
+  }
+  .demo-dialog-image-wrap {
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
+    border-radius: var(--radius-sm);
+  }
+  .demo-dialog-image-wrap img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .demo-dialog-count {
+    color: var(--color-text-muted);
+    font-size: var(--text-xs);
   }
 </style>

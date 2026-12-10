@@ -7,7 +7,7 @@
  * set up OBS → route chooser + help.
  *
  * Every claim is traceable to the product spec via src/i18n/pages/home.ts. The Home
- * carries SoftwareApplication + FAQPage JSON-LD (§10) through Layout's jsonLd.
+ * carries SoftwareApplication + WebSite JSON-LD (§10) through Layout's jsonLd.
  * Marketing page → docked transport bar (transport defaults true). Exactly one
  * <h1> (in HeroProductProof); every section opens answer-first with a mono eyebrow
  * + H2.
@@ -30,7 +30,6 @@ import { localizedPath, type Locale } from "../i18n/routes";
 import { homeCopy } from "../i18n/pages/home";
 import {
   softwareApplication,
-  faqPage,
   organizationWebSite,
 } from "../i18n/jsonld";
 
@@ -48,12 +47,10 @@ const docsHref = localizedPath(lang, "docs/overview");
 const productTourHref = localizedPath(lang, "product-tour");
 const obsSetupHref = localizedPath(lang, "obs-setup");
 
-// JSON-LD: SoftwareApplication + FAQPage + WebSite (Home, §10). The FAQPage is
-// built from the site FAQ source. Filter null nodes (faqPage returns null on an
-// empty list) before handing to Layout.
+// JSON-LD: SoftwareApplication + WebSite (Home, §10). FAQPage lives only on
+// /faq/ and /es/faq/ where visible Q&A items match the structured data 1:1.
 const jsonLd = [
   softwareApplication({ lang }),
-  faqPage(copy.faqTeaser.items),
   organizationWebSite(),
 ].filter((node): node is Record<string, unknown> => node !== null);
 ---

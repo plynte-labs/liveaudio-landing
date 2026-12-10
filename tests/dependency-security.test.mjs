@@ -49,7 +49,7 @@ test("ESLint consumers resolve the patched minimatch release", () => {
 test("ESLint keeps file selection, TypeScript config matching, and ignores", async () => {
   const { ESLint } = await import("eslint");
   const eslint = new ESLint({ cwd: root });
-  const file = "src/components/islands/OsDetect.tsx";
+  const file = "src/i18n/jsonld.ts";
 
   const config = await eslint.calculateConfigForFile(file);
   assert.ok(config?.languageOptions?.parser?.parseForESLint);
@@ -58,7 +58,7 @@ test("ESLint keeps file selection, TypeScript config matching, and ignores", asy
   const results = await eslint.lintFiles([file]);
   assert.deepEqual(
     results.map(({ filePath }) => filePath.replaceAll("\\", "/").split("/").slice(-1)[0]),
-    ["OsDetect.tsx"],
+    ["jsonld.ts"],
   );
 });
 

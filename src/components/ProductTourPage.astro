@@ -1,21 +1,50 @@
 ---
+import { Picture } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
+import Button from "./Button.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
 import { productTourCopy } from "../i18n/pages/product-tour";
+import setupHomeImg from "../assets/media/v1-6-0-setup-home.webp";
+import styleEditorImg from "../assets/media/v1-6-0-style-editor.webp";
+import rustAdvancedImg from "../assets/media/v1-5-0-avanzado.webp";
 
 interface Props { lang?: Locale; }
 
 const { lang = "en" } = Astro.props;
 const path = localizedPath(lang, "product-tour");
+const downloadHref = localizedPath(lang, "download");
 const copy = productTourCopy(lang);
-const rustMedia = "/media/liveaudio-v1.5.0";
-const tourMedia = "/media/liveaudio-v1.6.0";
 const imageById = {
-  setup: { src: `${tourMedia}/v1-6-0-setup-home.webp`, width: 1917, height: 1025 },
-  style: { src: `${tourMedia}/v1-6-0-style-editor.webp`, width: 977, height: 850 },
-  rust: { src: `${rustMedia}/v1-5-0-avanzado.webp`, width: 1917, height: 1013 },
+  setup: {
+    image: setupHomeImg,
+    widths: [480, 960, 1440, 1917],
+    sizes: "(max-width: 767px) 92vw, 1140px",
+  },
+  style: {
+    image: styleEditorImg,
+    widths: [480, 977],
+    sizes: "(max-width: 767px) 92vw, 520px",
+  },
+  rust: {
+    image: rustAdvancedImg,
+    widths: [480, 960, 1440, 1917],
+    sizes: "(max-width: 767px) 92vw, 1140px",
+  },
 } as const;
-const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chapter.id] }));
+
+const chapters = copy.chapters.map((chapter) => ({
+  ...chapter,
+  ...imageById[chapter.id],
+}));
+
+const dialogChapters = chapters.map((chapter) => ({
+  src: chapter.image.src,
+  width: chapter.image.width,
+  height: chapter.image.height,
+  alt: chapter.alt,
+  title: chapter.title,
+  eyebrow: chapter.eyebrow,
+}));
 ---
 
 <Layout title={copy.meta.title} description={copy.meta.description} lang={lang} path={path} transport={true}>
@@ -25,7 +54,7 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
       <h1 id="tour-h1">{copy.heading}</h1>
       <div class="tour-hero-copy">
         <p>{copy.lead}</p>
-        <p class="tour-authentic"><span class="live-dot" aria-hidden="true"></span>{copy.authenticity}</p>
+        <p class="tour-authentic">{copy.authenticity}</p>
         <p class="tour-note">{copy.setupNote}</p>
       </div>
     </div>
@@ -48,12 +77,15 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
               data-index={index}
               aria-label={`${copy.open}: ${chapter.title}`}
             >
-              <img
-                src={chapter.src}
-                width={chapter.width}
-                height={chapter.height}
+              <Picture
+                src={chapter.image}
+                formats={["avif", "webp"]}
+                fallbackFormat="webp"
+                widths={[...chapter.widths]}
+                sizes={chapter.sizes}
                 alt={chapter.alt}
                 loading={index === 0 ? "eager" : "lazy"}
+                fetchpriority={index === 0 ? "high" : undefined}
                 decoding="async"
               />
               <span class="tour-open">{copy.open}</span>
@@ -64,7 +96,16 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
     }
   </div>
 
-  <dialog class="tour-dialog" aria-labelledby="tour-dialog-title" data-tour-dialog hidden>
+  <section class="section section-glow tour-closing" aria-labelledby="tour-closing-h2">
+    <div class="container">
+      <p class="eyebrow">{copy.closingEyebrow}</p>
+      <h2 id="tour-closing-h2" class="tour-closing-heading">{copy.closingHeading}</h2>
+      <p class="tour-closing-body">{copy.closingBody}</p>
+      <Button variant="primary" href={downloadHref} label={copy.download} />
+    </div>
+  </section>
+
+  <dialog class="tour-dialog" aria-labelledby="tour-dialog-title" data-tour-dialog>
     <div class="tour-dialog-shell">
       <div class="tour-dialog-tools">
         <p class="eyebrow" data-dialog-kicker></p>
@@ -82,7 +123,7 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
     </div>
   </dialog>
 
-  <script is:inline define:vars={{ chapters }}>
+  <script is:inline define:vars={{ dialogChapters }}>
     (() => {
       const dialog = document.querySelector("[data-tour-dialog]");
       if (!(dialog instanceof HTMLDialogElement)) return;
@@ -96,11 +137,9 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
       const count = dialog.querySelector("[data-dialog-count]");
       let active = 0;
       let opener = null;
-      let closing = false;
-      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       const render = () => {
-        const chapter = chapters[active];
+        const chapter = dialogChapters[active];
         if (!(image instanceof HTMLImageElement) || !chapter) return;
         image.src = chapter.src;
         image.width = chapter.width;
@@ -108,53 +147,27 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
         image.alt = chapter.alt;
         if (title) title.textContent = chapter.title;
         if (kicker) kicker.textContent = chapter.eyebrow;
-        if (count) count.textContent = `${active + 1} / ${chapters.length}`;
+        if (count) count.textContent = `${active + 1} / ${dialogChapters.length}`;
         if (previous instanceof HTMLButtonElement) previous.disabled = active === 0;
-        if (next instanceof HTMLButtonElement) next.disabled = active === chapters.length - 1;
-      };
-      const closeWithMotion = () => {
-        if (closing || !dialog.open) return;
-        if (prefersReducedMotion.matches) {
-          dialog.close();
-          return;
-        }
-        closing = true;
-        dialog.classList.add("is-closing");
-        const onAnimEnd = (event) => {
-          if (event.target !== dialog) return;
-          dialog.removeEventListener("animationend", onAnimEnd);
-          if (dialog.open) dialog.close();
-        };
-        dialog.addEventListener("animationend", onAnimEnd);
-        // Safety fallback: force-close after animation duration + buffer
-        setTimeout(() => { if (dialog.open && closing) dialog.close(); }, 220);
+        if (next instanceof HTMLButtonElement) next.disabled = active === dialogChapters.length - 1;
       };
       const open = (index, trigger) => {
         active = index;
         opener = trigger;
-        closing = false;
-        dialog.classList.remove("is-closing");
         render();
-        dialog.hidden = false;
-        dialog.showModal();
+        if (!dialog.open) dialog.showModal();
         close?.focus();
       };
       triggers.forEach((trigger) => trigger.addEventListener("click", () => open(Number(trigger.dataset.index), trigger)));
-      close?.addEventListener("click", closeWithMotion);
+      close?.addEventListener("click", () => dialog.close());
       previous?.addEventListener("click", () => { if (active > 0) { active -= 1; render(); } });
-      next?.addEventListener("click", () => { if (active < chapters.length - 1) { active += 1; render(); } });
-      dialog.addEventListener("click", (event) => { if (event.target === dialog) closeWithMotion(); });
-      dialog.addEventListener("cancel", (event) => { event.preventDefault(); closeWithMotion(); });
-      dialog.addEventListener("wheel", (event) => { event.preventDefault(); event.stopPropagation(); closeWithMotion(); }, { passive: false });
+      next?.addEventListener("click", () => { if (active < dialogChapters.length - 1) { active += 1; render(); } });
+      dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
       dialog.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") { event.preventDefault(); closeWithMotion(); return; }
         if (event.key === "ArrowLeft" && active > 0) { event.preventDefault(); active -= 1; render(); }
-        if (event.key === "ArrowRight" && active < chapters.length - 1) { event.preventDefault(); active += 1; render(); }
+        if (event.key === "ArrowRight" && active < dialogChapters.length - 1) { event.preventDefault(); active += 1; render(); }
       });
       dialog.addEventListener("close", () => {
-        dialog.classList.remove("is-closing");
-        dialog.hidden = true;
-        closing = false;
         opener?.focus();
         opener = null;
       });
@@ -170,18 +183,65 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
   .tour-authentic { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5) !important; color: var(--color-green) !important; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
   .tour-note { margin-top: var(--space-3) !important; font-size: var(--text-sm); }
   .tour-main { padding-bottom: var(--space-11); }
-  .tour-chapter { padding-block: var(--space-12); border-top: 1px solid var(--color-border-soft); }
+  .tour-chapter { padding-block: var(--space-10); border-top: 1px solid var(--color-border-soft); }
   .tour-chapter-grid { display: grid; gap: var(--space-7); align-items: center; }
   .tour-chapter-copy h2 { margin: var(--space-3) 0 var(--space-4); font-size: var(--text-2xl); }
   .tour-chapter-copy > p:last-child { margin: 0; color: var(--color-text-muted); max-width: 60ch; }
   .tour-media { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text); cursor: zoom-in; text-align: left; }
   .tour-media:hover { border-color: var(--color-green); }
-  .tour-media img { width: 100%; height: auto; }
+  .tour-media :global(picture) { display: block; width: 100%; }
+  .tour-media :global(img) { width: 100%; height: auto; }
   .tour-open { display: inline-block; padding: var(--space-3) var(--space-4); color: var(--color-green); font-family: var(--font-mono); font-size: var(--text-xs); }
-  .tour-dialog { width: min(1180px, calc(100vw - var(--space-6))); height: calc(100dvh - var(--space-6)); max-height: calc(100dvh - var(--space-6)); margin: auto; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-surface); color: var(--color-text); }
-  .tour-dialog::backdrop { background: rgba(5, 8, 12, .86); }
-  .tour-dialog[open] { animation: tour-dialog-in 160ms ease-out both; }
-  .tour-dialog.is-closing { animation: tour-dialog-out 160ms ease-in both; pointer-events: none; }
+  .tour-closing { border-top: 1px solid var(--color-border-soft); }
+  .tour-closing-heading { font-size: var(--text-2xl); margin: var(--space-3) 0 var(--space-4); max-width: var(--measure); }
+  .tour-closing-body { color: var(--color-text); margin: 0 0 var(--space-6); max-width: var(--measure); }
+  .tour-dialog {
+    width: min(1180px, calc(100vw - var(--space-6)));
+    height: calc(100dvh - var(--space-6));
+    max-width: calc(100vw - var(--space-6));
+    max-height: calc(100dvh - var(--space-6));
+    margin: auto;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    color: var(--color-text);
+    overscroll-behavior: contain;
+    opacity: 0;
+    transform: translateY(var(--space-3));
+    transition:
+      opacity 180ms var(--ease-mech),
+      transform 180ms var(--ease-mech),
+      overlay 180ms var(--ease-mech) allow-discrete,
+      display 180ms var(--ease-mech) allow-discrete;
+  }
+  .tour-dialog[open] {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @starting-style {
+    .tour-dialog[open] {
+      opacity: 0;
+      transform: translateY(var(--space-3));
+    }
+  }
+  .tour-dialog::backdrop {
+    background: rgba(5, 8, 12, .86);
+    opacity: 0;
+    transition:
+      opacity 180ms var(--ease-mech),
+      overlay 180ms var(--ease-mech) allow-discrete,
+      display 180ms var(--ease-mech) allow-discrete;
+  }
+  .tour-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .tour-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
   .tour-dialog-shell { display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: var(--space-4); height: 100%; min-height: 0; overflow: hidden; padding: var(--space-5); }
   .tour-dialog-tools, .tour-dialog-nav { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
   .tour-dialog-tools .eyebrow { margin: 0; }
@@ -190,8 +250,6 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
   .tour-dialog-image-wrap { display: flex; min-height: 0; overflow: hidden; align-items: center; justify-content: center; border: 1px solid var(--color-border); background: var(--color-bg); border-radius: var(--radius-sm); }
   .tour-dialog-image-wrap img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; flex-shrink: 0; }
   .tour-dialog-count { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
-  @keyframes tour-dialog-in { from { opacity: 0; transform: translateY(var(--space-3)); } to { opacity: 1; transform: translateY(0); } }
-  @keyframes tour-dialog-out { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(var(--space-3)); } }
   @media (min-width: 768px) {
     .tour-heading-grid { grid-template-columns: 4fr 8fr; column-gap: var(--space-8); }
     .tour-heading-grid .eyebrow { grid-column: 1 / -1; }
@@ -204,5 +262,5 @@ const chapters = copy.chapters.map((chapter) => ({ ...chapter, ...imageById[chap
     .tour-chapter.is-wide .tour-chapter-copy { grid-column: 1; }
     .tour-chapter.is-wide .tour-media { grid-column: 1 / -1; }
   }
-  @media (prefers-reduced-motion: reduce) { .tour-media, .tour-dialog { animation: none; transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tour-media, .tour-dialog, .tour-dialog::backdrop { animation: none; transition: none; } }
 </style>

@@ -8,7 +8,7 @@
  *   01  get LiveAudio       Windows installer (.exe) / Linux .AppImage + .deb vs source
  *   02  first run           instant startup, Parakeet-TDT (EN/ES) or Whisper, SHA-256 on-demand models
  *   03  compute ladder      CPU int8 (automatic threads) / DirectML GPU / optional CUDA 12.8
- *   04  pick + START SYSTEM Fast/Balanced/Quality/Stable Streaming -> START SYSTEM -> Copy OBS URL
+ *   04  pick + START SYSTEM Parakeet (Recommended)/Fast/Balanced/Quality/Stable Streaming -> START SYSTEM -> Copy OBS URL
  *
  * Every claim is traceable to the product spec (GPU optional; first-run
  * footprint, SmartScreen, manual Linux updates). Copy lives in
@@ -28,7 +28,6 @@
  */
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
-import StepFlow from "./visual/StepFlow.astro";
 import CtaBand from "./visual/CtaBand.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
 import { t } from "../i18n/ui";
@@ -97,11 +96,8 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     </div>
   </section>
 
-  <!-- At a glance: how it works in 3 steps -->
-  <StepFlow lang={lang} alt={true} />
-
   <!-- Numbered signal timeline on a single vertical emerald spine. -->
-  <section class="section gs-timeline-section" aria-label={copy.timelineLabel}>
+  <section class="section section-alt gs-timeline-section" aria-label={copy.timelineLabel}>
     <div class="container">
       <p class="eyebrow gs-spine-label">{copy.spineLabel}</p>
 
@@ -149,6 +145,18 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
                         <p class="gs-track-kicker mono">{track.kicker}</p>
                         <h3 class="gs-track-title">{track.title}</h3>
                         <p class="gs-track-body">{track.body}</p>
+                        {track.ctaLabel && (
+                          <div class="gs-track-action">
+                            <Button
+                              variant="secondary"
+                              href={downloadHref}
+                              label={track.ctaLabel}
+                              size="sm"
+                            >
+                              <span slot="icon-trailing" aria-hidden="true">→</span>
+                            </Button>
+                          </div>
+                        )}
                         {track.code && (
                           <div class="code-block gs-code">
                             <div class="code-head">
@@ -223,22 +231,21 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
                   </ul>
                 )}
 
-                {/* Step 04: profile chips (recommended one highlighted). */}
+                {/* Step 04: non-interactive profile specification list (recommended highlighted). */}
                 {step.profiles && (
-                  <ul class="gs-profiles" aria-label={copy.profilesLabel}>
+                  <dl class="gs-profiles" aria-label={copy.profilesLabel}>
                     {step.profiles.map((profile) => (
-                      <li
+                      <div
                         class:list={[
-                          "gs-profile",
+                          "gs-profile-row",
                           profile.recommended && "gs-profile-rec",
                         ]}
                       >
-                        <span class="gs-profile-dot" aria-hidden="true" />
-                        <span class="gs-profile-name">{profile.name}</span>
-                        <span class="gs-profile-note mono">{profile.note}</span>
-                      </li>
+                        <dt class="gs-profile-name">{profile.name}</dt>
+                        <dd class="gs-profile-note mono">{profile.note}</dd>
+                      </div>
                     ))}
-                  </ul>
+                  </dl>
                 )}
 
                 {step.note && <p class="gs-note mono">{step.note}</p>}
@@ -419,6 +426,9 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     /* Long filenames like the Windows installer appear inline; allow breaks. */
     overflow-wrap: anywhere;
   }
+  .gs-track-action {
+    margin-top: var(--space-2);
+  }
   .gs-track-flag {
     margin: 0;
     max-width: none;
@@ -483,7 +493,6 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     line-height: 1.7;
-    -webkit-overflow-scrolling: touch;
   }
   .gs-code-pre code {
     font-family: inherit;
@@ -555,30 +564,31 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     color: var(--color-amber);
   }
 
-  /* ---- Step 04 profile chips ---- */
+  /* ---- Step 04 profile specification list (non-interactive) ---- */
   .gs-profiles {
-    list-style: none;
     margin: var(--space-6) 0 0;
-    padding: 0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-  }
-  .gs-profile {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    max-width: 720px;
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius);
+    overflow: hidden;
   }
-  .gs-profile-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 9999px;
-    background: var(--color-ghost);
-    flex-shrink: 0;
+  .gs-profile-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1) var(--space-5);
+    align-items: baseline;
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-border-soft);
+    border-left: 2px solid transparent;
+  }
+  .gs-profile-row:last-child {
+    border-bottom: 0;
+  }
+  @media (min-width: 640px) {
+    .gs-profile-row {
+      grid-template-columns: minmax(22ch, auto) 1fr;
+    }
   }
   .gs-profile-name {
     color: var(--color-text-strong);
@@ -586,17 +596,16 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     font-size: var(--text-sm);
   }
   .gs-profile-note {
+    margin: 0;
     color: var(--color-text-muted);
     font-size: var(--text-xs);
   }
-  /* Recommended default (Balanced): emerald signal. */
+  /* Recommended default (Parakeet): emerald accent rail + highlight. */
   .gs-profile-rec {
-    border-color: var(--color-green);
+    border-left-color: var(--color-green);
     background: var(--color-green-faint);
   }
-  .gs-profile-rec .gs-profile-dot {
-    background: var(--color-green);
-  }
+  .gs-profile-rec .gs-profile-name,
   .gs-profile-rec .gs-profile-note {
     color: var(--color-green);
   }
@@ -651,6 +660,9 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     const buttons =
       document.querySelectorAll<HTMLButtonElement>("button[data-copy]");
     buttons.forEach((button) => {
+      if (button.dataset.copyBound) return;
+      button.dataset.copyBound = "1";
+
       const block = button.closest(".code-block");
       const code = block?.querySelector("code");
       if (!code) return;
@@ -658,18 +670,52 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
       const idleLabel = button.dataset.copyLabel ?? "Copy";
       const doneLabel = button.dataset.copiedLabel ?? "copied";
 
-      button.addEventListener("click", () => {
-        const text = code.textContent ?? "";
-        void navigator.clipboard
-          ?.writeText(text.replace(/\n+$/, ""))
-          .then(() => {
-            button.textContent = `> ${doneLabel}`;
-            button.setAttribute("data-copied", "");
-            window.setTimeout(() => {
-              button.textContent = idleLabel;
-              button.removeAttribute("data-copied");
-            }, 1600);
-          });
+      const showCopied = () => {
+        button.textContent = `> ${doneLabel}`;
+        button.setAttribute("data-copied", "");
+        window.setTimeout(() => {
+          button.textContent = idleLabel;
+          button.removeAttribute("data-copied");
+        }, 1600);
+      };
+
+      const selectCodeFallback = () => {
+        const range = document.createRange();
+        range.selectNodeContents(code);
+        const sel = window.getSelection();
+        sel?.removeAllRanges();
+        sel?.addRange(range);
+      };
+
+      button.addEventListener("click", async () => {
+        const cleanText = (code.textContent ?? "").replace(/\n+$/, "");
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(cleanText);
+            showCopied();
+            return;
+          }
+          throw new Error("Clipboard API unavailable");
+        } catch {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = cleanText;
+            ta.setAttribute("readonly", "");
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            const copied = document.execCommand("copy");
+            document.body.removeChild(ta);
+            if (copied) {
+              showCopied();
+              return;
+            }
+          } catch {
+            // Fall through to text selection fallback.
+          }
+          selectCodeFallback();
+        }
       });
     });
   }

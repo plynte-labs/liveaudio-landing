@@ -21,10 +21,7 @@ const { items, label } = Astro.props;
   <ul class="container trust-list" role="list">
     {
       items.map((item) => (
-        <li class="pill trust-pill">
-          <span class="trust-dot" aria-hidden="true" />
-          {item}
-        </li>
+        <li class="pill trust-pill">{item}</li>
       ))
     }
   </ul>
@@ -41,18 +38,10 @@ const { items, label } = Astro.props;
     flex-wrap: wrap;
     justify-content: center;
     gap: var(--space-3);
-    margin: 0;
+    margin-block: 0;
     list-style: none;
   }
   .trust-pill {
     color: var(--color-text-muted);
-  }
-  /* Emerald signal dot — green = signal law; decorative, aria-hidden. */
-  .trust-dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 9999px;
-    background: var(--color-green);
-    display: inline-block;
   }
 </style>

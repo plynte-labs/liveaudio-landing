@@ -100,6 +100,14 @@ export interface HomeCopy {
     styleAlt: string;
     /** honest caption under the style editor capture */
     styleCaption: string;
+    /** short localized titles & lightbox labels */
+    setupTitle: string;
+    styleTitle: string;
+    expandLabel: string;
+    dialogLabel: string;
+    closeLabel: string;
+    previousLabel: string;
+    nextLabel: string;
   };
 
   objections: {
@@ -180,19 +188,19 @@ export interface HomeCopy {
 
 const en: HomeCopy = {
   meta: {
-    title: "LiveAudio — Real-time local captions for OBS (Parakeet-TDT & Whisper)",
+    title: "Free Local Live Captions for OBS — LiveAudio (Windows & Linux)",
     description:
-      "Free, open-source (MIT) native Rust desktop app for Windows & Linux that generates real-time captions 100% locally with NVIDIA Parakeet-TDT and Whisper and streams them to OBS — zero data collected or retained by the app.",
+      "Add free local live captions to OBS on Windows and Linux. Native Rust app with NVIDIA Parakeet-TDT and Whisper, zero Python, no API key, zero app data.",
   },
 
   hero: {
     eyebrow: `PLYNTE LIVEAUDIO ${LIVEAUDIO_TAG} · 100% RUST + TAURI 2 · WINDOWS X64 & LINUX X86_64`,
-    titleA: "Real-time ",
+    titleA: "Free ",
     accent: "local",
-    titleATail: " captions for your OBS.",
+    titleATail: " live captions for OBS.",
     titleB: "No cloud transcription, subscription, or API key.",
     subtitle:
-      "LiveAudio is a free, open-source (MIT) app that generates real-time captions 100% locally and streams them to OBS. Powered by NVIDIA Parakeet (recommended for EN/ES — ~2× faster on CPU, near-zero silence hallucinations) and Whisper on native Rust + ONNX Runtime (DirectML / CPU / optional CUDA). Zero Python, no cloud transcription, no API key, and zero data collected or retained by the app.",
+      "Generate free local live captions for OBS on Windows and Linux with NVIDIA Parakeet-TDT and Whisper. 100% native Rust, zero Python, no API key, and zero data collected.",
     download: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
     how: "How it works",
     microTrust: [
@@ -202,7 +210,8 @@ const en: HomeCopy = {
       "Windows & Linux",
       "MIT open-source",
     ],
-    proofAlt: "LiveAudio product mark with the LiveAudio name and Plynte attribution.",
+    proofAlt:
+      "LiveAudio native Rust and Tauri 2 desktop interface showing audio source setup, live subtitles feed, and OBS Studio Browser Source URL.",
   },
 
   trust: {
@@ -231,6 +240,13 @@ const en: HomeCopy = {
       "LiveAudio native Rust and Tauri 2 Style tab showing the built-in style selector, custom preset controls (Save, Delete, Reset), and live subtitle preview.",
     styleCaption:
       "Live Style Editor capture (v1.6.0 baseline UI) — switch live across 7 built-in OBS themes (default, karaoke, neon, minimal, bold, rgb, typewriter) and custom presets.",
+    setupTitle: "Setup Home & Live Subtitles",
+    styleTitle: "7-Theme Live Style Editor",
+    expandLabel: "Expand",
+    dialogLabel: "Expanded LiveAudio desktop capture",
+    closeLabel: "Close",
+    previousLabel: "Previous",
+    nextLabel: "Next",
   },
 
   objections: {
@@ -349,8 +365,8 @@ const en: HomeCopy = {
     tiles: [
       {
         kicker: "// 7 obs themes",
-        title: "7 live OBS themes & anti-burst /overlay",
-        body: "Switch themes live without touching OBS: default, karaoke, neon, minimal, bold, rgb, and typewriter. Built-in anti-burst /overlay reconnection keeps captions clean if OBS reconnects mid-stream.",
+        title: "7 live OBS themes, Ribbon order & reading-speed duration",
+        body: "Switch themes live without touching OBS (default, karaoke, neon, minimal, bold, rgb, typewriter), pick Ribbon stack order (newest line on top or below), and tune reading-speed duration with ?min=/?max=/?cps= overrides plus anti-burst /overlay reconnection.",
         icon: "captions",
         wide: true,
         badge: "live themes",
@@ -377,8 +393,8 @@ const en: HomeCopy = {
       },
       {
         kicker: "// cpu & advanced",
-        title: "Automatic CPU threads & Advanced tab",
-        body: "Redesigned Advanced tab with an automatic CPU threads switch so Parakeet-TDT int8 runs smoothly on 4-thread CPU-only laptops alongside DirectML and optional CUDA 12.8.",
+        title: "Parakeet (Recommended) default & explicit Save/Discard",
+        body: "New installs default to the CPU-first Parakeet (Recommended) profile with automatic CPU threads for 4-thread laptops, explicit Save/Discard controls on every tab, plus DirectML and optional CUDA 12.8.",
         icon: "gauge",
       },
       {
@@ -460,19 +476,19 @@ const en: HomeCopy = {
 
 const es: HomeCopy = {
   meta: {
-    title: "LiveAudio — Subtítulos locales en tiempo real para OBS (Parakeet-TDT y Whisper)",
+    title: "Subtítulos en vivo gratis y locales para OBS — LiveAudio",
     description:
-      "App de escritorio nativa en Rust, gratuita y de código abierto (MIT) para Windows y Linux que genera subtítulos en tiempo real 100% en local con NVIDIA Parakeet-TDT y Whisper y los envía a OBS sin recopilar ni retener datos.",
+      "Subtítulos en vivo gratis y locales para OBS en Windows y Linux. App nativa en Rust con NVIDIA Parakeet-TDT y Whisper, cero Python y sin clave API.",
   },
 
   hero: {
     eyebrow: `PLYNTE LIVEAUDIO ${LIVEAUDIO_TAG} · 100% RUST + TAURI 2 · WINDOWS X64 Y LINUX X86_64`,
-    titleA: "Subtítulos ",
+    titleA: "Subtítulos en vivo gratis y ",
     accent: "locales",
-    titleATail: " en tiempo real para tu OBS.",
+    titleATail: " para OBS.",
     titleB: "Sin transcripción en la nube, suscripción ni clave API.",
     subtitle:
-      "LiveAudio es una app gratuita y de código abierto (MIT) que genera subtítulos en tiempo real 100% en tu equipo y los envía a OBS. Impulsada por NVIDIA Parakeet (recomendado para ES/EN — ~2× más rápido en CPU y casi sin alucinaciones) y Whisper en Rust nativo + ONNX Runtime (DirectML / CPU / CUDA opcional). Cero Python, sin nube, sin claves API y sin recolección ni retención de datos en la app.",
+      "Genera subtítulos en vivo gratis y locales para OBS en Windows y Linux con NVIDIA Parakeet-TDT y Whisper. App nativa en Rust, cero Python, sin clave API y cero datos.",
     download: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
     how: "Cómo funciona",
     microTrust: [
@@ -482,7 +498,8 @@ const es: HomeCopy = {
       "Windows y Linux",
       "Código abierto MIT",
     ],
-    proofAlt: "Marca del producto LiveAudio con el nombre LiveAudio y la atribución a Plynte.",
+    proofAlt:
+      "Interfaz de escritorio de LiveAudio en Rust nativo y Tauri 2 mostrando la configuración de fuente de audio, subtítulos en vivo y la URL de fuente de navegador para OBS Studio.",
   },
 
   trust: {
@@ -511,6 +528,13 @@ const es: HomeCopy = {
       "Pestaña Style de LiveAudio en Rust nativo y Tauri 2 mostrando el selector de estilos integrados, gestión de presets (Guardar, Eliminar, Restablecer) y vista previa en vivo.",
     styleCaption:
       "Captura del editor de estilos en vivo (interfaz base v1.6.0) — cambia al instante entre 7 temas integrados para OBS (default, karaoke, neon, minimal, bold, rgb, typewriter) y presets propios.",
+    setupTitle: "Inicio de configuración y subtítulos en vivo",
+    styleTitle: "Editor de estilos en vivo (7 temas)",
+    expandLabel: "Ampliar",
+    dialogLabel: "Captura ampliada de escritorio de LiveAudio",
+    closeLabel: "Cerrar",
+    previousLabel: "Anterior",
+    nextLabel: "Siguiente",
   },
 
   objections: {
@@ -629,8 +653,8 @@ const es: HomeCopy = {
     tiles: [
       {
         kicker: "// 7 temas obs",
-        title: "7 temas en vivo y /overlay anti-ráfagas",
-        body: "Cambia de tema en directo sin tocar OBS: default, karaoke, neon, minimal, bold, rgb y typewriter. La reconexión anti-ráfagas de /overlay mantiene los subtítulos limpios si OBS reconecta en medio del directo.",
+        title: "7 temas en vivo, orden Ribbon y duración por lectura",
+        body: "Cambia de tema en directo sin tocar OBS (default, karaoke, neon, minimal, bold, rgb, typewriter), elige el orden de apilado en Ribbon (línea más reciente arriba o abajo) y ajusta la duración según velocidad de lectura con parámetros ?min=/?max=/?cps= y reconexión anti-ráfagas en /overlay.",
         icon: "captions",
         wide: true,
         badge: "temas en vivo",
@@ -657,8 +681,8 @@ const es: HomeCopy = {
       },
       {
         kicker: "// cpu y avanzado",
-        title: "Hilos de CPU automáticos y pestaña Avanzado",
-        body: "Pestaña Avanzado rediseñada con interruptor automático de hilos de CPU para que Parakeet-TDT int8 corra con soltura en portátiles de 4 hilos sin GPU, además de DirectML y CUDA 12.8 opcional.",
+        title: "Perfil Parakeet (Recomendado) y Guardar/Descartar",
+        body: "Las instalaciones nuevas arrancan en el perfil enfocado en CPU Parakeet (Recomendado) con hilos automáticos para portátiles de 4 hilos, controles explícitos de Guardar y Descartar en cada pestaña, más DirectML y CUDA 12.8 opcional.",
         icon: "gauge",
       },
       {

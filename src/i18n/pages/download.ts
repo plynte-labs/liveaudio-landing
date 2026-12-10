@@ -70,6 +70,13 @@ export const PRIMARY_ASSETS: Record<Os, PrimaryAsset> = {
   },
 };
 
+/** Linux .deb desktop package (alternative to AppImage; updates via GitHub Releases). */
+export const LINUX_DEB_ASSET = {
+  filename: LINUX_DEB_FILENAME,
+  url: LINUX_DEB_URL,
+  size: LINUX_DEB_SIZE,
+};
+
 /** CLI + ASR worker only (Windows zip); it is NOT the desktop app. */
 export const CLI_ASSET = {
   filename: WINDOWS_CLI_FILENAME,
@@ -112,6 +119,7 @@ export interface DownloadCopy {
   toggleLabel: string;
   windowsLabel: string;
   linuxLabel: string;
+  linuxDebLabel: string;
   downloadVerb: string;
   latestLinkLabel: string;
   cliLabel: string;
@@ -167,20 +175,21 @@ export interface DownloadCopy {
 }
 
 const EN: DownloadCopy = {
-  title: `Download LiveAudio ${LIVEAUDIO_TAG} — Windows x64 & Linux x86_64 (free)`,
+  title: `Download LiveAudio ${LIVEAUDIO_TAG} — Free Local OBS Captions`,
   description:
-    `Download LiveAudio ${LIVEAUDIO_TAG} for Windows x64 (.exe) and Linux x86_64 (.AppImage / .deb). Free, open-source (MIT) native Rust + ONNX Runtime captions powered by NVIDIA Parakeet-TDT and Whisper, zero Python, and zero app data collected.`,
+    `Download LiveAudio ${LIVEAUDIO_TAG} for Windows (.exe) & Linux (.AppImage/.deb). Free MIT local OBS live captions with Parakeet-TDT & Whisper, zero Python.`,
 
   consoleEyebrow: `// download · ${LIVEAUDIO_TAG} · 100% rust + tauri 2`,
   heading: `Download LiveAudio ${LIVEAUDIO_TAG}.`,
   subheading:
-    "Free and open-source (MIT) for Windows x64 and Linux x86_64. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES, on-demand download) and Whisper on native Rust + ONNX Runtime — zero Python, no API key, and zero data collected or retained by the desktop app.",
+    "Download free, open-source (MIT) OBS live captions for Windows x64 and Linux x86_64. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES, on-demand download) and Whisper on native Rust + ONNX Runtime — zero Python, no API key, and zero data collected or retained by the desktop app.",
   detecting: "Detecting OS…",
   detectedPrefix: "Detected:",
   recommendedTag: "recommended",
   toggleLabel: "Choose your operating system",
   windowsLabel: "Windows",
   linuxLabel: "Linux",
+  linuxDebLabel: "Linux (.deb)",
   downloadVerb: "Download",
   latestLinkLabel: "Always-latest release on GitHub",
   cliLabel: "CLI + ASR worker (zip)",
@@ -336,20 +345,21 @@ const EN: DownloadCopy = {
 };
 
 const ES: DownloadCopy = {
-  title: `Descargar LiveAudio ${LIVEAUDIO_TAG} — Windows x64 y Linux x86_64 (gratis)`,
+  title: `Descargar LiveAudio ${LIVEAUDIO_TAG} — Subtítulos locales OBS`,
   description:
-    `Descarga LiveAudio ${LIVEAUDIO_TAG} para Windows x64 (.exe) y Linux x86_64 (.AppImage / .deb). Subtítulos locales gratuitos y de código abierto (MIT) en Rust nativo + ONNX Runtime con NVIDIA Parakeet-TDT y Whisper, cero Python y sin recolección de datos en la app.`,
+    `Descarga LiveAudio ${LIVEAUDIO_TAG} para Windows (.exe) y Linux (.AppImage/.deb): subtítulos locales gratis para OBS con Parakeet-TDT y Whisper.`,
 
   consoleEyebrow: `// descargar · ${LIVEAUDIO_TAG} · 100% rust + tauri 2`,
   heading: `Descargar LiveAudio ${LIVEAUDIO_TAG}.`,
   subheading:
-    "Gratis y de código abierto (MIT) para Windows x64 y Linux x86_64. Impulsado por NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN, descarga bajo demanda) y Whisper en Rust nativo + ONNX Runtime — cero Python, sin clave API y sin recolección ni retención de datos en la app de escritorio.",
+    "Descarga subtítulos en vivo locales y gratis (MIT) para OBS en Windows x64 y Linux x86_64. Impulsado por NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN, descarga bajo demanda) y Whisper en Rust nativo + ONNX Runtime — cero Python, sin clave API y sin recolección ni retención de datos en la app de escritorio.",
   detecting: "Detectando SO…",
   detectedPrefix: "Detectado:",
   recommendedTag: "recomendado",
   toggleLabel: "Elige tu sistema operativo",
   windowsLabel: "Windows",
   linuxLabel: "Linux",
+  linuxDebLabel: "Linux (.deb)",
   downloadVerb: "Descargar",
   latestLinkLabel: "Última versión en GitHub Releases",
   cliLabel: "CLI + worker ASR (zip)",

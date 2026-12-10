@@ -27,6 +27,7 @@ export interface InstallTrack {
   kicker: string;
   title: string;
   body: string;
+  ctaLabel?: string;
   code?: CodeBlock;
   flag?: string;
 }
@@ -78,13 +79,13 @@ export interface GettingStartedCopy {
 }
 
 const EN: GettingStartedCopy = {
-  title: `Getting started — activate LiveAudio ${LIVEAUDIO_TAG} (Windows & Linux)`,
+  title: "Set Up Local OBS Captions (Windows & Linux) — LiveAudio",
   description:
-    `Get started with LiveAudio ${LIVEAUDIO_TAG} on Windows x64 (.exe) or Linux x86_64 (.AppImage / .deb), choose NVIDIA Parakeet-TDT or Whisper, and start 100% local transcription with zero app data collected.`,
+    "Set up local OBS captions on Windows x64 (.exe) or Linux x86_64 (.AppImage/.deb) with NVIDIA Parakeet-TDT or Whisper, zero Python, and zero app data.",
   eyebrow: "// getting-started",
-  h1: "Activate LiveAudio in four real steps.",
+  h1: "Set up local OBS captions on Windows and Linux.",
   intro:
-    "Install on Windows or Linux, pick NVIDIA Parakeet-TDT (recommended for EN/ES) or Whisper, choose your audio source, and start the system. 100% native Rust + ONNX Runtime with zero Python setup and zero data collected or retained by the desktop app.",
+    "Set up local OBS captions on Windows and Linux in four steps: install LiveAudio, pick NVIDIA Parakeet-TDT (recommended for EN/ES) or Whisper, choose your audio source, and start the system. Zero Python and zero app data collected.",
   spineLabel: "ACTIVATION SEQUENCE",
   steps: [
     {
@@ -97,14 +98,7 @@ const EN: GettingStartedCopy = {
           kicker: "// prebuilt packages",
           title: "Windows (.exe) & Linux (.AppImage / .deb)",
           body: `Windows x64: download ${WINDOWS_INSTALLER_FILENAME} (VC++ runtime bundled). Linux x86_64: download the .AppImage or .deb from GitHub Releases. Both Windows (WASAPI) and Linux (PipeWire/PulseAudio monitor capture + ALSA fallback) support system-audio loopback.`,
-          code: {
-            tab: "windows & linux",
-            lines: [
-              { kind: "comment", text: "# Windows x64 installer:" },
-              { kind: "command", text: WINDOWS_INSTALLER_FILENAME },
-              { kind: "comment", text: "# Linux x86_64: .AppImage or .deb from GitHub Releases" },
-            ],
-          },
+          ctaLabel: `Download LiveAudio ${LIVEAUDIO_TAG}`,
           flag: "Windows: SmartScreen (not code-signed yet)",
         },
         {
@@ -162,10 +156,11 @@ const EN: GettingStartedCopy = {
       num: "04",
       kicker: "// go",
       title: "Pick a profile, START SYSTEM, then copy the OBS URL.",
-      lede: "Choose an FPS-aware profile, pick your microphone or system-audio loopback, click Save, and start the system. Start the system before copying the overlay URL for OBS Studio — you get 7 live themes, anti-burst /overlay reconnection, and local .srt (DaVinci Resolve-ready), .vtt, and .jsonl session files.",
+      lede: "New installs start on the CPU-first Parakeet (Recommended) profile, or switch to another FPS-aware preset, pick your microphone or system-audio loopback, click Save (every tab has explicit Save / Discard controls), and start the system. Start the system before copying the overlay URL for OBS Studio — you get 7 live themes, Ribbon stack order, reading-speed subtitle duration, anti-burst /overlay reconnection, and local .srt (DaVinci Resolve-ready), .vtt, and .jsonl session files.",
       profiles: [
+        { name: "Parakeet (Recommended)", note: "default · CPU-first", recommended: true },
         { name: "Fast", note: "low latency" },
-        { name: "Balanced", note: "recommended", recommended: true },
+        { name: "Balanced", note: "general Whisper preset" },
         { name: "Quality", note: "higher accuracy, more VRAM" },
         { name: "Stable Streaming", note: "reduces GPU load while gaming" },
       ],
@@ -184,13 +179,13 @@ const EN: GettingStartedCopy = {
 };
 
 const ES: GettingStartedCopy = {
-  title: `Primeros pasos — activa LiveAudio ${LIVEAUDIO_TAG} (Windows y Linux)`,
+  title: "Configurar subtítulos locales para OBS (Windows y Linux)",
   description:
-    `Empieza con LiveAudio ${LIVEAUDIO_TAG} en Windows x64 (.exe) o Linux x86_64 (.AppImage / .deb), elige NVIDIA Parakeet-TDT o Whisper e inicia la transcripción 100% local sin recolección de datos en la app.`,
+    "Configura subtítulos locales para OBS en Windows x64 (.exe) o Linux (.AppImage/.deb) con NVIDIA Parakeet-TDT o Whisper, cero Python y sin recolección.",
   eyebrow: "// primeros-pasos",
-  h1: "Activa LiveAudio en cuatro pasos reales.",
+  h1: "Configura subtítulos locales para OBS en Windows y Linux.",
   intro:
-    "Instala en Windows o Linux, elige NVIDIA Parakeet-TDT (recomendado para ES/EN) o Whisper, selecciona tu fuente de audio e inicia el sistema. 100% Rust nativo + ONNX Runtime sin setup de Python y sin recolección ni retención de datos en la app de escritorio.",
+    "Configura subtítulos locales para OBS en Windows y Linux en cuatro pasos: instala LiveAudio, elige NVIDIA Parakeet-TDT (recomendado para ES/EN) o Whisper, selecciona tu fuente de audio e inicia el sistema. Cero Python y cero datos en la app.",
   spineLabel: "SECUENCIA DE ACTIVACIÓN",
   steps: [
     {
@@ -203,14 +198,7 @@ const ES: GettingStartedCopy = {
           kicker: "// paquetes precompilados",
           title: "Windows (.exe) y Linux (.AppImage / .deb)",
           body: `Windows x64: descarga ${WINDOWS_INSTALLER_FILENAME} (runtime VC++ incluido). Linux x86_64: descarga el .AppImage o .deb desde GitHub Releases. Tanto Windows (WASAPI) como Linux (monitor PipeWire/PulseAudio con respaldo ALSA) admiten loopback de audio del sistema.`,
-          code: {
-            tab: "windows y linux",
-            lines: [
-              { kind: "comment", text: "# Instalador oficial de Windows x64:" },
-              { kind: "command", text: WINDOWS_INSTALLER_FILENAME },
-              { kind: "comment", text: "# Linux x86_64: .AppImage o .deb en GitHub Releases" },
-            ],
-          },
+          ctaLabel: `Descargar LiveAudio ${LIVEAUDIO_TAG}`,
           flag: "Windows: SmartScreen (sin firma comercial)",
         },
         {
@@ -268,10 +256,11 @@ const ES: GettingStartedCopy = {
       num: "04",
       kicker: "// iniciar",
       title: "Elige un perfil, INICIAR SISTEMA y copia la URL para OBS.",
-      lede: "Elige un perfil consciente de los FPS, selecciona tu micrófono o el loopback del sistema, haz clic en Guardar e inicia el sistema. Inicia el sistema antes de copiar la URL del overlay para OBS Studio: tendrás 7 temas en vivo, reconexión anti-ráfagas en /overlay y grabación local en .srt (listo para DaVinci Resolve), .vtt y .jsonl.",
+      lede: "Las instalaciones nuevas arrancan en el perfil enfocado en CPU Parakeet (Recomendado), o cambia a otro preset consciente de los FPS, selecciona tu micrófono o el loopback del sistema, haz clic en Guardar (cada pestaña incluye Guardar / Descartar explícitos) e inicia el sistema. Inicia el sistema antes de copiar la URL del overlay para OBS Studio: tendrás 7 temas en vivo, orden de apilado Ribbon, duración según velocidad de lectura, reconexión anti-ráfagas en /overlay y grabación local en .srt (listo para DaVinci Resolve), .vtt y .jsonl.",
       profiles: [
+        { name: "Parakeet (Recomendado)", note: "predeterminado · CPU primero", recommended: true },
         { name: "Fast", note: "baja latencia" },
-        { name: "Balanced", note: "recomendado", recommended: true },
+        { name: "Balanced", note: "preset general de Whisper" },
         { name: "Quality", note: "más precisión, más VRAM" },
         { name: "Stable Streaming", note: "reduce carga de GPU al jugar" },
       ],

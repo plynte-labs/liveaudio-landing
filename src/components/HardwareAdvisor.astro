@@ -1,0 +1,1116 @@
+---
+/**
+ * HardwareAdvisor — Interactive "Will My PC Run LiveAudio?" advisor & config.json exporter.
+ *
+ * Pure Astro + scoped CSS + vanilla <script> (zero React, zero external deps).
+ * Bilingual (EN / ES). Every emitted config.json key, OS path, RAM/disk figure,
+ * engine name, and profile name is verified verbatim against src/i18n/pages/docs.ts
+ * and src/i18n/pages/download.ts.
+ */
+import type { Locale } from "../i18n/routes";
+import { LIVEAUDIO_TAG } from "../config/release";
+
+interface Props {
+  lang?: Locale;
+  alt?: boolean;
+}
+
+const { lang = "en", alt = false } = Astro.props;
+
+interface OptionItem {
+  value: string;
+  label: string;
+}
+
+interface AdvisorCopy {
+  eyebrow: string;
+  heading: string;
+  intro: string;
+  consoleTag: string;
+  osLegend: string;
+  osOptions: OptionItem[];
+  cpuLegend: string;
+  cpuOptions: OptionItem[];
+  gpuLegend: string;
+  gpuOptions: OptionItem[];
+  langLegend: string;
+  langOptions: OptionItem[];
+  workloadLegend: string;
+  workloadOptions: OptionItem[];
+  recEyebrow: string;
+  labelEngine: string;
+  labelProvider: string;
+  labelProfile: string;
+  labelPath: string;
+  labelModelsPath: string;
+  labelRequirements: string;
+  reqValue: string;
+  tipsHeading: string;
+  jsonHeading: string;
+  copyBtn: string;
+  copiedMsg: string;
+  copyFailedMsg: string;
+  downloadBtn: string;
+  downloadedMsg: string;
+  backupNote: string;
+  // Dynamic text templates used in script
+  providers: {
+    cpu: string;
+    directml: string;
+    cuda: string;
+  };
+  profiles: {
+    parakeet: string;
+    stable: string;
+    balanced: string;
+  };
+  engines: {
+    parakeet: string;
+    whisperTiny: string;
+    whisperBase: string;
+    whisperSmall: string;
+    whisperTurbo: string;
+  };
+  paths: {
+    windowsConfig: string;
+    windowsModels: string;
+    linuxConfig: string;
+    linuxModels: string;
+  };
+  tips: {
+    autoThreads: string;
+    rnnoise: string;
+    gamingHeadroom: string;
+    linuxDirectmlNote: string;
+    cudaOptIn: string;
+    whisperBlacklist: string;
+    parakeetDefault: string;
+  };
+}
+
+const COPY: Record<Locale, AdvisorCopy> = {
+  en: {
+    eyebrow: `// hardware advisor · ${LIVEAUDIO_TAG}`,
+    heading: "Will your PC run LiveAudio? Build a matched config.json.",
+    intro:
+      "Select your OS, CPU, GPU, language workflow, and streaming load to get a recommended engine, execution provider, profile, and ready-to-use config.json — 100% local, zero server requests.",
+    consoleTag: "local compatibility · config.json generator",
+    osLegend: "Operating system",
+    osOptions: [
+      { value: "windows", label: "Windows 10/11 (x64)" },
+      { value: "linux", label: "Linux (x86_64 · PipeWire / PulseAudio)" },
+    ],
+    cpuLegend: "CPU threads",
+    cpuOptions: [
+      { value: "4", label: "4 threads (laptop / modest CPU)" },
+      { value: "8", label: "6–8 threads" },
+      { value: "12", label: "12+ threads" },
+    ],
+    gpuLegend: "GPU",
+    gpuOptions: [
+      { value: "none", label: "None / Integrated" },
+      { value: "dx12", label: "AMD or Intel DX12" },
+      { value: "nvidia", label: "NVIDIA GPU" },
+    ],
+    langLegend: "Languages",
+    langOptions: [
+      { value: "parakeet", label: "English, Spanish & European (25 languages)" },
+      { value: "whisper", label: "Other languages or Translate-to-English" },
+    ],
+    workloadLegend: "Workload",
+    workloadOptions: [
+      { value: "gaming", label: "Gaming + Streaming (same PC)" },
+      { value: "chatting", label: "Just Chatting / Podcast / Meetings" },
+    ],
+    recEyebrow: "recommended setup",
+    labelEngine: "ASR engine & model",
+    labelProvider: "Execution provider",
+    labelProfile: "v1.6.6 profile",
+    labelPath: "config.json path",
+    labelModelsPath: "Cached models folder",
+    labelRequirements: "RAM & disk",
+    reqValue: "4 GB minimum RAM (8 GB+ recommended) · 250 MB app + ~500 MB–1.5 GB per cached model (SHA-256, zero Python).",
+    tipsHeading: "Operator tips for this setup",
+    jsonHeading: "Generated config.json (verified keys only)",
+    copyBtn: "Copy JSON",
+    copiedMsg: "config.json copied to clipboard.",
+    copyFailedMsg: "Select the JSON block above to copy manually.",
+    downloadBtn: "Download config.json",
+    downloadedMsg: "Downloaded config.json.",
+    backupNote:
+      "Back up any existing config.json before replacing it, or adjust the same options directly in LiveAudio's Setup and Advanced tabs (click Save to apply).",
+    providers: {
+      cpu: "CPU int8 (ONNX Runtime · automatic CPU threads)",
+      directml: "DirectML GPU (ONNX Runtime · DirectX 12 with CPU fallback)",
+      cuda: "Opt-in NVIDIA CUDA 12.8 (CTranslate2 worker with ONNX fallback)",
+    },
+    profiles: {
+      parakeet: "Parakeet (Recommended)",
+      stable: "Stable Streaming",
+      balanced: "Balanced",
+    },
+    engines: {
+      parakeet: "NVIDIA Parakeet-TDT 0.6B v3 (ONNX)",
+      whisperTiny: "Whisper tiny (~150 MB)",
+      whisperBase: "Whisper base (~300 MB)",
+      whisperSmall: "Whisper small (~480 MB)",
+      whisperTurbo: "Whisper turbo (~1.5 GB)",
+    },
+    paths: {
+      windowsConfig: "%APPDATA%\\LiveAudio\\config.json",
+      windowsModels: "%LOCALAPPDATA%\\LiveAudio\\models\\onnx",
+      linuxConfig: "~/.config/LiveAudio/config.json (XDG config)",
+      linuxModels: "XDG data directory (override with LIVEAUDIO_HOME)",
+    },
+    tips: {
+      autoThreads:
+        "auto_cpu_threads stays enabled so ONNX Runtime scales safely without starving OBS or your desktop on 4-thread laptops.",
+      rnnoise:
+        "RNNoise (rnnoise_enabled) is off by default; turn it on in Advanced if your mic picks up steady fan or keyboard noise (requires a service restart).",
+      gamingHeadroom:
+        "Keeps GPU contention low while gaming and encoding on the same PC; latency varies with segmentation, hardware, and system load.",
+      linuxDirectmlNote:
+        "DirectML uses DirectX 12 on Windows; on Linux x86_64, ONNX Runtime runs cleanly on CPU int8 with PipeWire/PulseAudio loopback (ALSA fallback).",
+      cudaOptIn:
+        "CUDA 12.8 is an opt-in download (cuBLAS 12.8 / cuDNN 9) inside Settings > Advanced with automatic fallback to ONNX Runtime if unavailable.",
+      whisperBlacklist:
+        "Keep blacklist_enabled on for Whisper so edge-trimming removes silence filler phrases without dropping full sentences.",
+      parakeetDefault:
+        "Parakeet-TDT 0.6B v3 is LiveAudio's recommended engine for EN/ES with near-zero silence hallucinations and ~2× faster CPU speed than Whisper small on es_media.",
+    },
+  },
+  es: {
+    eyebrow: `// asesor de hardware · ${LIVEAUDIO_TAG}`,
+    heading: "¿Tu PC puede ejecutar LiveAudio? Genera tu config.json.",
+    intro:
+      "Elige tu sistema operativo, CPU, GPU, idiomas y carga de emisión para obtener el motor, proveedor de ejecución, perfil y un config.json listo para usar — 100% local, sin servidor.",
+    consoleTag: "compatibilidad local · generador config.json",
+    osLegend: "Sistema operativo",
+    osOptions: [
+      { value: "windows", label: "Windows 10/11 (x64)" },
+      { value: "linux", label: "Linux (x86_64 · PipeWire / PulseAudio)" },
+    ],
+    cpuLegend: "Hilos de CPU",
+    cpuOptions: [
+      { value: "4", label: "4 hilos (portátil / CPU modesta)" },
+      { value: "8", label: "6–8 hilos" },
+      { value: "12", label: "12+ hilos" },
+    ],
+    gpuLegend: "GPU",
+    gpuOptions: [
+      { value: "none", label: "Ninguna / Integrada" },
+      { value: "dx12", label: "AMD o Intel DX12" },
+      { value: "nvidia", label: "GPU NVIDIA" },
+    ],
+    langLegend: "Idiomas",
+    langOptions: [
+      { value: "parakeet", label: "Inglés, español y europeos (25 idiomas)" },
+      { value: "whisper", label: "Otros idiomas o traducir al inglés" },
+    ],
+    workloadLegend: "Carga de trabajo",
+    workloadOptions: [
+      { value: "gaming", label: "Juegos + Directo (misma PC)" },
+      { value: "chatting", label: "Just Chatting / Pódcast / Reuniones" },
+    ],
+    recEyebrow: "configuración recomendada",
+    labelEngine: "Motor ASR y modelo",
+    labelProvider: "Proveedor de ejecución",
+    labelProfile: "Perfil v1.6.6",
+    labelPath: "Ruta de config.json",
+    labelModelsPath: "Carpeta de modelos en caché",
+    labelRequirements: "RAM y disco",
+    reqValue: "4 GB de RAM mínimo (8 GB+ recomendados) · 250 MB app + ~500 MB–1.5 GB por modelo en caché (SHA-256, cero Python).",
+    tipsHeading: "Consejos de operación para este equipo",
+    jsonHeading: "config.json generado (solo claves verificadas)",
+    copyBtn: "Copiar JSON",
+    copiedMsg: "config.json copiado al portapapeles.",
+    copyFailedMsg: "Selecciona el bloque JSON arriba para copiarlo manualmente.",
+    downloadBtn: "Descargar config.json",
+    downloadedMsg: "config.json descargado.",
+    backupNote:
+      "Respalda tu config.json actual antes de reemplazarlo, o ajusta estas mismas opciones en las pestañas Inicio y Avanzado de LiveAudio (pulsa Guardar para aplicar).",
+    providers: {
+      cpu: "CPU int8 (ONNX Runtime · hilos de CPU automáticos)",
+      directml: "GPU DirectML (ONNX Runtime · DirectX 12 con respaldo en CPU)",
+      cuda: "NVIDIA CUDA 12.8 opcional (worker CTranslate2 con respaldo ONNX)",
+    },
+    profiles: {
+      parakeet: "Parakeet (Recomendado)",
+      stable: "Stable Streaming",
+      balanced: "Balanced",
+    },
+    engines: {
+      parakeet: "NVIDIA Parakeet-TDT 0.6B v3 (ONNX)",
+      whisperTiny: "Whisper tiny (~150 MB)",
+      whisperBase: "Whisper base (~300 MB)",
+      whisperSmall: "Whisper small (~480 MB)",
+      whisperTurbo: "Whisper turbo (~1.5 GB)",
+    },
+    paths: {
+      windowsConfig: "%APPDATA%\\LiveAudio\\config.json",
+      windowsModels: "%LOCALAPPDATA%\\LiveAudio\\models\\onnx",
+      linuxConfig: "~/.config/LiveAudio/config.json (configuración XDG)",
+      linuxModels: "Directorio de datos XDG (anulable con LIVEAUDIO_HOME)",
+    },
+    tips: {
+      autoThreads:
+        "auto_cpu_threads permanece activado para que ONNX Runtime escale hilos sin saturar OBS ni tu equipo en portátiles de 4 hilos.",
+      rnnoise:
+        "RNNoise (rnnoise_enabled) viene desactivado por defecto; actívalo en Avanzado si tu micrófono capta ruido constante de ventilador o teclado (requiere reiniciar el servicio).",
+      gamingHeadroom:
+        "Mantiene baja la competencia por la GPU al jugar y transmitir en la misma PC; la latencia varía según segmentación, hardware y carga del sistema.",
+      linuxDirectmlNote:
+        "DirectML usa DirectX 12 en Windows; en Linux x86_64, ONNX Runtime corre con fluidez en CPU int8 con loopback PipeWire/PulseAudio (respaldo ALSA).",
+      cudaOptIn:
+        "CUDA 12.8 es una descarga voluntaria (cuBLAS 12.8 / cuDNN 9) desde Ajustes > Avanzado con respaldo automático a ONNX Runtime si no está disponible.",
+      whisperBlacklist:
+        "Mantén blacklist_enabled activado con Whisper para recortar frases fantasma en los bordes sin descartar oraciones largas.",
+      parakeetDefault:
+        "Parakeet-TDT 0.6B v3 es el motor recomendado de LiveAudio para ES/EN con casi cero alucinaciones en silencio y ~2× más velocidad en CPU que Whisper small en es_media.",
+    },
+  },
+};
+
+const copy = COPY[lang];
+
+const DEFAULTS = {
+  os: "windows",
+  cpu: "8",
+  gpu: "none",
+  languages: "parakeet",
+  workload: "gaming",
+};
+
+const initialConfigObj = {
+  device: "cpu",
+  auto_cpu_threads: true,
+  cpu_threads: 6,
+  asr_engine: "parakeet",
+  model_size: "parakeet-tdt-0.6b-v3",
+  profile_mode: "preset",
+  asr_language: lang,
+  blacklist_enabled: true,
+  context_prompt_enabled: false,
+  rnnoise_enabled: false,
+  subtitle_style: "default",
+  subtitle_display_mode: "adaptive",
+  subtitle_backlog_policy: "auto",
+  silence_timeout: 0.5,
+  max_chunk_duration: 3.0,
+  ws_port: 8765,
+  obs_enabled: true,
+  continuous_session: true,
+  check_updates_enabled: true,
+};
+
+const initialJson = JSON.stringify(initialConfigObj, null, 2);
+
+const clientPayload = JSON.stringify({
+  lang,
+  providers: copy.providers,
+  profiles: copy.profiles,
+  engines: copy.engines,
+  paths: copy.paths,
+  tips: copy.tips,
+  copiedMsg: copy.copiedMsg,
+  copyFailedMsg: copy.copyFailedMsg,
+  downloadedMsg: copy.downloadedMsg,
+});
+---
+
+<section
+  id="hardware-advisor"
+  class:list={["section", { "section-alt": alt }, "ha-section"]}
+  aria-labelledby="ha-h2"
+>
+  <div class="container">
+    <header class="ha-head">
+      <p class="eyebrow">{copy.eyebrow}</p>
+      <h2 id="ha-h2" class="ha-heading">{copy.heading}</h2>
+      <p class="ha-intro">{copy.intro}</p>
+    </header>
+
+    <div class="ha-app console" data-ha data-ha-config={clientPayload}>
+      <div class="ha-chrome">
+        <span class="ha-chrome-left">
+          <span class="mono">{copy.consoleTag}</span>
+        </span>
+        <span class="pill pill-green mono">Windows x64 · Linux x86_64</span>
+      </div>
+
+      <div class="ha-grid">
+        <!-- Left: Interactive selector controls -->
+        <form class="ha-form" data-ha-form novalidate>
+          <fieldset class="ha-fieldset">
+            <legend class="ha-legend">{copy.osLegend}</legend>
+            <div class="ha-options">
+              {
+                copy.osOptions.map((opt) => (
+                  <label class="ha-choice">
+                    <input
+                      type="radio"
+                      name="ha-os"
+                      value={opt.value}
+                      checked={opt.value === DEFAULTS.os}
+                    />
+                    <span class="ha-choice-label">{opt.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="ha-fieldset">
+            <legend class="ha-legend">{copy.cpuLegend}</legend>
+            <div class="ha-options">
+              {
+                copy.cpuOptions.map((opt) => (
+                  <label class="ha-choice">
+                    <input
+                      type="radio"
+                      name="ha-cpu"
+                      value={opt.value}
+                      checked={opt.value === DEFAULTS.cpu}
+                    />
+                    <span class="ha-choice-label">{opt.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="ha-fieldset">
+            <legend class="ha-legend">{copy.gpuLegend}</legend>
+            <div class="ha-options">
+              {
+                copy.gpuOptions.map((opt) => (
+                  <label class="ha-choice">
+                    <input
+                      type="radio"
+                      name="ha-gpu"
+                      value={opt.value}
+                      checked={opt.value === DEFAULTS.gpu}
+                    />
+                    <span class="ha-choice-label">{opt.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="ha-fieldset">
+            <legend class="ha-legend">{copy.langLegend}</legend>
+            <div class="ha-options">
+              {
+                copy.langOptions.map((opt) => (
+                  <label class="ha-choice">
+                    <input
+                      type="radio"
+                      name="ha-languages"
+                      value={opt.value}
+                      checked={opt.value === DEFAULTS.languages}
+                    />
+                    <span class="ha-choice-label">{opt.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+
+          <fieldset class="ha-fieldset">
+            <legend class="ha-legend">{copy.workloadLegend}</legend>
+            <div class="ha-options">
+              {
+                copy.workloadOptions.map((opt) => (
+                  <label class="ha-choice">
+                    <input
+                      type="radio"
+                      name="ha-workload"
+                      value={opt.value}
+                      checked={opt.value === DEFAULTS.workload}
+                    />
+                    <span class="ha-choice-label">{opt.label}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+        </form>
+
+        <!-- Right: Live recommendation card + config.json exporter -->
+        <div class="ha-result" aria-live="polite">
+          <div class="ha-rec-card">
+            <p class="eyebrow ha-rec-eyebrow">{copy.recEyebrow}</p>
+
+            <dl class="ha-spec-list">
+              <div class="ha-spec-row">
+                <dt>{copy.labelEngine}</dt>
+                <dd class="ha-spec-strong" data-ha-engine>
+                  {copy.engines.parakeet}
+                </dd>
+              </div>
+              <div class="ha-spec-row">
+                <dt>{copy.labelProvider}</dt>
+                <dd data-ha-provider>{copy.providers.cpu}</dd>
+              </div>
+              <div class="ha-spec-row">
+                <dt>{copy.labelProfile}</dt>
+                <dd>
+                  <span class="pill pill-green" data-ha-profile>
+                    {copy.profiles.parakeet}
+                  </span>
+                </dd>
+              </div>
+              <div class="ha-spec-row">
+                <dt>{copy.labelPath}</dt>
+                <dd>
+                  <code class="ha-path-code" data-ha-config-path>
+                    {copy.paths.windowsConfig}
+                  </code>
+                </dd>
+              </div>
+              <div class="ha-spec-row">
+                <dt>{copy.labelModelsPath}</dt>
+                <dd>
+                  <code class="ha-path-code" data-ha-models-path>
+                    {copy.paths.windowsModels}
+                  </code>
+                </dd>
+              </div>
+              <div class="ha-spec-row">
+                <dt>{copy.labelRequirements}</dt>
+                <dd class="ha-spec-muted">{copy.reqValue}</dd>
+              </div>
+            </dl>
+
+            <div class="ha-tips">
+              <p class="ha-tips-title mono">{copy.tipsHeading}</p>
+              <ul class="ha-tips-list" data-ha-tips>
+                <li>{copy.tips.parakeetDefault}</li>
+                <li>{copy.tips.autoThreads}</li>
+                <li>{copy.tips.gamingHeadroom}</li>
+                <li>{copy.tips.rnnoise}</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- JSON preview + Copy / Download actions -->
+          <div class="ha-export">
+            <div class="code-block">
+              <div class="code-head ha-code-head">
+                <span>{copy.jsonHeading}</span>
+                <div class="ha-code-actions">
+                  <button
+                    type="button"
+                    class="btn btn-secondary ha-action-btn"
+                    data-ha-copy
+                  >
+                    {copy.copyBtn}
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary ha-action-btn ha-download-btn"
+                    data-ha-download
+                  >
+                    {copy.downloadBtn}
+                  </button>
+                </div>
+              </div>
+              <pre class="ha-json-pre"><code data-ha-json>{initialJson}</code></pre>
+            </div>
+            <p class="ha-status mono" data-ha-status aria-live="polite"></p>
+            <p class="ha-backup-note">{copy.backupNote}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  function copyText(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+      return navigator.clipboard.writeText(text).then(
+        () => true,
+        () => fallbackCopy(text),
+      );
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text: string): boolean {
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  interface AdvisorPayload {
+    lang: "en" | "es";
+    providers: { cpu: string; directml: string; cuda: string };
+    profiles: { parakeet: string; stable: string; balanced: string };
+    engines: {
+      parakeet: string;
+      whisperTiny: string;
+      whisperBase: string;
+      whisperSmall: string;
+      whisperTurbo: string;
+    };
+    paths: {
+      windowsConfig: string;
+      windowsModels: string;
+      linuxConfig: string;
+      linuxModels: string;
+    };
+    tips: {
+      autoThreads: string;
+      rnnoise: string;
+      gamingHeadroom: string;
+      linuxDirectmlNote: string;
+      cudaOptIn: string;
+      whisperBlacklist: string;
+      parakeetDefault: string;
+    };
+    copiedMsg: string;
+    copyFailedMsg: string;
+    downloadedMsg: string;
+  }
+
+  function computeRecommendation(
+    inputs: {
+      os: "windows" | "linux";
+      cpu: "4" | "8" | "12";
+      gpu: "none" | "dx12" | "nvidia";
+      languages: "parakeet" | "whisper";
+      workload: "gaming" | "chatting";
+    },
+    cfg: AdvisorPayload,
+  ) {
+    const threadMap: Record<"4" | "8" | "12", number> = {
+      "4": 4,
+      "8": 6,
+      "12": 8,
+    };
+    const cpuThreads = threadMap[inputs.cpu];
+
+    let asrEngine: "parakeet" | "whisper" = "parakeet";
+    let modelSize = "parakeet-tdt-0.6b-v3";
+    let engineLabel = cfg.engines.parakeet;
+    let device: "cpu" | "directml" | "cuda" = "cpu";
+    let providerLabel = cfg.providers.cpu;
+    let profileLabel = cfg.profiles.parakeet;
+    let selectedProfileId: "stable_streaming" | "balanced" | undefined =
+      undefined;
+
+    const tipList: string[] = [];
+
+    if (inputs.languages === "parakeet") {
+      asrEngine = "parakeet";
+      modelSize = "parakeet-tdt-0.6b-v3";
+      engineLabel = cfg.engines.parakeet;
+      tipList.push(cfg.tips.parakeetDefault);
+
+      if (
+        inputs.os === "windows" &&
+        (inputs.gpu === "dx12" || inputs.gpu === "nvidia") &&
+        inputs.workload === "chatting"
+      ) {
+        device = "directml";
+        providerLabel = cfg.providers.directml;
+        profileLabel = cfg.profiles.parakeet;
+      } else {
+        device = "cpu";
+        providerLabel = cfg.providers.cpu;
+        if (inputs.workload === "gaming" && inputs.cpu === "4") {
+          profileLabel = cfg.profiles.stable;
+          selectedProfileId = "stable_streaming";
+        } else {
+          profileLabel = cfg.profiles.parakeet;
+        }
+      }
+
+      if (inputs.os === "linux" && inputs.gpu === "dx12") {
+        tipList.push(cfg.tips.linuxDirectmlNote);
+      }
+    } else {
+      asrEngine = "whisper";
+      tipList.push(cfg.tips.whisperBlacklist);
+
+      if (inputs.gpu === "nvidia") {
+        device = "cuda";
+        providerLabel = cfg.providers.cuda;
+        tipList.push(cfg.tips.cudaOptIn);
+        if (inputs.workload === "gaming") {
+          modelSize = "small";
+          engineLabel = cfg.engines.whisperSmall;
+          profileLabel = cfg.profiles.stable;
+          selectedProfileId = "stable_streaming";
+        } else {
+          modelSize = "turbo";
+          engineLabel = cfg.engines.whisperTurbo;
+          profileLabel = cfg.profiles.balanced;
+          selectedProfileId = "balanced";
+        }
+      } else if (inputs.gpu === "dx12" && inputs.os === "windows") {
+        device = "directml";
+        providerLabel = cfg.providers.directml;
+        modelSize = "small";
+        engineLabel = cfg.engines.whisperSmall;
+        if (inputs.workload === "gaming") {
+          profileLabel = cfg.profiles.stable;
+          selectedProfileId = "stable_streaming";
+        } else {
+          profileLabel = cfg.profiles.balanced;
+          selectedProfileId = "balanced";
+        }
+      } else {
+        device = "cpu";
+        providerLabel = cfg.providers.cpu;
+        if (inputs.os === "linux" && inputs.gpu === "dx12") {
+          tipList.push(cfg.tips.linuxDirectmlNote);
+        }
+        if (inputs.cpu === "4" && inputs.workload === "gaming") {
+          modelSize = "tiny";
+          engineLabel = cfg.engines.whisperTiny;
+          profileLabel = cfg.profiles.stable;
+          selectedProfileId = "stable_streaming";
+        } else if (inputs.cpu === "4") {
+          modelSize = "base";
+          engineLabel = cfg.engines.whisperBase;
+          profileLabel = cfg.profiles.balanced;
+          selectedProfileId = "balanced";
+        } else {
+          modelSize = "small";
+          engineLabel = cfg.engines.whisperSmall;
+          profileLabel =
+            inputs.workload === "gaming"
+              ? cfg.profiles.stable
+              : cfg.profiles.balanced;
+          selectedProfileId =
+            inputs.workload === "gaming" ? "stable_streaming" : "balanced";
+        }
+      }
+    }
+
+    tipList.push(cfg.tips.autoThreads);
+    if (inputs.workload === "gaming") {
+      tipList.push(cfg.tips.gamingHeadroom);
+    }
+    tipList.push(cfg.tips.rnnoise);
+
+    const configPath =
+      inputs.os === "linux" ? cfg.paths.linuxConfig : cfg.paths.windowsConfig;
+    const modelsPath =
+      inputs.os === "linux" ? cfg.paths.linuxModels : cfg.paths.windowsModels;
+
+    const jsonObj: Record<string, unknown> = {
+      device,
+      auto_cpu_threads: true,
+      cpu_threads: cpuThreads,
+      asr_engine: asrEngine,
+      model_size: modelSize,
+      profile_mode: "preset",
+    };
+
+    if (selectedProfileId) {
+      jsonObj.selected_profile_id = selectedProfileId;
+    }
+
+    Object.assign(jsonObj, {
+      asr_language: cfg.lang,
+      blacklist_enabled: true,
+      context_prompt_enabled: false,
+      rnnoise_enabled: false,
+      subtitle_style: "default",
+      subtitle_display_mode: "adaptive",
+      subtitle_backlog_policy: "auto",
+      silence_timeout: 0.5,
+      max_chunk_duration: 3.0,
+      ws_port: 8765,
+      obs_enabled: true,
+      continuous_session: true,
+      check_updates_enabled: true,
+    });
+
+    return {
+      engineLabel,
+      providerLabel,
+      profileLabel,
+      configPath,
+      modelsPath,
+      tipList,
+      jsonText: JSON.stringify(jsonObj, null, 2),
+    };
+  }
+
+  function initHardwareAdvisor(root: HTMLElement) {
+    const raw = root.getAttribute("data-ha-config");
+    if (!raw) return;
+    const cfg = JSON.parse(raw) as AdvisorPayload;
+
+    const form = root.querySelector<HTMLFormElement>("[data-ha-form]");
+    const engineEl = root.querySelector<HTMLElement>("[data-ha-engine]");
+    const providerEl = root.querySelector<HTMLElement>("[data-ha-provider]");
+    const profileEl = root.querySelector<HTMLElement>("[data-ha-profile]");
+    const configPathEl = root.querySelector<HTMLElement>("[data-ha-config-path]");
+    const modelsPathEl = root.querySelector<HTMLElement>("[data-ha-models-path]");
+    const tipsEl = root.querySelector<HTMLUListElement>("[data-ha-tips]");
+    const jsonEl = root.querySelector<HTMLElement>("[data-ha-json]");
+    const statusEl = root.querySelector<HTMLElement>("[data-ha-status]");
+    const copyBtn = root.querySelector<HTMLButtonElement>("[data-ha-copy]");
+    const downloadBtn = root.querySelector<HTMLButtonElement>("[data-ha-download]");
+
+    if (!form || !jsonEl) return;
+
+    function readRadio(name: string, fallback: string): string {
+      const checked = form!.querySelector<HTMLInputElement>(
+        `input[name="${name}"]:checked`,
+      );
+      return checked?.value ?? fallback;
+    }
+
+    function update() {
+      const inputs = {
+        os: readRadio("ha-os", "windows") as "windows" | "linux",
+        cpu: readRadio("ha-cpu", "8") as "4" | "8" | "12",
+        gpu: readRadio("ha-gpu", "none") as "none" | "dx12" | "nvidia",
+        languages: readRadio("ha-languages", "parakeet") as
+          | "parakeet"
+          | "whisper",
+        workload: readRadio("ha-workload", "gaming") as "gaming" | "chatting",
+      };
+
+      const rec = computeRecommendation(inputs, cfg);
+
+      if (engineEl) engineEl.textContent = rec.engineLabel;
+      if (providerEl) providerEl.textContent = rec.providerLabel;
+      if (profileEl) profileEl.textContent = rec.profileLabel;
+      if (configPathEl) configPathEl.textContent = rec.configPath;
+      if (modelsPathEl) modelsPathEl.textContent = rec.modelsPath;
+      if (tipsEl) {
+        tipsEl.textContent = "";
+        rec.tipList.forEach((tip) => {
+          const li = document.createElement("li");
+          li.textContent = tip;
+          tipsEl.appendChild(li);
+        });
+      }
+      jsonEl!.textContent = rec.jsonText;
+    }
+
+    form.addEventListener("change", update);
+
+    let statusTimer: number | undefined;
+    function flashStatus(msg: string) {
+      if (!statusEl) return;
+      statusEl.textContent = msg;
+      window.clearTimeout(statusTimer);
+      statusTimer = window.setTimeout(() => {
+        statusEl.textContent = "";
+      }, 2800);
+    }
+
+    copyBtn?.addEventListener("click", async () => {
+      const text = jsonEl.textContent ?? "";
+      if (!text) return;
+      const ok = await copyText(text);
+      flashStatus(ok ? cfg.copiedMsg : cfg.copyFailedMsg);
+    });
+
+    downloadBtn?.addEventListener("click", () => {
+      const text = jsonEl.textContent ?? "";
+      if (!text) return;
+      const blob = new Blob([`${text}\n`], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "config.json";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      flashStatus(cfg.downloadedMsg);
+    });
+
+    update();
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-ha]").forEach(initHardwareAdvisor);
+</script>
+
+<style>
+  .ha-head {
+    max-width: var(--measure);
+    margin-bottom: var(--space-7);
+  }
+  .ha-heading {
+    font-size: var(--text-2xl);
+    margin: var(--space-3) 0 var(--space-4);
+  }
+  .ha-intro {
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .ha-app {
+    overflow: hidden;
+  }
+  .ha-chrome {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .ha-chrome-left {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .ha-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-7);
+    padding: var(--space-6);
+  }
+  @media (min-width: 960px) {
+    .ha-grid {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      align-items: start;
+    }
+  }
+
+  .ha-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+  .ha-fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .ha-legend {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--color-text-muted);
+    padding: 0;
+  }
+  .ha-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* Accessible radio pill button */
+  .ha-choice {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+    max-width: 100%;
+  }
+  .ha-choice input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+  }
+  .ha-choice-label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    line-height: 1.35;
+    transition:
+      border-color 120ms,
+      background 120ms,
+      color 120ms;
+  }
+  .ha-choice:hover .ha-choice-label {
+    border-color: var(--color-green);
+    color: var(--color-text-strong);
+  }
+  .ha-choice input[type="radio"]:checked + .ha-choice-label {
+    background: var(--color-green);
+    border-color: var(--color-green);
+    color: var(--color-bg);
+    font-weight: 700;
+  }
+  .ha-choice input[type="radio"]:focus-visible + .ha-choice-label {
+    outline: 2px solid var(--color-green);
+    outline-offset: 2px;
+  }
+
+  /* Recommendation card + JSON block */
+  .ha-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    min-width: 0;
+  }
+  .ha-rec-card {
+    padding: var(--space-5);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+  .ha-rec-eyebrow {
+    color: var(--color-green);
+  }
+  .ha-spec-list {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+  .ha-spec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-soft);
+  }
+  @media (min-width: 640px) {
+    .ha-spec-row {
+      grid-template-columns: minmax(11rem, 13rem) minmax(0, 1fr);
+      gap: var(--space-3);
+      align-items: baseline;
+    }
+  }
+  .ha-spec-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .ha-spec-row dt {
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-muted);
+  }
+  .ha-spec-row dd {
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--color-text);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ha-spec-strong {
+    font-weight: 700;
+    color: var(--color-text-strong);
+  }
+  .ha-spec-muted {
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+  }
+  .ha-path-code {
+    font-size: var(--text-xs);
+    color: var(--color-green);
+    word-break: break-word;
+  }
+
+  .ha-tips {
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
+  }
+  .ha-tips-title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-amber);
+  }
+  .ha-tips-list {
+    margin: 0;
+    padding-left: var(--space-5);
+    list-style: disc;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-text);
+    line-height: 1.5;
+  }
+
+  /* Export block */
+  .ha-export {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+  .ha-code-head {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .ha-code-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .ha-action-btn {
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    font-size: var(--text-xs);
+    font-family: var(--font-mono);
+  }
+  .ha-download-btn {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+  .ha-json-pre {
+    margin: 0;
+    padding: var(--space-4);
+    overflow-x: auto;
+    font-size: var(--text-xs);
+    line-height: 1.55;
+    color: var(--color-text);
+    max-height: 22rem;
+  }
+  .ha-status {
+    margin: 0;
+    min-height: 1.25em;
+    font-size: var(--text-xs);
+    color: var(--color-green);
+  }
+  .ha-backup-note {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--color-text-muted);
+    line-height: 1.55;
+  }
+</style>

@@ -5,7 +5,7 @@
  * The conversion endpoint (the product spec; the design system "OS-detect
  * Download card" / "/download/"). Page shape:
  *
- *   1. OS-detect terminal console (OsDetect island, client:idle) — detected OS +
+ *   1. OS-detect terminal console (OsDetect component, zero-React vanilla JS) — detected OS +
  *      giant `.btn-primary` for the matched build. BOTH Windows + Linux primary
  *      targets render server-side first (no-JS safe); detection only re-orders /
  *      relabels and the giant CTA is the page hero (the ONE Download/glow object).
@@ -21,16 +21,18 @@
  * JSON-LD: SoftwareApplication(downloadUrl = the Windows installer, §5) — the
  * download endpoint variant — plus WebSite for entity grounding (§10).
  *
- * The single page <h1> lives HERE (the OsDetect island renders no heading).
- * Transport bar stays on (marketing page). Props: lang.
+ * The single page <h1> lives HERE (the OsDetect component renders no heading).
+ * Transport bar is disabled (`transport={false}`) to avoid a self-referential
+ * sticky /download/ link. Props: lang.
  */
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import StepFlow from "./visual/StepFlow.astro";
 import CtaBand from "./visual/CtaBand.astro";
 import TechDetails from "./visual/TechDetails.astro";
+import HardwareAdvisor from "./HardwareAdvisor.astro";
 import { visualCopy } from "../i18n/visual";
-import OsDetect from "./islands/OsDetect.tsx";
+import OsDetect from "./OsDetect.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
 import {
   downloadCopy,
@@ -45,7 +47,6 @@ interface Props {
 
 const { lang = "en" } = Astro.props;
 const path = localizedPath(lang, "download");
-const downloadHref = localizedPath(lang, "download");
 const allFilesLabel = visualCopy(lang).allFiles;
 
 const copy = downloadCopy(lang);
@@ -64,6 +65,7 @@ const jsonLd = [
   lang={lang}
   path={path}
   jsonLd={jsonLd}
+  transport={false}
 >
   {/* 1 — OS-detect console (the page hero: detected OS + giant Download CTA) */}
   <section class="section section-glow" aria-labelledby="dl-h1">
@@ -74,7 +76,7 @@ const jsonLd = [
     </div>
 
     <div class="container dl-console-wrap">
-      <OsDetect client:idle lang={lang} />
+      <OsDetect lang={lang} />
     </div>
   </section>
 
@@ -93,7 +95,7 @@ const jsonLd = [
       <ul class="dl-trust-grid" role="list">
         {
           copy.trustCards.map((card, idx) => (
-            <li class="card dl-trust-card">
+            <li class="card is-interactive dl-trust-card">
               <div class="dl-trust-top">
                 <div class="dl-trust-card-head">
                   <div class="dl-trust-icon-wrap" aria-hidden="true">
@@ -257,8 +259,11 @@ const jsonLd = [
     </div>
   </section>
 
+  {/* 5b — Interactive Hardware Advisor & config.json Exporter */}
+  <HardwareAdvisor lang={lang} alt={true} />
+
   {/* Every release asset, collapsed for non-technical visitors (still in the HTML, no-JS safe) */}
-  <section class="section section-alt" aria-labelledby="dl-assets-h2">
+  <section class="section" aria-labelledby="dl-assets-h2">
     <div class="container dl-assets-head">
       <p class="eyebrow">{copy.tableEyebrow}</p>
       <h2 id="dl-assets-h2" class="dl-section-heading">{copy.tableHeading}</h2>
@@ -339,20 +344,20 @@ const jsonLd = [
   </section>
 
   {/* 5 — Closing Download module (the Download CTA is the page hero) */}
-  <section class="section section-glow" aria-labelledby="dl-closing-h2">
+  <section class="section section-alt section-glow" aria-labelledby="dl-closing-h2">
     <div class="container dl-closing">
       <p class="eyebrow">{copy.closingEyebrow}</p>
       <h2 id="dl-closing-h2" class="dl-closing-heading">
         {copy.closingHeading}
       </h2>
       <p class="dl-closing-body">{copy.closingBody}</p>
-      <Button variant="primary" href={downloadHref} label={copy.download} />
+      <Button variant="primary" href="#dl-h1" label={copy.download} />
     </div>
   </section>
 
   {/* Next: set up OBS, then help */}
-  <CtaBand lang={lang} kind="obs" alt={true} />
-  <CtaBand lang={lang} kind="help" />
+  <CtaBand lang={lang} kind="obs" alt={false} />
+  <CtaBand lang={lang} kind="help" alt={true} />
 </Layout>
 
 <style>
@@ -388,7 +393,6 @@ const jsonLd = [
   /* Assets table — brutalist data grid (reuses .vs-table tokens) */
   .dl-table-scroll {
     overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
   .dl-table {
     min-width: 720px;
@@ -486,10 +490,14 @@ const jsonLd = [
     }
   }
   .dl-trust-card {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     gap: var(--space-5);
+  }
+  .dl-trust-card:focus-within {
+    border-color: var(--color-green);
   }
   .dl-trust-top {
     display: flex;
@@ -533,7 +541,15 @@ const jsonLd = [
     font-size: var(--text-xs);
     font-family: var(--font-mono);
   }
-  .dl-trust-btn:hover {
+  .dl-trust-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .dl-trust-btn:hover,
+  .dl-trust-card:hover .dl-trust-btn {
+    color: var(--color-green);
+    border-color: var(--color-green);
     text-decoration: none;
   }
 

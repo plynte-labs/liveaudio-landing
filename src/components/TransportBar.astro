@@ -2,12 +2,13 @@
 /**
  * TransportBar — docked CTA (per the design system, grafted from C2).
  *
- * Fixed bottom on marketing pages, `.glass`, holds the .btn-primary Download +
- * version + an OS-detect label. Collapses to a simple docked CTA on mobile
- * (the OS label + version chip hide below md).
+ * Fixed bottom on marketing pages over a solid high-opacity surface (no blur),
+ * holds the .btn-primary Download + version + an OS-detect label. Collapses to
+ * a simple docked CTA on mobile (the OS label + version chip hide below md).
  *
- * The OS label is a small client script that swaps the placeholder for the
- * detected platform (Windows / Linux) — purely a label, never gates the CTA.
+ * The OS label is a small client script that upgrades the static default label
+ * (`Windows x64 & Linux · Rust`) for the detected platform (Windows / Linux) —
+ * purely a label, never gates the CTA.
  *
  * Props: lang.
  */
@@ -23,16 +24,17 @@ const { lang = "en" } = Astro.props;
 const tt = t(lang);
 const downloadHref = localizedPath(lang, "download");
 
-const detectLabel = lang === "es" ? "Detectando SO…" : "Detecting OS…";
+const defaultLabel = "Windows x64 & Linux · Rust";
 const forLabel = lang === "es" ? "para" : "for";
+const barLabel = lang === "es" ? "Barra de descarga rápida" : "Quick download bar";
 ---
 
-<div class="transport-bar glass" data-transport-bar>
+<aside class="transport-bar" data-transport-bar aria-label={barLabel}>
   <div class="transport-meta">
-    <span class="live-dot" aria-hidden="true"></span>
+
     <span class="pill transport-version">{tt("brand.version")}</span>
     <span class="transport-os eyebrow" data-os-label data-for={forLabel}>
-      {detectLabel}
+      {defaultLabel}
     </span>
   </div>
   <Button
@@ -42,7 +44,7 @@ const forLabel = lang === "es" ? "para" : "for";
     size="sm"
     class="transport-cta"
   />
-</div>
+</aside>
 
 <style>
   .transport-meta {
@@ -90,11 +92,15 @@ const forLabel = lang === "es" ? "para" : "for";
   (() => {
     const el = document.querySelector("[data-os-label]");
     if (!el) return;
-    const ua = navigator.userAgent || "";
+    const platform = navigator.userAgentData?.platform ?? "";
     let os = null;
-    if (/Windows/i.test(ua)) os = "Windows";
-    else if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) os = "Linux";
+    if (/Windows/i.test(platform)) os = "Windows";
+    else if (/Linux/i.test(platform)) os = "Linux";
+    if (!os) {
+      const ua = navigator.userAgent || "";
+      if (/Windows/i.test(ua)) os = "Windows";
+      else if (/Linux|X11/i.test(ua) && !/Android/i.test(ua)) os = "Linux";
+    }
     if (os) el.textContent = `${forLabel} ${os}`;
-    else el.textContent = "Windows x64 & Linux · Rust";
   })();
 </script>

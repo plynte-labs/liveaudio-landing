@@ -23,16 +23,21 @@ export interface ProductTourCopy {
   next: string;
   dialogLabel: string;
   chapters: ProductTourChapter[];
+  closingEyebrow: string;
+  closingHeading: string;
+  closingBody: string;
+  download: string;
 }
 
 const en: ProductTourCopy = {
   meta: {
-    title: `Product Tour — LiveAudio ${LIVEAUDIO_TAG}`,
-    description: `A visual walkthrough of the LiveAudio ${LIVEAUDIO_TAG} native Rust + Tauri 2 desktop app: local setup with the OBS Browser Source URL and the 7-theme subtitle style editor.`,
+    title: "OBS Live Caption Workspace & 7-Theme Style Editor — LiveAudio",
+    description:
+      "Explore the LiveAudio desktop workspace for OBS live captions: local setup, Browser Source URL copy, 7 live subtitle themes, and native Rust controls.",
   },
   eyebrow: "// product tour",
-  heading: "A local captioning workspace, shown state by state.",
-  lead: "Each chapter is a real product capture with one job to explain. Open an image for a responsive, full-resolution view without leaving the tour.",
+  heading: "Local OBS live captions workspace and 7-theme style editor.",
+  lead: "Preview the local OBS live captions workspace state by state, from audio source setup and Browser Source URL copy to the 7-theme subtitle style editor.",
   authenticity: "Authentic product captures",
   setupNote: `The first two captures show the native Rust + Tauri 2 interface (v1.6.0 baseline; ${LIVEAUDIO_TAG} adds NVIDIA Parakeet-TDT 0.6B v3, Linux PipeWire/PulseAudio loopback, and the redesigned Advanced tab). The last chapter keeps a historical v1.5.0 (Tauri 2) capture.`,
   open: "Open full-resolution image",
@@ -66,16 +71,22 @@ const en: ProductTourCopy = {
       layout: "wide",
     },
   ],
+  closingEyebrow: "// download",
+  closingHeading: "Try the local OBS caption workspace yourself.",
+  closingBody:
+    "Free & open-source (MIT) for Windows x64 & Linux x86_64. NVIDIA Parakeet-TDT + Whisper, zero Python, no API key, and zero data collected or retained by the desktop app.",
+  download: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
 };
 
 const es: ProductTourCopy = {
   meta: {
-    title: `Tour del producto — LiveAudio ${LIVEAUDIO_TAG}`,
-    description: `Un recorrido visual por la app de escritorio nativa Rust + Tauri 2 LiveAudio ${LIVEAUDIO_TAG}: la pantalla de configuración con la URL de Browser Source para OBS y el editor de estilos de 7 temas.`,
+    title: "Interfaz de subtítulos para OBS y editor de temas — LiveAudio",
+    description:
+      "Recorre la interfaz local de LiveAudio para subtítulos en OBS: configuración de audio, URL de Fuente de navegador y editor en vivo de 7 temas.",
   },
   eyebrow: "// tour del producto",
-  heading: "Un espacio local para subtítulos, mostrado estado por estado.",
-  lead: "Cada capítulo es una captura real del producto con una tarea concreta que explicar. Abre una imagen para verla en resolución completa sin salir del tour.",
+  heading: "Interfaz local de subtítulos para OBS y editor de 7 temas.",
+  lead: "Explora la interfaz local de subtítulos para OBS paso a paso, desde la fuente de audio y la URL de Fuente de navegador hasta el editor de 7 temas.",
   authenticity: "Capturas reales del producto",
   setupNote: `Las dos primeras capturas muestran la interfaz nativa Rust + Tauri 2 (base v1.6.0; ${LIVEAUDIO_TAG} suma NVIDIA Parakeet-TDT 0.6B v3, loopback PipeWire/PulseAudio en Linux y la pestaña Avanzado rediseñada). El último capítulo conserva una captura histórica de la v1.5.0 (Tauri 2).`,
   open: "Abrir imagen en resolución completa",
@@ -109,6 +120,11 @@ const es: ProductTourCopy = {
       layout: "wide",
     },
   ],
+  closingEyebrow: "// descargar",
+  closingHeading: "Prueba el espacio local de subtítulos para OBS.",
+  closingBody:
+    "Gratis y de código abierto (MIT) para Windows x64 y Linux x86_64. NVIDIA Parakeet-TDT + Whisper, cero Python, sin clave API y sin recolección ni retención de datos en la app.",
+  download: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
 };
 
 const PRODUCT_TOUR_COPY: Record<Locale, ProductTourCopy> = { en, es };
