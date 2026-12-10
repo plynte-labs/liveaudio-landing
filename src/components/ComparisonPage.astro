@@ -85,6 +85,7 @@ const stateLabel = STATE_LABEL[lang];
   <section class="vs-section" aria-labelledby="vs-table-h2">
     <div class="container">
       <h2 id="vs-table-h2" class="vs-table-caption">{copy.tableCaption}</h2>
+      <p class="vs-independence-note">{copy.independenceNote}</p>
 
       <!-- DESKTOP (>=768px): the real comparison table, scrolling inside its
            own track via .vs-scroll (overflow-x:auto + min-width:0) so the TABLE
@@ -293,7 +294,13 @@ const stateLabel = STATE_LABEL[lang];
     letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--color-text-muted);
+    margin-bottom: var(--space-2);
+  }
+  .vs-independence-note {
+    max-width: var(--measure);
     margin-bottom: var(--space-5);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
   }
 
   /* Desktop scroll track — the TABLE scrolls inside this box, never the page.
