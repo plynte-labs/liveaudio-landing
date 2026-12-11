@@ -387,8 +387,8 @@ const clientConfig = JSON.stringify({
 
           <!-- Generated OBS Browser Source URL -->
           <div class="ob-url-box">
-            <label for="ob-url-output" class="ob-label">{copy.urlLabel}</label>
-            <div class="code-block ob-url-chrome">
+            <span id="ob-url-label" class="ob-label">{copy.urlLabel}</span>
+            <div class="code-block ob-url-chrome" role="group" aria-labelledby="ob-url-label">
               <code id="ob-url-output" class="ob-url-code" data-ob-url>{initialUrl}</code>
               <button
                 type="button"
