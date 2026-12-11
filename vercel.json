@@ -3,13 +3,13 @@
   "trailingSlash": true,
   "redirects": [
     {
-      "source": "/en",
+      "source": "/en/",
       "destination": "/",
       "permanent": true
     },
     {
-      "source": "/en/:path*",
-      "destination": "/:path*",
+      "source": "/en/:path+/",
+      "destination": "/:path+/",
       "permanent": true
     },
     {
