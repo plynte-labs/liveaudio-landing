@@ -194,7 +194,7 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
   {
     section === "overview" && (
       <>
-        <StepFlow lang={lang} alt={true} />
+        <StepFlow lang={lang} alt={true} downloadHref={`${localizedPath(lang, "download")}#download-installer`} />
         <CtaBand lang={lang} kind="obs" />
         <CtaBand lang={lang} kind="help" alt={true} />
       </>
