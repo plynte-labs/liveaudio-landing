@@ -179,6 +179,55 @@ const enableClarity =
 
     {transport !== false && <TransportBar lang={lang} />}
 
+    <!--
+      Keep product and technology names untranslated by Chrome/Edge page
+      translation (e.g. "Rust" was rendered as 녹). The names live in
+      plain copy strings, so wrap each occurrence in <span translate="no">
+      once the static HTML is parsed. Runs before any translator can act.
+    -->
+    <script is:inline>
+      (function () {
+        var re = /\b(LiveAudio|OBS Studio|OBS|Parakeet-TDT|Parakeet|Whisper|Rust|Tauri|NVIDIA|ONNX Runtime|ONNX|Plynte Labs|Plynte)\b/g;
+        var skip = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1, CODE: 1, PRE: 1, TITLE: 1 };
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+          acceptNode: function (node) {
+            var el = node.parentElement;
+            if (!el || skip[el.tagName] || el.closest("[translate='no'],code,pre")) return NodeFilter.FILTER_REJECT;
+            re.lastIndex = 0;
+            if (!re.test(node.nodeValue)) return NodeFilter.FILTER_REJECT;
+            // In flex/grid parents, splitting text would create extra items
+            // (and gaps); there only wrap a text node that is just the name.
+            if (/flex|grid/.test(getComputedStyle(el).display)) {
+              re.lastIndex = 0;
+              var whole = node.nodeValue.trim();
+              var hit = re.exec(whole);
+              return hit && hit[0] === whole ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var text = node.nodeValue;
+          var frag = document.createDocumentFragment();
+          var last = 0;
+          re.lastIndex = 0;
+          var m;
+          while ((m = re.exec(text))) {
+            if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+            var span = document.createElement("span");
+            span.setAttribute("translate", "no");
+            span.textContent = m[0];
+            frag.appendChild(span);
+            last = m.index + m[0].length;
+          }
+          if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+          node.parentNode.replaceChild(frag, node);
+        });
+      })();
+    </script>
+
     <style>
       .skip-link {
         position: absolute;
