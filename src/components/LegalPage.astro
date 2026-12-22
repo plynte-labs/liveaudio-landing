@@ -9,6 +9,7 @@
  *   - Standardized styled callouts (green for local privacy guarantee, amber for disclaimers)
  *   - transport={false} to provide unobstructed reading flow
  */
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import type { Locale } from "../i18n/routes";
 
@@ -46,7 +47,7 @@ const {
     <header class="section section-glow legal-header">
       <div class="container legal-container">
         <p class="eyebrow">{eyebrow}</p>
-        <h1 class="legal-title">{heading}</h1>
+        <h1 class="legal-title"><HeroAccent text={heading} accent={heading.slice(heading.lastIndexOf(" ") + 1)} /></h1>
         <div class="legal-meta">
           <span class="pill">{lastUpdated}</span>
           {badge && <span class="pill pill-signal">{badge}</span>}
@@ -80,7 +81,6 @@ const {
   }
 
   .legal-title {
-    font-size: var(--text-3xl);
     line-height: 1.1;
     margin: var(--space-3) 0 var(--space-4);
     letter-spacing: -0.03em;

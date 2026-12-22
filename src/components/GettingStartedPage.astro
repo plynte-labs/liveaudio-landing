@@ -10,6 +10,7 @@
  * Props: lang.
  */
 import TechDetails from "./visual/TechDetails.astro";
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import CtaBand from "./visual/CtaBand.astro";
@@ -76,7 +77,7 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   <section class="section section-glow gs-hero" aria-labelledby="gs-h1">
     <div class="container gs-head">
       <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 id="gs-h1" class="gs-title">{copy.h1}</h1>
+      <h1 id="gs-h1" class="gs-title"><HeroAccent text={copy.h1} accent="LiveAudio" /></h1>
       <p class="gs-intro">{copy.intro}</p>
     </div>
   </section>
@@ -237,7 +238,6 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   .gs-hero { padding-block: var(--space-9); }
   .gs-head, .gs-timeline-section > .container { max-width: 66rem; }
   .gs-title {
-    font-size: var(--text-3xl);
     margin: var(--space-3) 0 var(--space-4);
   }
   .gs-intro {

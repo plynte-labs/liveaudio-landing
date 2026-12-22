@@ -52,6 +52,7 @@ export interface BofuPageCopy {
   description: string;
   eyebrow: string;
   h1: string;
+  h1Accent: string;
   intro: string;
   downloadCta: string;
   secondaryCta: {
@@ -97,6 +98,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
       "Looking for a LocalVocal alternative for OBS? LiveAudio runs as a separate native Rust app with NVIDIA Parakeet-TDT, Whisper, and Browser Source.",
     eyebrow: "// alternative · obs captions",
     h1: "A separate-process LocalVocal alternative for OBS live captions.",
+    h1Accent: "LocalVocal",
     intro:
       `Looking for a LocalVocal alternative for OBS live captions? LiveAudio ${LIVEAUDIO_TAG} runs as a separate native Rust desktop app on Windows and Linux with NVIDIA Parakeet-TDT 0.6B v3, Whisper, and a built-in Browser Source overlay.`,
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
@@ -226,6 +228,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
       "Need an offline Caption.Ninja alternative for OBS? LiveAudio transcribes 100% locally in native Rust with Parakeet-TDT & Whisper. No browser tab.",
     eyebrow: "// alternative · offline obs",
     h1: "An offline, local Caption.Ninja alternative for OBS captions.",
+    h1Accent: "Caption.Ninja",
     intro:
       `Need an offline Caption.Ninja alternative for OBS live captions? LiveAudio ${LIVEAUDIO_TAG} transcribes speech 100% locally inside a native Rust desktop app using NVIDIA Parakeet-TDT and Whisper, with zero open browser tab dependency and zero cloud transcription.`,
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
@@ -355,6 +358,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
       "Run NVIDIA Parakeet-TDT 0.6B v3 live captions for OBS on Windows & Linux: 1390 ms CPU int8 (vs 2877 ms Whisper small), 501 ms DirectML, WER 0.189.",
     eyebrow: "// engine · nvidia parakeet-tdt",
     h1: "NVIDIA Parakeet-TDT live captions for OBS on Windows and Linux.",
+    h1Accent: "NVIDIA Parakeet-TDT",
     intro:
       "Run NVIDIA Parakeet-TDT live captions for OBS natively in Rust and ONNX Runtime with zero Python setup. Recommended for English and Spanish, Parakeet-TDT 0.6B v3 cuts silence hallucinations near zero and runs ~2× faster on CPU than Whisper small.",
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
@@ -484,6 +488,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
       "Add local OBS live captions on Linux x86_64 with prebuilt .AppImage and .deb packages, PipeWire/PulseAudio loopback, and Parakeet-TDT or Whisper.",
     eyebrow: "// platform · linux x86_64",
     h1: "OBS live captions on Linux with native .AppImage and .deb builds.",
+    h1Accent: "Linux",
     intro:
       `Add local OBS live captions on Linux x86_64 with prebuilt .AppImage and .deb packages, with zero Python setup required. LiveAudio ${LIVEAUDIO_TAG} captures microphones or PipeWire/PulseAudio system-audio loopback (with ALSA fallback) and feeds OBS via a local Browser Source.`,
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
@@ -613,6 +618,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
       "Run OBS live captions without a GPU on 4-thread laptops: CPU-first Parakeet (Recommended) default, auto CPU threads, and Stable Streaming profile.",
     eyebrow: "// hardware · cpu-first",
     h1: "CPU-only live captions for OBS without a dedicated GPU.",
+    h1Accent: "CPU-only",
     intro:
       "Run live captions for OBS without a GPU using LiveAudio's CPU-first Parakeet (Recommended) default profile. Powered by NVIDIA Parakeet-TDT 0.6B v3 int8 on ONNX Runtime and automatic CPU thread scaling, it runs smoothly on 4-thread CPU-only laptops.",
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
@@ -744,6 +750,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
       "¿Buscas una alternativa a LocalVocal para OBS? LiveAudio es una app nativa en Rust separada con NVIDIA Parakeet-TDT, Whisper y Browser Source.",
     eyebrow: "// alternativa · subtítulos obs",
     h1: "Alternativa a LocalVocal para subtítulos en OBS en proceso separado.",
+    h1Accent: "LocalVocal",
     intro:
       `¿Buscas una alternativa a LocalVocal para subtítulos en OBS? LiveAudio ${LIVEAUDIO_TAG} funciona como una aplicación de escritorio nativa en Rust separada en Windows y Linux, con NVIDIA Parakeet-TDT 0.6B v3, Whisper y un overlay Browser Source integrado.`,
     downloadCta: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
@@ -873,6 +880,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
       "¿Buscas una alternativa offline a Caption.Ninja para OBS? LiveAudio transcribe 100% en local con Rust, Parakeet-TDT y Whisper sin pestaña web.",
     eyebrow: "// alternativa · obs sin conexión",
     h1: "Alternativa local y offline a Caption.Ninja para subtítulos en OBS.",
+    h1Accent: "Caption.Ninja",
     intro:
       `¿Necesitas una alternativa offline a Caption.Ninja para subtítulos en OBS? LiveAudio ${LIVEAUDIO_TAG} ejecuta el reconocimiento de voz 100% en local dentro de una app nativa en Rust con NVIDIA Parakeet-TDT y Whisper, sin depender de pestañas del navegador ni transcripción en la nube.`,
     downloadCta: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
@@ -1002,6 +1010,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
       "Usa NVIDIA Parakeet-TDT 0.6B v3 para subtítulos en OBS: 1390 ms en CPU int8 (vs 2877 ms Whisper small), 501 ms en DirectML y WER 0.189.",
     eyebrow: "// motor · nvidia parakeet-tdt",
     h1: "Subtítulos en vivo con NVIDIA Parakeet-TDT para OBS.",
+    h1Accent: "NVIDIA Parakeet-TDT",
     intro:
       "Activa subtítulos en vivo con NVIDIA Parakeet-TDT para OBS de forma nativa en Rust y ONNX Runtime, sin configurar Python. Recomendado para español e inglés, Parakeet-TDT 0.6B v3 reduce casi a cero las alucinaciones en silencio y es ~2× más rápido en CPU que Whisper small.",
     downloadCta: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
@@ -1131,6 +1140,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
       "Pon subtítulos locales en OBS en Linux x86_64 con paquetes .AppImage y .deb, loopback PipeWire/PulseAudio y NVIDIA Parakeet-TDT o Whisper.",
     eyebrow: "// plataforma · linux x86_64",
     h1: "Subtítulos en vivo para OBS en Linux (.AppImage y .deb).",
+    h1Accent: "Linux",
     intro:
       `Genera subtítulos en vivo para OBS en Linux x86_64 con paquetes .AppImage y .deb precompilados, sin configurar Python. LiveAudio ${LIVEAUDIO_TAG} captura micrófono o loopback de audio del sistema PipeWire/PulseAudio (con respaldo ALSA) hacia una Fuente de navegador de OBS.`,
     downloadCta: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
@@ -1260,6 +1270,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
       "Genera subtítulos en vivo para OBS sin GPU en portátiles de 4 hilos: perfil Parakeet (Recomendado) en CPU, hilos automáticos y Stable Streaming.",
     eyebrow: "// hardware · prioridad cpu",
     h1: "Subtítulos en vivo para OBS sin GPU dedicada (solo CPU).",
+    h1Accent: "sin GPU dedicada",
     intro:
       "Genera subtítulos en vivo para OBS sin GPU usando el perfil predeterminado Parakeet (Recomendado) enfocado en CPU. Con NVIDIA Parakeet-TDT 0.6B v3 int8 sobre ONNX Runtime y ajuste automático de hilos de CPU, funciona con fluidez en portátiles de 4 hilos.",
     downloadCta: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,

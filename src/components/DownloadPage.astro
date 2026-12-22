@@ -25,6 +25,7 @@
  * Transport bar is disabled (`transport={false}`) to avoid a self-referential
  * sticky /download/ link. Props: lang.
  */
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import StepFlow from "./visual/StepFlow.astro";
@@ -71,7 +72,7 @@ const jsonLd = [
   <section class="section section-glow" aria-labelledby="dl-h1">
     <div class="container dl-head">
       <p class="eyebrow">{copy.consoleEyebrow}</p>
-      <h1 id="dl-h1" class="dl-title">{copy.heading}</h1>
+      <h1 id="dl-h1" class="dl-title"><HeroAccent text={copy.heading} accent="LiveAudio" /></h1>
       <p class="dl-lede">{copy.subheading}</p>
     </div>
 
@@ -345,7 +346,7 @@ const jsonLd = [
 
   {/* 5 — Closing Download module (the Download CTA is the page hero) */}
   <section class="section section-alt section-glow" aria-labelledby="dl-closing-h2">
-    <div class="container dl-closing">
+    <div class="container download-closing dl-closing">
       <p class="eyebrow">{copy.closingEyebrow}</p>
       <h2 id="dl-closing-h2" class="dl-closing-heading">
         {copy.closingHeading}
@@ -366,7 +367,6 @@ const jsonLd = [
     max-width: var(--measure);
   }
   .dl-title {
-    font-size: var(--text-3xl);
     margin: var(--space-3) 0 var(--space-4);
   }
   .dl-lede {

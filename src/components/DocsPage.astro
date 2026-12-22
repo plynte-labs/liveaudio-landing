@@ -19,6 +19,7 @@
  *
  * Props: lang, section.
  */
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import DocsSidebar from "./DocsSidebar.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
@@ -78,7 +79,7 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
         <!-- Center: prose (72ch) -->
         <article class="docs-prose">
           <p class="eyebrow">{content.eyebrow}</p>
-          <h1 id="docs-h1" class="docs-h1">{content.h1}</h1>
+          <h1 id="docs-h1" class="docs-h1"><HeroAccent text={content.h1} accent={content.h1Accent} /></h1>
           <p class="docs-lede">{content.lede}</p>
           <div class="topic-search" hidden>
             <input
@@ -301,7 +302,7 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
     min-width: 0;
   }
   .docs-h1 {
-    font-size: var(--text-3xl);
+    font-size: min(var(--text-hero), 3.625rem);
     margin: var(--space-3) 0 var(--space-4);
   }
   .docs-lede {

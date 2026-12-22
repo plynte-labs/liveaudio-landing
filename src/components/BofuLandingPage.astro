@@ -20,6 +20,7 @@
  * 1:1 (never FAQPage).
  */
 import { Picture } from "astro:assets";
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import BenchmarkMatrix from "./BenchmarkMatrix.astro";
@@ -116,7 +117,7 @@ const showBenchmarkMatrix = slug === "nvidia-parakeet-obs-captions";
           {copy.eyebrow}
         </p>
 
-        <h1 id="bofu-h1" class="bofu-h1">{copy.h1}</h1>
+        <h1 id="bofu-h1" class="bofu-h1"><HeroAccent text={copy.h1} accent={copy.h1Accent} /></h1>
         <p class="bofu-intro">{copy.intro}</p>
 
         <div class="bofu-ctas">
@@ -333,7 +334,6 @@ const showBenchmarkMatrix = slug === "nvidia-parakeet-obs-captions";
     margin-bottom: var(--space-4);
   }
   .bofu-h1 {
-    font-size: var(--text-3xl);
     margin: 0 0 var(--space-5);
     max-width: 22ch;
   }

@@ -7,6 +7,7 @@
  *
  * Props: lang.
  */
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import WsDiagram from "./WsDiagram.astro";
@@ -61,7 +62,7 @@ const jsonLd = [
     <div class="container obs-head">
       <div>
         <p class="eyebrow">{copy.eyebrow}</p>
-        <h1 id="obs-h1" class="obs-title">{copy.h1}</h1>
+        <h1 id="obs-h1" class="obs-title"><HeroAccent text={copy.h1} accent="OBS" /></h1>
         <p class="obs-intro">{copy.introPlain}</p>
         <p class="obs-jump">
           <a class="btn-tertiary" href="#overlay-builder">
@@ -187,7 +188,7 @@ const jsonLd = [
 
   <!-- 5 · Download -->
   <section class="section section-alt section-glow" aria-labelledby="obs-closing-h2">
-    <div class="container obs-closing">
+    <div class="container download-closing">
       <p class="eyebrow">{copy.closingEyebrow}</p>
       <h2 id="obs-closing-h2" class="obs-closing-heading">
         {copy.closingHeading}
@@ -240,16 +241,20 @@ const jsonLd = [
     border: 0;
   }
 
-  .obs-hero { padding-block: clamp(2rem, 4.5vh, 3rem) var(--space-6); }
-  .obs-steps-section { padding-block-start: var(--space-7); }
+  .obs-hero, .obs-steps-section {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+  }
   .obs-head { display: grid; gap: var(--space-6); align-items: center; }
   .obs-head > div { min-width: 0; }
   @media (min-width: 960px) {
     .obs-head { grid-template-columns: 1fr 1.1fr; }
   }
   .obs-steps-section .container { max-width: 56rem; text-align: center; }
-  .obs-steps-section .obs-section-heading { margin-inline: auto; text-wrap: balance; }
-  .obs-title { font-size: var(--text-3xl); margin: var(--space-3) 0 var(--space-4); }
+  .obs-steps-section .obs-section-heading {
+    margin: 0 auto clamp(2.5rem, 5vw, 4rem);
+    text-wrap: balance;
+  }
+  .obs-title { margin: var(--space-3) 0 var(--space-4); }
   .obs-intro { color: var(--color-text); font-size: var(--text-lg); margin: 0; overflow-wrap: anywhere; }
   .obs-jump { margin: var(--space-4) 0 0; font-size: var(--text-xs); }
 
@@ -273,16 +278,28 @@ const jsonLd = [
 
   /* All steps stay visible so readers can compare settings across steps. */
   .obs-steps { list-style: none; margin: 0; padding: 0; }
-  .obs-step { padding-block: var(--space-6); }
-  .obs-step + .obs-step { border-top: 1px solid var(--color-border); }
+  .obs-step + .obs-step::before {
+    content: "";
+    display: block;
+    width: 16px;
+    height: clamp(48px, 5vw, 72px);
+    margin: clamp(1.5rem, 3vw, 2.25rem) auto;
+    background: var(--color-green);
+    clip-path: polygon(
+      7px 0, 9px 0, 9px calc(100% - 4px),
+      15px calc(100% - 10px), 100% calc(100% - 8px), 50% 100%,
+      0 calc(100% - 8px), 1px calc(100% - 10px), 7px calc(100% - 4px)
+    );
+  }
   .obs-step-name {
     display: flex;
+    flex-direction: column;
     justify-content: center;
     text-wrap: balance;
     align-items: center;
     gap: var(--space-4);
-    margin: 0 0 var(--space-3);
-    font-size: var(--text-lg);
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-xl);
     line-height: 1.3;
   }
   .obs-step-num {
@@ -292,20 +309,21 @@ const jsonLd = [
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: var(--text-lg);
-    color: var(--color-green);
-    background: var(--color-green-faint);
+    font-size: var(--text-base);
+    color: var(--color-neon);
+    background: var(--color-bg);
     border: 1px solid var(--color-green);
-    border-radius: var(--radius-sm);
+    border-radius: 50%;
+    box-shadow: 0 0 0 5px var(--color-green-faint);
   }
   .obs-step-body {
     display: grid;
-    gap: var(--space-3);
-    max-width: 68ch;
+    gap: var(--space-5);
+    max-width: 66ch;
     margin-inline: auto;
     justify-items: center;
   }
-  .obs-step-text { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
+  .obs-step-text { margin: 0; line-height: 1.7; text-wrap: pretty; overflow-wrap: anywhere; }
   .obs-step-see {
     display: flex;
     justify-content: center;
@@ -315,12 +333,14 @@ const jsonLd = [
     margin: 0;
     padding: var(--space-3) var(--space-4);
     border-radius: var(--radius-sm);
-    background: var(--color-green-faint);
+    border: 1px solid var(--color-border);
+    background: var(--color-bg);
     font-size: var(--text-sm);
   }
+  .obs-step-see strong { color: var(--color-neon); }
   .obs-eye { color: var(--color-green); flex-shrink: 0; margin-top: 2px; }
   @media (max-width: 640px) {
-    .obs-step-name { flex-direction: column; gap: var(--space-2); }
+    .obs-step-name { gap: var(--space-3); }
     .obs-step-num { width: 2.5rem; height: 2.5rem; }
   }
 
