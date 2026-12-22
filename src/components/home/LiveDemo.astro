@@ -86,6 +86,8 @@ const dialogItems = captures.map((item) => ({
                 fallbackFormat="webp"
                 widths={[...item.widths]}
                 sizes={item.sizes}
+                width={item.image.width}
+                height={item.image.height}
                 alt={item.alt}
                 loading="lazy"
                 decoding="async"
