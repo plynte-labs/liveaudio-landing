@@ -68,6 +68,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     <!-- Brand -->
     <div class="brand">
       <a class="brand-link" href={homeHref} aria-label={tt("brand.name")}>
+        <img src="/favicon-96x96.png" width="32" height="32" alt="" />
         <span class="brand-name">{tt("brand.name")}</span>
       </a>
       <a
@@ -108,14 +109,16 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     <!-- Right actions (desktop) -->
     <div class="nav-actions">
       <span class="nav-sep" aria-hidden="true"></span>
-      <Button
-        variant="primary"
-        href={downloadHref}
-        label={tt("nav.download")}
-        ariaLabel={tt("cta.download")}
-        size="sm"
-        class="nav-download-btn"
-      />
+      {currentPath !== normalize(homeHref) && (
+        <Button
+          variant="primary"
+          href={downloadHref}
+          label={tt("nav.download")}
+          ariaLabel={tt("cta.download")}
+          size="sm"
+          class="nav-download-btn"
+        />
+      )}
       <a
         class="btn btn-secondary nav-icon-link"
         href={REPO_URL}
@@ -158,11 +161,17 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
         </svg>
       </a>
       <a
-        class="lang-toggle pill"
+        class="btn btn-secondary lang-toggle"
         href={altHref}
         hreflang={lang === "en" ? "es" : "en"}
+        title={tt("lang.switchTo")}
         aria-label={`${tt("lang.label")}: ${tt("lang.switchTo")} (${otherLangLabel})`}
       >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <ellipse cx="12" cy="12" rx="4" ry="10" />
+          <path d="M2 12h20" />
+        </svg>
         {otherLangLabel}
       </a>
     </div>
@@ -203,7 +212,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    min-height: 64px;
+    min-height: var(--site-nav-height);
   }
   /* Every flex zone may shrink without forcing horizontal overflow. */
   .site-nav > * {
@@ -218,6 +227,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     flex: 0 0 auto;
   }
   .brand-link {
+    gap: var(--space-2);
     display: inline-flex;
     align-items: center;
     color: var(--color-text-strong);
@@ -298,7 +308,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     text-decoration: none;
   }
   .nav-link.is-active {
-    color: var(--color-green);
+    color: var(--color-neon);
     background: var(--color-green-faint);
   }
   .nav-link.is-active .nav-caret {
@@ -316,7 +326,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     bottom: 2px;
     height: 2px;
     border-radius: 1px;
-    background: var(--color-green);
+    background: var(--color-neon);
     transform: scaleX(1);
     transform-origin: left center;
   }
@@ -347,14 +357,18 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     text-decoration: none;
   }
   .lang-toggle {
-    color: var(--color-text-muted);
+    padding-inline: var(--space-3);
+    color: var(--color-text-strong);
+    font-size: var(--text-sm);
     transition:
       color 120ms var(--ease-mech),
       border-color 120ms var(--ease-mech);
   }
-  .lang-toggle:hover {
-    color: var(--color-green);
-    border-color: var(--color-green);
+  .lang-toggle:hover,
+  .lang-toggle:focus-visible {
+    color: var(--color-neon);
+    border-color: var(--color-neon);
+    background: var(--color-green-faint);
     text-decoration: none;
   }
 
@@ -362,7 +376,12 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     display: flex;
   }
 
+  @media (max-width: 359px) {
+    .brand-version { display: none; }
+  }
   @media (min-width: 1200px) {
+    .site-nav { max-width: 1280px; gap: var(--space-2); }
+    .nav-link { padding-inline: var(--space-1); }
     .nav-links,
     .nav-actions {
       display: flex;

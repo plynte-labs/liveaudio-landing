@@ -18,12 +18,8 @@ import { LIVEAUDIO_TAG } from "../../config/release";
 
 /** One numbered step in the OBS setup HowTo. */
 export interface ObsStep {
-  kicker: string;
   name: string;
   text: string;
-  token?: string;
-  amber?: string;
-  short: string;
   see: string;
 }
 
@@ -44,11 +40,9 @@ export interface ObsSetupCopy {
   introPlain: string;
   url: { label: string; value: string; hint: string; copy: string; copied: string };
   seeLabel: string;
-  moreDetail: string;
   techEyebrow: string;
   techHeading: string;
 
-  stepsEyebrow: string;
   stepsHeading: string;
   steps: ObsStep[];
 
@@ -87,67 +81,48 @@ const en: ObsSetupCopy = {
     "Learn how to add free local live captions to OBS Studio in 5 steps using a Browser Source (Local File unchecked), 7 live themes, and local .srt export.",
 
   eyebrow: "// obs setup",
-  h1: "How to add live captions to OBS in five steps.",
+  h1: "Live captions in OBS",
   intro:
     `Start the system in LiveAudio, then copy its overlay URL into an OBS Browser Source. The /overlay page connects over a local WebSocket with anti-burst reconnection, 7 live themes (default, karaoke, neon, minimal, bold, rgb, typewriter), a loopback-only listener, and an Origin allowlist — while every session records .srt (DaVinci Resolve-ready), .vtt, and .jsonl locally and the stream-safe updater blocks updates while OBS is connected. Windows x64 & Linux x86_64 (${LIVEAUDIO_TAG}).`,
 
-  introPlain:
-    "Here is how to add live captions to OBS locally: start the system in LiveAudio, copy its overlay URL, and paste it into a Browser Source with 7 live themes.",
+  introPlain: "Start the system in LiveAudio, then copy the overlay URL into a Browser Source in OBS.",
   url: {
-    label: "Your overlay link",
+    label: "Default overlay URL",
     value: "http://127.0.0.1:8765/overlay",
-    hint: "Paste this into the Browser Source URL box (with Local File unchecked). Always start the system before copying the URL in LiveAudio so the active port matches.",
+    hint: "Using a different port? Copy the URL shown in LiveAudio instead.",
     copy: "Copy link",
     copied: "Copied",
   },
   seeLabel: "You should see",
-  moreDetail: "Full details",
   techEyebrow: "// for the curious",
   techHeading: "How the captions reach OBS.",
 
-  stepsEyebrow: "// the five steps",
-  stepsHeading: "The exact Browser-source flow.",
+  stepsHeading: "Connect your scene in five steps",
   steps: [
     {
-      kicker: "// browser source",
-      name: "Add a Browser source in OBS",
-      text: "In OBS, go to Sources → + → Browser. This creates the surface that LiveAudio draws captions onto inside your scene.",
-      token: "Sources → + → Browser",
-      short: "Open OBS, then click Sources → + → Browser.",
+      name: "Add a Browser source",
+      text: "In OBS, select your scene. Under Sources, click + → Browser, give the source a name and confirm.",
       see: "A new Browser source in your Sources list.",
     },
     {
-      kicker: "// local overlay",
-      name: "Paste the overlay URL and size it 1920×1080",
-      text: "In LiveAudio, select your audio device (mic or Windows WASAPI / Linux PipeWire-PulseAudio loopback), profile, and engine (NVIDIA Parakeet-TDT for EN/ES or Whisper), then click Save. Start the system before copying the overlay URL with Copy URL (Browser Source URL, in the OBS Studio Integration card). In OBS, leave Local File unchecked and paste it into URL. Set Width to 1920 and Height to 1080: the full canvas, because the overlay positions the captions itself.",
-      token: "1920×1080",
-      short: "Start the system in LiveAudio, press Copy URL, and paste it into the URL box. Leave Local File unchecked and set the size to 1920×1080.",
-      see: "A full-canvas source. The overlay places the captions for you.",
+      name: "Connect LiveAudio to OBS",
+      text: "In LiveAudio, choose your audio source, profile and engine, then save. Start the system before copying the overlay URL with Copy URL. In OBS, leave Local File unchecked, paste the URL and set the width to 1920 and height to 1080.",
+      see: "A 1920 × 1080 source covering the canvas.",
     },
     {
-      kicker: "// keep alive",
-      name: 'Disable "Shut down source when not visible"',
-      text: 'In the Browser source properties, turn off "Shut down source when not visible" (and "Refresh browser when scene becomes active") to keep the connection active when switching scenes.',
-      amber: 'turn OFF "shut down when not visible"',
-      short: "Turn off \"Shut down source when not visible\" so captions keep working when you switch scenes.",
-      see: "Both options unchecked in the Browser source properties.",
+      name: "Keep captions connected across scenes",
+      text: "In the Browser source properties, turn off “Shut down source when not visible” and “Refresh browser when scene becomes active”.",
+      see: "Both options unchecked.",
     },
     {
-      kicker: "// port match",
-      name: "Match the WebSocket port (default 8765)",
-      text: "The Browser source URL is http://127.0.0.1:8765/overlay; Copy URL adds ?port=<port> with the active port. You can also append ?min=, ?max=, and ?cps= query parameters to override reading-speed subtitle duration (characters ÷ reading speed, clamped to min/max seconds) directly in OBS. LiveAudio starts at ws_port (default 8765) and, if that port is busy, tries up to ws_port + 9 (8765–8774 by default); copy the URL again if the port changes. ws://127.0.0.1:8765 is the WebSocket endpoint the overlay connects to, not what you paste into OBS.",
-      token: "http://127.0.0.1:8765/overlay",
-      amber: "use the copied URL for the active port",
-      short: "Use the link exactly as copied (optional ?min=/?max=/?cps= duration overrides). If LiveAudio moves to another port, copy it again.",
-      see: "A URL ending in /overlay with the active port (8765 by default).",
+      name: "Verify the port",
+      text: "Use the full http:// address from LiveAudio, not the ws:// address. If port 8765 is busy, LiveAudio tries ports up to 8774. Copy and paste the URL again if the port changes.",
+      see: "The same port in OBS and LiveAudio, with /overlay in the URL.",
     },
     {
-      kicker: "// go live & themes",
-      name: "Check captions & pick a live OBS theme",
-      text: "Speak and check for captions in the OBS Browser Source. Switch live across 7 built-in themes in the Style tab (default, karaoke, neon, minimal, bold, rgb, typewriter) — changes reach OBS instantly without refreshing. In the Subtitles tab, configure Ribbon stack order (newest line on top or below) and reading-speed subtitle duration (or override per source with ?min=, ?max=, ?cps=). Anti-burst /overlay reconnection keeps captions clean if OBS reconnects, every session saves DaVinci Resolve-ready .srt, .vtt, and .jsonl files locally, and the stream-safe updater blocks updates while live or OBS is connected. If captions show in a regular browser but not in OBS, open the Browser Source properties and press Refresh cache of current page.",
-      token: "7 live themes · ribbon order · ?min=/?max=/?cps=",
-      short: "Speak, watch captions appear in OBS, switch across 7 live themes, and tune Ribbon stack order or reading-speed duration.",
-      see: "Your words appearing as styled captions in OBS.",
+      name: "Test your captions",
+      text: "Speak into your microphone or play audio from the selected source. Pick one of seven themes in Style. If captions appear in a browser but not in OBS, open the source properties and click “Refresh cache of current page”.",
+      see: "Captions in your chosen style in the OBS preview.",
     },
   ],
 
@@ -201,67 +176,48 @@ const es: ObsSetupCopy = {
     "Aprende cómo poner subtítulos en vivo en OBS Studio en 5 pasos con Fuente de navegador (Archivo local desmarcado), 7 temas en vivo y exportación .srt.",
 
   eyebrow: "// configurar obs",
-  h1: "Cómo poner subtítulos en vivo en OBS en cinco pasos.",
+  h1: "Subtítulos en vivo en OBS",
   intro:
     `Inicia el sistema en LiveAudio y después copia la URL del overlay en una fuente de navegador de OBS. La página /overlay se conecta por un WebSocket local con reconexión anti-ráfagas, 7 temas en vivo (default, karaoke, neon, minimal, bold, rgb, typewriter), listener solo loopback y lista de orígenes permitidos, mientras cada sesión guarda .srt (listo para DaVinci Resolve), .vtt y .jsonl en local y el actualizador seguro bloquea actualizaciones mientras OBS está conectado. Windows x64 y Linux x86_64 (${LIVEAUDIO_TAG}).`,
 
-  introPlain:
-    "Así puedes poner subtítulos en vivo en OBS en local: inicia el sistema en LiveAudio, copia la URL del overlay y pégala en una Fuente de navegador.",
+  introPlain: "Inicia el sistema en LiveAudio y copia la URL del overlay en una fuente de navegador de OBS.",
   url: {
-    label: "Tu enlace del overlay",
+    label: "URL predeterminada del overlay",
     value: "http://127.0.0.1:8765/overlay",
-    hint: "Pégalo en el cuadro URL de la fuente de navegador (con Archivo local desmarcado). Inicia siempre el sistema antes de copiar la URL en LiveAudio para que el puerto activo coincida.",
+    hint: "¿Usas otro puerto? Copia la URL que aparece en LiveAudio.",
     copy: "Copiar enlace",
     copied: "Copiado",
   },
   seeLabel: "Deberías ver",
-  moreDetail: "Detalles completos",
   techEyebrow: "// para los curiosos",
   techHeading: "Cómo llegan los subtítulos a OBS.",
 
-  stepsEyebrow: "// los cinco pasos",
-  stepsHeading: "El flujo exacto de la fuente de navegador.",
+  stepsHeading: "Conecta tu escena en cinco pasos",
   steps: [
     {
-      kicker: "// fuente de navegador",
-      name: "Agrega una fuente de navegador en OBS",
-      text: "En OBS, ve a Fuentes → + → Navegador. Esto crea la superficie sobre la que LiveAudio dibuja los subtítulos dentro de tu escena.",
-      token: "Fuentes → + → Navegador",
-      short: "Abre OBS y pulsa Fuentes → + → Navegador.",
-      see: "Una nueva fuente de navegador en tu lista de Fuentes.",
+      name: "Agrega una fuente de navegador",
+      text: "Selecciona tu escena en OBS. En Fuentes, pulsa + → Navegador, asigna un nombre a la fuente y confirma.",
+      see: "Una nueva fuente de navegador en la lista de Fuentes.",
     },
     {
-      kicker: "// overlay local",
-      name: "Pega la URL del overlay y configura 1920×1080",
-      text: "En LiveAudio, selecciona tu dispositivo de audio (micrófono o loopback WASAPI en Windows / PipeWire-PulseAudio en Linux), el perfil y el motor (NVIDIA Parakeet-TDT para ES/EN o Whisper) y pulsa Guardar. Inicia el sistema antes de copiar la URL del overlay con Copiar URL (URL de Fuente de Navegador, en la tarjeta de integración con OBS Studio). En OBS, deja Archivo local desmarcado y pégala en URL. Configura Ancho 1920 y Alto 1080: el lienzo completo, porque el overlay posiciona los subtítulos por sí mismo.",
-      token: "1920×1080",
-      short: "Inicia el sistema en LiveAudio, pulsa Copiar URL y pégala en el cuadro URL. Deja Archivo local desmarcado y configura el tamaño 1920×1080.",
-      see: "Una fuente de lienzo completo. El overlay coloca los subtítulos por ti.",
+      name: "Conecta LiveAudio con OBS",
+      text: "En LiveAudio, elige la fuente de audio, el perfil y el motor. Guarda los cambios e inicia el sistema antes de copiar la URL con «Copiar URL». En OBS, deja «Archivo local» desmarcado, pega la URL y ajusta el ancho a 1920 y el alto a 1080.",
+      see: "Una fuente de 1920 × 1080 que cubre el lienzo.",
     },
     {
-      kicker: "// mantener activo",
-      name: 'Desactiva "Apagar la fuente cuando no está visible"',
-      text: 'En las propiedades de la fuente de navegador, desactiva "Apagar la fuente cuando no está visible" (y "Actualizar el navegador cuando la escena se activa") para mantener activa la conexión al cambiar de escena.',
-      amber: 'desactiva "apagar cuando no está visible"',
-      short: "Desactiva \"Apagar la fuente cuando no está visible\" para que los subtítulos sigan funcionando al cambiar de escena.",
-      see: "Ambas opciones desmarcadas en las propiedades de la fuente de navegador.",
+      name: "Mantén la conexión al cambiar de escena",
+      text: "En las propiedades de la fuente de navegador, desactiva «Apagar la fuente cuando no está visible» y «Actualizar el navegador cuando la escena se activa».",
+      see: "Las dos casillas desmarcadas.",
     },
     {
-      kicker: "// igualar puerto",
-      name: "Comprueba el puerto del WebSocket (predeterminado 8765)",
-      text: "La URL de la fuente de navegador es http://127.0.0.1:8765/overlay; Copiar URL agrega ?port=<puerto> con el puerto activo. También puedes agregar los parámetros ?min=, ?max= y ?cps= para ajustar la duración de los subtítulos según velocidad de lectura (caracteres ÷ velocidad de lectura, con límites mínimo y máximo en segundos) directamente en OBS. LiveAudio comienza en ws_port (predeterminado 8765) y, si está ocupado, prueba hasta ws_port + 9 (8765–8774 por defecto); copia de nuevo la URL si el puerto cambia. ws://127.0.0.1:8765 es el endpoint WebSocket al que se conecta el overlay, no lo que se pega en OBS.",
-      token: "http://127.0.0.1:8765/overlay",
-      amber: "usa la URL copiada para el puerto activo",
-      short: "Usa el enlace tal como lo copiaste (con parámetros opcionales ?min=/?max=/?cps=). Si LiveAudio cambia de puerto, cópialo de nuevo.",
-      see: "Una URL que termina en /overlay con el puerto activo (8765 por defecto).",
+      name: "Comprueba el puerto",
+      text: "Usa la dirección http:// completa de LiveAudio, no la de ws://. Si el puerto 8765 está ocupado, LiveAudio prueba otros hasta el 8774. Si cambia el puerto, vuelve a copiar y pegar la URL.",
+      see: "El mismo puerto en OBS y LiveAudio, con /overlay en la URL.",
     },
     {
-      kicker: "// salir en vivo y temas",
-      name: "Comprueba los subtítulos y elige un tema en vivo",
-      text: "Habla y comprueba los subtítulos en la fuente de navegador de OBS. Cambia al instante entre 7 temas integrados desde la pestaña Estilo (default, karaoke, neon, minimal, bold, rgb, typewriter) sin recargar OBS. En la pestaña Subtítulos puedes elegir el orden de apilado en Ribbon (línea más reciente arriba o abajo) y la duración según velocidad de lectura (o anularla por fuente con ?min=, ?max=, ?cps=). La reconexión anti-ráfagas de /overlay evita acumulaciones si OBS reconecta, cada sesión guarda archivos .srt (listos para DaVinci Resolve), .vtt y .jsonl en local y el actualizador seguro bloquea actualizaciones mientras estás en directo o OBS está conectado. Si los subtítulos se ven en un navegador normal pero no en OBS, abre las propiedades de la fuente de navegador y pulsa Actualizar la caché de la página actual.",
-      token: "7 temas en vivo · orden ribbon · ?min=/?max=/?cps=",
-      short: "Habla, mira los subtítulos en OBS, cambia entre los 7 temas y ajusta el orden de apilado Ribbon o la duración por lectura.",
-      see: "Tus palabras apareciendo como subtítulos estilizados en OBS.",
+      name: "Prueba los subtítulos",
+      text: "Habla por el micrófono o reproduce audio en la fuente elegida. Elige uno de los siete temas en Estilo. Si ves subtítulos en el navegador pero no en OBS, abre las propiedades de la fuente y pulsa «Actualizar la caché de la página actual».",
+      see: "Subtítulos con el estilo elegido en la vista previa de OBS.",
     },
   ],
 

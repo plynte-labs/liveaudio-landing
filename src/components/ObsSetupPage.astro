@@ -2,18 +2,8 @@
 /**
  * ObsSetupPage — /obs-setup/ body (EN at /obs-setup/, ES mirror at /es/obs-setup/).
  *
- * The highest-intent, CITABLE HowTo page. It answers one question with the real,
- * verbatim OBS Browser-source flow (see src/i18n/pages/obs-setup.ts).
- *
- * Page shape: H1 + plain lead → download band → visual walkthrough (prominent
- * overlay-URL block + step cards: what to click, what you should see; the original
- * detail and pills are collapsed per card) → collapsed Technical details (signal
- * path diagram + WebSocket payload table) → Download module → help band.
- *
- * JSON-LD: HowTo (built 1:1 from the SAME steps array the cards render, so the
- * structured data can never drift from the visible copy) + SoftwareApplication +
- * WebSite. Colors are tokens only; amber appears ONLY in the warn/verify/timing
- * semantic.
+ * Keep the default URL beside the introduction. The five visible
+ * steps and HowTo schema share the same localized steps.
  *
  * Props: lang.
  */
@@ -38,8 +28,8 @@ const downloadHref = localizedPath(lang, "download");
 const copy = obsSetupCopy(lang);
 const builderJumpLabel =
   lang === "es"
-    ? "Abrir previsualizador de temas y generador de URL"
-    : "Jump to theme previewer & URL builder";
+    ? "Probar temas y personalizar la URL"
+    : "Preview themes & customize URL";
 
 /** Zero-padded mono step numeral ("01".."05"). */
 function stepNum(i: number): string {
@@ -64,28 +54,21 @@ const jsonLd = [
   lang={lang}
   path={path}
   jsonLd={jsonLd}
-  transport={true}
+  transport={false}
 >
   <!-- 1 · What it is: compact H1 + plain-language lead -->
   <section class="section section-glow obs-hero" aria-labelledby="obs-h1">
     <div class="container obs-head">
-      <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 id="obs-h1" class="obs-title">{copy.h1}</h1>
-      <p class="obs-intro">{copy.introPlain}</p>
-      <p class="obs-jump">
-        <a class="btn-tertiary" href="#overlay-builder">
-          {builderJumpLabel} <span aria-hidden="true">↓</span>
-        </a>
-      </p>
-    </div>
-  </section>
-
-  <!-- 2 · Visual walkthrough: overlay URL + numbered steps immediately below hero -->
-  <section class="section section-alt obs-steps-section" aria-labelledby="obs-steps-h2">
-    <div class="container">
-      <p class="eyebrow">{copy.stepsEyebrow}</p>
-      <h2 id="obs-steps-h2" class="obs-section-heading">{copy.stepsHeading}</h2>
-
+      <div>
+        <p class="eyebrow">{copy.eyebrow}</p>
+        <h1 id="obs-h1" class="obs-title">{copy.h1}</h1>
+        <p class="obs-intro">{copy.introPlain}</p>
+        <p class="obs-jump">
+          <a class="btn-tertiary" href="#overlay-builder">
+            {builderJumpLabel} <span aria-hidden="true">↓</span>
+          </a>
+        </p>
+      </div>
       <div class="obs-url">
         <p class="obs-url-label">{copy.url.label}</p>
         <div class="code-block">
@@ -93,7 +76,9 @@ const jsonLd = [
             <code class="obs-url-value" id="obs-url-value">{copy.url.value}</code>
             <button
               type="button"
-              class="btn btn-secondary obs-url-copy"
+              class="btn btn-primary obs-url-copy"
+              aria-live="polite"
+              data-manual={lang === "es" ? "Copia la selección" : "Copy selected URL"}
               data-copy-target="obs-url-value"
               data-copy-label={copy.url.copy}
               data-copied-label={copy.url.copied}
@@ -102,17 +87,24 @@ const jsonLd = [
         </div>
         <p class="obs-url-hint">{copy.url.hint}</p>
       </div>
+    </div>
+  </section>
+
+  <!-- 2 · Visual walkthrough: overlay URL + numbered steps immediately below hero -->
+  <section class="section section-alt obs-steps-section" aria-labelledby="obs-steps-h2">
+    <div class="container">
+      <h2 id="obs-steps-h2" class="obs-section-heading">{copy.stepsHeading}</h2>
 
       <ol class="obs-steps">
         {
           copy.steps.map((step, i) => (
-            <li class="obs-step card">
-              <div class="obs-step-num mono" aria-hidden="true">
-                {stepNum(i)}
-              </div>
+            <li class="obs-step">
+              <h3 class="obs-step-name">
+                <span class="obs-step-num mono" aria-hidden="true">{stepNum(i)}</span>
+                {step.name}
+              </h3>
               <div class="obs-step-body">
-                <h3 class="obs-step-name">{step.name}</h3>
-                <p class="obs-step-short">{step.short}</p>
+                <p class="obs-step-text">{step.text}</p>
                 <p class="obs-step-see">
                   <svg class="obs-eye" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0" />
@@ -120,16 +112,6 @@ const jsonLd = [
                   </svg>
                   <span><strong>{copy.seeLabel}:</strong> {step.see}</span>
                 </p>
-                <TechDetails lang={lang} summary={copy.moreDetail}>
-                  <p class="tile-kicker">{step.kicker}</p>
-                  <p class="obs-step-text">{step.text}</p>
-                  {(step.token || step.amber) && (
-                    <p class="obs-step-meta">
-                      {step.token && <span class="pill">{step.token}</span>}
-                      {step.amber && <span class="pill pill-amber">{step.amber}</span>}
-                    </p>
-                  )}
-                </TechDetails>
               </div>
             </li>
           ))
@@ -140,9 +122,6 @@ const jsonLd = [
 
   <!-- 2b · Interactive OBS overlay theme previewer & URL builder -->
   <OverlayBuilder lang={lang} alt={false} />
-
-  <!-- 3 · Need the app first? (moved after steps so overlay URL + Step 1 sit above the fold) -->
-  <CtaBand lang={lang} kind="download" alt={true} />
 
   <!-- 4 · Technical details (collapsed): how it works + signal path + payload -->
   <section class="section" aria-labelledby="obs-tech-h2">
@@ -240,6 +219,8 @@ const jsonLd = [
         const sel = window.getSelection();
         sel?.removeAllRanges();
         sel?.addRange(range);
+        btn.textContent = btn.dataset.manual ?? "";
+        setTimeout(() => { btn.textContent = btn.dataset.copyLabel ?? ""; }, 3000);
       }
     });
   });
@@ -261,7 +242,13 @@ const jsonLd = [
 
   .obs-hero { padding-block: clamp(2rem, 4.5vh, 3rem) var(--space-6); }
   .obs-steps-section { padding-block-start: var(--space-7); }
-  .obs-head { max-width: var(--measure); }
+  .obs-head { display: grid; gap: var(--space-6); align-items: center; }
+  .obs-head > div { min-width: 0; }
+  @media (min-width: 960px) {
+    .obs-head { grid-template-columns: 1fr 1.1fr; }
+  }
+  .obs-steps-section .container { max-width: 56rem; text-align: center; }
+  .obs-steps-section .obs-section-heading { margin-inline: auto; text-wrap: balance; }
   .obs-title { font-size: var(--text-3xl); margin: var(--space-3) 0 var(--space-4); }
   .obs-intro { color: var(--color-text); font-size: var(--text-lg); margin: 0; overflow-wrap: anywhere; }
   .obs-jump { margin: var(--space-4) 0 0; font-size: var(--text-xs); }
@@ -271,29 +258,35 @@ const jsonLd = [
   .obs-sub-gap { margin-top: var(--space-9); }
 
   /* Prominent, copy-friendly overlay URL */
-  .obs-url { margin-bottom: var(--space-9); }
+  .obs-url { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
   .obs-url-label { margin: 0 0 var(--space-3); font-weight: 600; color: var(--color-text-strong); }
   .obs-url-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-5); }
   .obs-url-value {
     flex: 1 1 16rem;
     min-width: 0;
     color: var(--color-green);
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     overflow-wrap: anywhere;
     user-select: all;
   }
   .obs-url-hint { margin: var(--space-3) 0 0; color: var(--color-text-muted); font-size: var(--text-sm); }
 
-  /* Step cards */
-  .obs-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); }
-  .obs-step {
-    display: grid;
-    grid-template-columns: 3rem minmax(0, 1fr);
-    gap: var(--space-5);
-    align-items: start;
-    padding: var(--space-7);
+  /* All steps stay visible so readers can compare settings across steps. */
+  .obs-steps { list-style: none; margin: 0; padding: 0; }
+  .obs-step { padding-block: var(--space-6); }
+  .obs-step + .obs-step { border-top: 1px solid var(--color-border); }
+  .obs-step-name {
+    display: flex;
+    justify-content: center;
+    text-wrap: balance;
+    align-items: center;
+    gap: var(--space-4);
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+    line-height: 1.3;
   }
   .obs-step-num {
+    flex-shrink: 0;
     width: 3rem;
     height: 3rem;
     display: inline-flex;
@@ -305,11 +298,18 @@ const jsonLd = [
     border: 1px solid var(--color-green);
     border-radius: var(--radius-sm);
   }
-  .obs-step-body { min-width: 0; display: grid; gap: var(--space-3); }
-  .obs-step-name { font-size: var(--text-lg); line-height: 1.3; margin: 0; }
-  .obs-step-short { margin: 0; overflow-wrap: anywhere; }
+  .obs-step-body {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 68ch;
+    margin-inline: auto;
+    justify-items: center;
+  }
+  .obs-step-text { margin: 0; text-wrap: balance; overflow-wrap: anywhere; }
   .obs-step-see {
     display: flex;
+    justify-content: center;
+    text-wrap: balance;
     gap: var(--space-3);
     align-items: flex-start;
     margin: 0;
@@ -319,12 +319,8 @@ const jsonLd = [
     font-size: var(--text-sm);
   }
   .obs-eye { color: var(--color-green); flex-shrink: 0; margin-top: 2px; }
-  .obs-step-text { margin: var(--space-2) 0 0; max-width: var(--measure); overflow-wrap: anywhere; }
-  .obs-step-meta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-4) 0 0; max-width: none; }
-  .obs-step-meta .pill { text-transform: none; }
-
   @media (max-width: 640px) {
-    .obs-step { grid-template-columns: minmax(0, 1fr); padding: var(--space-5); gap: var(--space-3); }
+    .obs-step-name { flex-direction: column; gap: var(--space-2); }
     .obs-step-num { width: 2.5rem; height: 2.5rem; }
   }
 

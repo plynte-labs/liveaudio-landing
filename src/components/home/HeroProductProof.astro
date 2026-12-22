@@ -1,46 +1,24 @@
 ---
-/**
- * HeroProductProof — static, product-grounded Home hero.
- *
- * The hero keeps the page's only h1 and primary conversion paths while showing
- * the real LiveAudio Rust + Tauri 2 desktop interface above the fold with
- * responsive AVIF/WebP HiDPI rendering.
- */
+import type { HomeCopy } from "../../i18n/pages/home";
 import { Picture } from "astro:assets";
 import setupHomeImg from "../../assets/media/v1-6-0-setup-home.webp";
 
 interface Props {
-  copy: {
-    eyebrow: string;
-    titleA: string;
-    accent: string;
-    titleATail: string;
-    titleB: string;
-    subtitle: string;
-    download: string;
-    how: string;
-    microTrust: string[];
-    proofAlt: string;
-  };
+  copy: HomeCopy["hero"];
+  expandLabel: string;
   downloadHref: string;
   gettingStartedHref: string;
 }
 
-const { copy, downloadHref, gettingStartedHref } = Astro.props;
+const { copy, expandLabel, downloadHref, gettingStartedHref } = Astro.props;
 ---
 
 <section class="section section-glow hero" aria-labelledby="hero-h1">
   <div class="container hero-grid">
     <div class="hero-content">
-      <p class="eyebrow hero-eyebrow">{copy.eyebrow}</p>
-
       <h1 id="hero-h1" class="hero-title">
-        <span>
-          {copy.titleA}<span class="hero-accent">{copy.accent}</span>{copy.titleATail}
-        </span>
-        <span class="hero-title-muted">{copy.titleB}</span>
+        {copy.title} <span class="hero-accent">{copy.accent}</span>
       </h1>
-
       <p class="hero-subtitle">{copy.subtitle}</p>
 
       <div class="hero-ctas">
@@ -48,16 +26,10 @@ const { copy, downloadHref, gettingStartedHref } = Astro.props;
         <a class="btn btn-secondary" href={gettingStartedHref}>{copy.how} <span aria-hidden="true">→</span></a>
       </div>
 
-      <ul class="hero-trust" role="list">
-        {
-          copy.microTrust.map((item) => (
-            <li>{item}</li>
-          ))
-        }
-      </ul>
+      <p class="hero-trust">{copy.platforms}</p>
     </div>
 
-    <figure class="hero-proof">
+    <button type="button" class="hero-proof" data-demo-trigger data-index="0" aria-label={expandLabel + ": " + copy.proofAlt}>
       <Picture
         src={setupHomeImg}
         formats={["avif", "webp"]}
@@ -70,7 +42,8 @@ const { copy, downloadHref, gettingStartedHref } = Astro.props;
         decoding="async"
         class="hero-proof-img"
       />
-    </figure>
+      <span class="expand" aria-hidden="true">⤢ {expandLabel}</span>
+    </button>
   </div>
 </section>
 
@@ -83,29 +56,17 @@ const { copy, downloadHref, gettingStartedHref } = Astro.props;
     gap: var(--space-8);
     align-items: center;
   }
-  .hero-eyebrow {
-    margin: 0 0 var(--space-4);
-  }
   .hero-title {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
     margin: 0 0 var(--space-5);
-    font-size: clamp(2.125rem, 1.4rem + 2.4vw, 3.25rem);
+    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
     text-wrap: balance;
   }
   .hero-accent { color: var(--color-neon); }
-  .hero-title-muted {
-    color: var(--color-text-muted);
-    font-size: var(--text-lg);
-    font-weight: 500;
-    letter-spacing: normal;
-    line-height: 1.4;
-  }
   .hero-subtitle {
     margin: 0 0 var(--space-7);
-    color: var(--color-text);
-    font-size: calc(var(--text-lg) * 0.85);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    max-width: 42ch;
     line-height: 1.6;
   }
   .hero-ctas {
@@ -115,17 +76,23 @@ const { copy, downloadHref, gettingStartedHref } = Astro.props;
     margin-bottom: var(--space-6);
   }
   .hero-trust {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
     margin: 0;
-    padding: 0;
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+  .expand {
+    display: block;
+    text-align: right;
+    padding: var(--space-2) var(--space-2) 0;
     font-size: var(--text-xs);
-    list-style: none;
+  }
+  .hero-proof:hover, .hero-proof:focus-visible {
+    border-color: var(--color-green);
+    color: var(--color-neon);
   }
   .hero-proof {
+    cursor: zoom-in;
+    color: var(--color-text-muted);
     display: block;
     justify-self: center;
     margin: 0;
@@ -151,15 +118,19 @@ const { copy, downloadHref, gettingStartedHref } = Astro.props;
   }
   @media (min-width: 960px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
-      align-items: start;
-      gap: var(--space-6);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      align-items: center;
+      gap: var(--space-8);
+    }
+    /* Product proof leads on the left; DOM order keeps h1 first for mobile/SEO. */
+    .hero-proof {
+      order: -1;
     }
   }
   @media (min-width: 1280px) {
     .hero-grid {
       max-width: 1440px;
-      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
     }
     .hero-proof {
       max-width: none;

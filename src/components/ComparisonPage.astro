@@ -1,28 +1,5 @@
 ---
-/**
- * ComparisonPage — /vs body (EN at `/vs/`, ES mirror at `/es/vs/`).
- *
- * A single decisive, full-bleed brutalist comparison (per the design system):
- *   - Columns: LiveAudio (highlighted `.vs-col-self`) vs OBS caption plugins vs
- *     browser-source tools vs cloud ASR APIs.
- *   - Glyphs: ● `.vs-yes` (emerald yes) · ○ `.vs-no` (ghost no) · ◐ `.vs-cond`
- *     (amber conditional — e.g. WASAPI loopback is Windows-only).
- *   - Amber flags on cloud cost/latency + conditional cells (the amber
- *     warn/verify/timing semantic only).
- *
- * Responsive rendering (same data, two layouts — never a page horizontal scroll):
- *   - DESKTOP (>=768px): the real `.vs-table` lives in `.vs-scroll`
- *     (`overflow-x:auto`, `min-width:0`) so the TABLE scrolls inside its track,
- *     never the page. No sticky column (it fights the cramped layout).
- *   - MOBILE (<768px): the table is hidden and each competitor renders as a
- *     stacked `.vs-card`, read top-to-bottom with NO horizontal scroll. Each
- *     capability is a labeled row carrying the same glyph + sr-only state label.
- *
- * Structure: mono eyebrow + answer-first single H1 + intro -> comparison ->
- * legend -> closing Download CTA. Transport bar ON. Fact-based — no disparagement.
- *
- * All copy from src/i18n/pages/vs.ts (traceable to the product spec). Props: lang.
- */
+/** Comparison table and mobile cards share the same localized values and filters. */
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import BenchmarkMatrix from "./BenchmarkMatrix.astro";
@@ -45,18 +22,6 @@ const jsonLd = [softwareApplication({ lang }), organizationWebSite()].filter(
   (node): node is Record<string, unknown> => node !== null,
 );
 
-// Glyph + class map. Self-contained so the table stays declarative.
-const GLYPH: Record<VsState, string> = {
-  yes: "●",
-  no: "○",
-  cond: "◐",
-};
-const STATE_CLASS: Record<VsState, string> = {
-  yes: "vs-yes",
-  no: "vs-no",
-  cond: "vs-cond",
-};
-// Accessible text for each glyph state (screen readers don't get color/shape).
 const STATE_LABEL: Record<Locale, Record<VsState, string>> = {
   en: { yes: "Yes", no: "No", cond: "Conditional" },
   es: { yes: "Sí", no: "No", cond: "Condicional" },
@@ -70,7 +35,7 @@ const stateLabel = STATE_LABEL[lang];
   lang={lang}
   path={path}
   jsonLd={jsonLd}
-  transport={true}
+  transport={false}
 >
   <!-- Compact hero: mono eyebrow + single answer-first H1 -->
   <section class="section section-glow vs-hero" aria-labelledby="vs-h1">
@@ -85,13 +50,17 @@ const stateLabel = STATE_LABEL[lang];
   <section class="vs-section" aria-labelledby="vs-table-h2">
     <div class="container">
       <h2 id="vs-table-h2" class="vs-table-caption">{copy.tableCaption}</h2>
-      <p class="vs-independence-note">{copy.independenceNote}</p>
+      <div class="vs-filter" role="group" aria-labelledby="vs-table-h2" hidden>
+        <button type="button" data-filter="all" aria-pressed="true">
+          {lang === "es" ? "Todas" : "All tools"}
+        </button>
+        {copy.columns.slice(1).map((col, i) => (
+          <button type="button" data-filter={i + 1} aria-pressed="false">{col.name}</button>
+        ))}
+      </div>
 
-      <!-- DESKTOP (>=768px): the real comparison table, scrolling inside its
-           own track via .vs-scroll (overflow-x:auto + min-width:0) so the TABLE
-           scrolls, never the page. Hidden on mobile in favor of .vs-cards. -->
       <div class="vs-scroll">
-        <table class="vs-table">
+        <table class="vs-table comparison-matrix">
           <caption class="vs-sr-only">{copy.tableSummary}</caption>
           <thead>
             <tr>
@@ -100,6 +69,7 @@ const stateLabel = STATE_LABEL[lang];
                 copy.columns.map((col, i) => (
                   <th
                     scope="col"
+                    data-column={i}
                     class:list={["vs-col-head", { "vs-col-self": i === 0 }]}
                   >
                     <span class="vs-col-name">{col.name}</span>
@@ -118,18 +88,13 @@ const stateLabel = STATE_LABEL[lang];
                   </th>
                   {row.cells.map((cell, ci) => (
                     <td
+                      data-column={ci}
                       class:list={[
                         "vs-cell",
                         { "vs-col-self": ci === 0 },
                         { "vs-cell-flag": cell.flag },
                       ]}
                     >
-                      <span
-                        class:list={["vs-glyph", STATE_CLASS[cell.state]]}
-                        aria-hidden="true"
-                      >
-                        {GLYPH[cell.state]}
-                      </span>
                       <span class="vs-sr-only">{stateLabel[cell.state]}:</span>
                       <span
                         class:list={[
@@ -148,18 +113,14 @@ const stateLabel = STATE_LABEL[lang];
         </table>
       </div>
 
-      <!-- MOBILE (<768px): one stacked card per competitor (same data + glyphs).
-           Reads top-to-bottom, never scrolls sideways. Exposed to assistive tech
-           when mobile is active because .vs-scroll is display:none below 768px
-           (and .vs-cards is display:none at >=768px), so screen readers announce
-           only the active layout and never read the comparison twice. -->
       <div class="vs-cards">
         {
           copy.columns.map((col, ci) => (
             <article
+              data-column={ci}
               class:list={["vs-card", { "vs-col-self": ci === 0 }]}
             >
-              <header class="vs-card-head">
+              <header class="vs-card-head comparison-card-heading">
                 <span class="vs-col-name">{col.name}</span>
                 <span class="vs-col-example">{col.example}</span>
               </header>
@@ -180,12 +141,6 @@ const stateLabel = STATE_LABEL[lang];
                           { "vs-note-flag": cell.flag },
                         ]}
                       >
-                        <span
-                          class:list={["vs-glyph", STATE_CLASS[cell.state]]}
-                          aria-hidden="true"
-                        >
-                          {GLYPH[cell.state]}
-                        </span>
                         <span class="vs-sr-only">{stateLabel[cell.state]}:</span>
                         <span class="vs-card-note">{cell.note}</span>
                       </dd>
@@ -198,21 +153,7 @@ const stateLabel = STATE_LABEL[lang];
         }
       </div>
 
-      <!-- Legend -->
-      <ul class="vs-legend" role="list">
-        <li class="vs-legend-item">
-          <span class="vs-glyph vs-yes" aria-hidden="true">●</span>
-          <span>{copy.legend.yes}</span>
-        </li>
-        <li class="vs-legend-item">
-          <span class="vs-glyph vs-no" aria-hidden="true">○</span>
-          <span>{copy.legend.no}</span>
-        </li>
-        <li class="vs-legend-item">
-          <span class="vs-glyph vs-cond" aria-hidden="true">◐</span>
-          <span>{copy.legend.cond}</span>
-        </li>
-      </ul>
+      <p class="vs-independence-note">{copy.independenceNote}</p>
     </div>
   </section>
 
@@ -254,7 +195,53 @@ const stateLabel = STATE_LABEL[lang];
   </section>
 </Layout>
 
+<script>
+  const filters = document.querySelector<HTMLElement>(".vs-filter");
+  if (filters) {
+    const buttons = filters.querySelectorAll<HTMLButtonElement>("[data-filter]");
+    const columns = document.querySelectorAll<HTMLElement>(".vs-section [data-column]");
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const choice = button.dataset.filter;
+        buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        columns.forEach((item) => {
+          const column = item.dataset.column;
+          item.hidden = choice !== "all" && column !== "0" && column !== choice;
+        });
+      });
+    });
+    filters.hidden = false;
+  }
+</script>
+
 <style>
+  .vs-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-4) 0 var(--space-6);
+  }
+  .vs-filter button {
+    background: transparent;
+    color: var(--color-text);
+    font: inherit;
+    padding: 0.65rem 1rem;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--color-choice-border);
+  }
+  .vs-filter button:hover { border-color: var(--color-green); }
+  .vs-filter button[aria-pressed="true"] {
+    color: var(--color-bg);
+    background: var(--color-choice-active);
+    border-color: transparent;
+  }
+  .vs-table tbody tr:hover { background: var(--color-green-faint); }
+  .vs-independence-note { margin-top: var(--space-5); }
+  @media (max-width: 640px) {
+    .vs-filter button { flex: 1 1 44%; padding-inline: 0.4rem; font-size: var(--text-sm); }
+  }
+
   /* Screen-reader-only utility (visually hidden, still announced). */
   .vs-sr-only {
     position: absolute;
@@ -264,7 +251,6 @@ const stateLabel = STATE_LABEL[lang];
     margin: -1px;
     overflow: hidden;
     clip-path: inset(50%);
-    white-space: nowrap;
     border: 0;
   }
 
@@ -303,15 +289,10 @@ const stateLabel = STATE_LABEL[lang];
     font-size: var(--text-sm);
   }
 
-  /* Desktop scroll track — the TABLE scrolls inside this box, never the page.
-     `min-width: 0` lets the flex/grid/container parent shrink so the track
-     (not the document) absorbs the overflow; `max-width: 100%` is the belt-and-
-     suspenders guarantee nothing pushes past the viewport. Hidden on mobile. */
   .vs-scroll {
     display: none;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
   }
@@ -321,14 +302,8 @@ const stateLabel = STATE_LABEL[lang];
     }
   }
 
-  /* Header cells */
-  .vs-feature-head {
-    min-width: 12rem;
-  }
-  .vs-col-head {
-    min-width: 9.5rem;
-    vertical-align: bottom;
-  }
+  .vs-feature-head { width: 20%; }
+  .vs-table:not(:has(th[hidden])) .vs-col-head.vs-col-self { width: 24%; }
   .vs-col-name {
     display: block;
     color: var(--color-text-strong);
@@ -346,14 +321,11 @@ const stateLabel = STATE_LABEL[lang];
     letter-spacing: 0;
   }
 
-  /* Row feature label. No sticky column — at this layout it fought the cramped
-     track and broke under white-space:nowrap. Desktop has room for the label
-     inline; mobile uses the stacked .vs-cards instead. */
   .vs-feature {
+    vertical-align: top;
     color: var(--color-text);
     font-weight: 500;
     text-transform: none;
-    white-space: nowrap;
   }
 
   /* Body cells */
@@ -368,27 +340,15 @@ const stateLabel = STATE_LABEL[lang];
     background: var(--color-green-faint);
   }
 
-  .vs-glyph {
-    font-size: var(--text-lg);
-    line-height: 1;
-    display: inline-block;
-  }
   .vs-note {
-    display: block;
-    margin-top: var(--space-1);
-    color: var(--color-text-muted);
-    font-size: var(--text-xs);
-    text-transform: none;
-    white-space: normal;
+    color: var(--color-text);
+    font-size: var(--text-sm);
+    line-height: 1.5;
   }
   .vs-note-flag {
     color: var(--color-amber);
   }
 
-  /* ---- Mobile stacked cards (<768px) ----
-     One card per competitor; each capability is a labeled row read top-to-bottom.
-     Same glyphs, same notes, same self-highlight + amber flags as the table.
-     No fixed widths anywhere here, so nothing can exceed 100% of the viewport. */
   .vs-cards {
     display: grid;
     gap: var(--space-6);
@@ -403,7 +363,7 @@ const stateLabel = STATE_LABEL[lang];
     max-width: 100%;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    overflow: hidden;
+    overflow: clip;
   }
   /* LiveAudio card carries the same self-highlight as the table column
      (neon left border + green-faint wash). .vs-col-self brings both from
@@ -457,24 +417,6 @@ const stateLabel = STATE_LABEL[lang];
   /* .vs-note-flag (amber) is reused for flagged card values. */
   .vs-card-note {
     overflow-wrap: anywhere;
-  }
-
-  /* Legend */
-  .vs-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-5);
-    margin: var(--space-5) 0 0;
-    padding: 0;
-    list-style: none;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
-  }
-  .vs-legend-item {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
   }
 
   /* Deep-dive guides grid */

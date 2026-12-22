@@ -21,10 +21,9 @@
  */
 import Layout from "../layouts/Layout.astro";
 import DocsSidebar from "./DocsSidebar.astro";
-import StepFlow from "./visual/StepFlow.astro";
-import CtaBand from "./visual/CtaBand.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
 import {
+  getDocsNav,
   getDocSection,
   getDocAnchors,
   onThisPageLabel,
@@ -44,6 +43,12 @@ const path = `${localizedPath(lang, "docs")}${section}/`;
 const baseHref = localizedPath(lang, "docs");
 
 const anchors = getDocAnchors(content);
+const topics = getDocsNav(lang).flatMap(({ slug, label }) =>
+  getDocAnchors(getDocSection(lang, slug)).map(({ id, text }) => ({
+    label, text, href: baseHref + slug + "/#" + id,
+  })),
+);
+const searchLabel = lang === "es" ? "Buscar temas en las cinco secciones" : "Search topics across all five sections";
 const railLabel = onThisPageLabel(lang);
 const navSummary = docsNavLabel(lang);
 const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
@@ -75,6 +80,34 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
           <p class="eyebrow">{content.eyebrow}</p>
           <h1 id="docs-h1" class="docs-h1">{content.h1}</h1>
           <p class="docs-lede">{content.lede}</p>
+          <div class="topic-search" hidden>
+            <input
+              type="search"
+              placeholder={searchLabel}
+              aria-label={searchLabel}
+              aria-controls="topic-results"
+              autocomplete="off"
+            />
+            <div id="topic-results" hidden>
+              <p role="status" hidden>{lang === "es" ? "No hay coincidencias. Prueba con otro tema." : "No matches. Try another topic."}</p>
+              {topics.map(({ href, label, text }) => (
+                <a href={href}><small>{label}</small>{text}</a>
+              ))}
+            </div>
+          </div>
+          {section === "overview" && (
+            <nav class="docs-start" aria-label={relatedHeading}>
+              <a href={localizedPath(lang, "getting-started")}>
+                {lang === "es" ? "Instalar LiveAudio" : "Install LiveAudio"} →
+              </a>
+              <a href={localizedPath(lang, "obs-setup")}>
+                {lang === "es" ? "Conectar OBS" : "Connect OBS"} →
+              </a>
+              <a href={baseHref + "troubleshooting/"}>
+                {lang === "es" ? "Resolver problemas" : "Troubleshoot"} →
+              </a>
+            </nav>
+          )}
 
           {
             content.blocks.map((block) => {
@@ -191,20 +224,76 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
     </div>
   </section>
 
-  {
-    section === "overview" && (
-      <>
-        <StepFlow lang={lang} alt={true} />
-        <CtaBand lang={lang} kind="obs" />
-        <CtaBand lang={lang} kind="help" alt={true} />
-      </>
-    )
-  }
 </Layout>
 
+<script>
+  const search = document.querySelector<HTMLElement>(".topic-search");
+  const input = search?.querySelector("input");
+  const results = document.querySelector<HTMLElement>("#topic-results");
+  if (search && input && results) {
+    const normalize = (value: string) =>
+      value.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").trim();
+    const topics = Array.from(results.querySelectorAll("a"), (link) => ({
+      link,
+      title: normalize(link.textContent ?? ""),
+    }));
+    const empty = results.querySelector("p");
+    const filter = () => {
+      const query = normalize(input.value);
+      results.hidden = !query;
+      let matches = 0;
+      for (const { link, title } of topics) {
+        link.hidden = !title.includes(query);
+        if (!link.hidden) matches++;
+      }
+      if (empty) empty.hidden = matches > 0;
+    };
+    input.addEventListener("input", filter);
+    results.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) {
+        input.value = "";
+        filter();
+      }
+    });
+    search.hidden = false;
+    filter();
+  }
+</script>
+
 <style>
+  .topic-search { margin-bottom: var(--space-5); }
+  .topic-search input {
+    width: 100%;
+    font: inherit;
+    color: var(--color-text);
+    padding: var(--space-4);
+    background: var(--color-surface-2);
+    border-radius: var(--radius);
+    border: 1px solid var(--color-choice-border);
+  }
+  .topic-search input:focus { outline: 2px solid var(--color-green); }
+  .topic-search input::placeholder { color: var(--color-text-muted); }
+  #topic-results {
+    max-height: 40vh;
+    overflow: auto;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+  }
+  #topic-results a, #topic-results p { display: block; padding: var(--space-3) var(--space-4); }
+  #topic-results small { display: block; color: var(--color-text-muted); }
+  .docs-start { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-8); }
+  .docs-start a {
+    padding: 0.65rem 0.85rem;
+    color: var(--color-text);
+    border: 1px solid var(--color-choice-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+  .docs-start a:hover, #topic-results a:hover { background: var(--color-green-faint); }
+
   .docs-section {
-    padding-block: clamp(4rem, 9vh, 6.5rem);
+    padding-block: clamp(2rem, 5vh, 4rem);
   }
 
   /* Center prose ---------------------------------------------------- */
@@ -218,7 +307,7 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
   .docs-lede {
     color: var(--color-text-muted);
     font-size: var(--text-lg);
-    margin: 0 0 var(--space-9);
+    margin: 0 0 var(--space-5);
     max-width: var(--measure-docs);
   }
   .docs-h2 {
@@ -356,8 +445,8 @@ const relatedHeading = lang === "es" ? "Guías relacionadas" : "Related guides";
   .docs-callout {
     margin: 0 0 var(--space-6);
     max-width: var(--measure-docs);
-    background: var(--color-amber-faint);
-    border: 1px solid var(--color-amber);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
     padding: var(--space-4) var(--space-5);
   }

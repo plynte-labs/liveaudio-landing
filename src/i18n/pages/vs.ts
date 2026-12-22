@@ -12,10 +12,10 @@
 import type { BofuSlug, Locale } from "../routes";
 import { LIVEAUDIO_TAG } from "../../config/release";
 
-/** Glyph state for a comparison cell. */
+/** Accessible summary of a comparison cell. */
 export type VsState = "yes" | "no" | "cond";
 
-/** A single cell: a glyph state plus a short factual note. */
+/** A single cell: a state plus a short factual note. */
 export interface VsCell {
   state: VsState;
   note: string;
@@ -52,7 +52,6 @@ export interface VsCopy {
   featureHeader: string;
   columns: [VsColumn, VsColumn, VsColumn, VsColumn];
   rows: VsRow[];
-  legend: { yes: string; no: string; cond: string };
   guidesEyebrow: string;
   guidesHeading: string;
   guides: VsGuideLink[];
@@ -67,9 +66,8 @@ const en: VsCopy = {
   description:
     "Compare LiveAudio vs LocalVocal, Caption.Ninja, and cloud ASR for OBS captions: native Rust app, Parakeet-TDT & Whisper, Windows/Linux, zero app data.",
   eyebrow: "// compare",
-  heading: "LocalVocal & Caption.Ninja alternative for OBS captions.",
-  intro:
-    "Comparing a LocalVocal or Caption.Ninja alternative for OBS captions? LiveAudio is a prebuilt native Rust desktop app for Windows & Linux with NVIDIA Parakeet-TDT ONNX, Whisper, and a built-in Browser Source overlay — zero data collected by the app.",
+  heading: "Compare OBS caption tools",
+  intro: "Compare LiveAudio with OBS plugins, browser tools and cloud APIs on cost, hardware and privacy.",
   tableCaption: `// capability comparison · ${LIVEAUDIO_TAG}`,
   independenceNote:
     "LocalVocal and Caption.Ninja are great options for OBS captions. They are independent tools and are not affiliated with Plynte.",
@@ -165,11 +163,6 @@ const en: VsCopy = {
       ],
     },
   ],
-  legend: {
-    yes: "● yes",
-    no: "○ no",
-    cond: "◐ conditional",
-  },
   guidesEyebrow: "// deep-dive guides",
   guidesHeading: "Compare by setup or workflow.",
   guides: [
@@ -211,9 +204,8 @@ const es: VsCopy = {
   description:
     "Compara LiveAudio frente a LocalVocal, Caption.Ninja y ASR en la nube para OBS: app nativa en Rust con Parakeet-TDT y Whisper en Windows y Linux.",
   eyebrow: "// comparativa",
-  heading: "Alternativa a LocalVocal y Caption.Ninja para subtítulos en OBS.",
-  intro:
-    "¿Buscas una alternativa a LocalVocal o Caption.Ninja para subtítulos en OBS? LiveAudio es una app nativa en Rust para Windows y Linux con NVIDIA Parakeet-TDT ONNX, Whisper y overlay integrado — sin recolección de datos en la app.",
+  heading: "Compara herramientas para OBS",
+  intro: "Compara el costo, los requisitos y la privacidad de LiveAudio con plugins de OBS, herramientas web y servicios en la nube.",
   tableCaption: `// comparativa de capacidades · ${LIVEAUDIO_TAG}`,
   independenceNote:
     "LocalVocal y Caption.Ninja son excelentes opciones para subtitular en OBS. Son herramientas independientes sin afiliación con Plynte.",
@@ -309,11 +301,6 @@ const es: VsCopy = {
       ],
     },
   ],
-  legend: {
-    yes: "● sí",
-    no: "○ no",
-    cond: "◐ condicional",
-  },
   guidesEyebrow: "// guías por caso de uso",
   guidesHeading: "Compara según tu flujo o equipo.",
   guides: [

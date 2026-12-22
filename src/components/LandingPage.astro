@@ -16,7 +16,6 @@
  */
 import Layout from "../layouts/Layout.astro";
 import HeroProductProof from "./home/HeroProductProof.astro";
-import TrustStrip from "./home/TrustStrip.astro";
 import ObjectionCards from "./home/ObjectionCards.astro";
 import Pipeline from "./home/Pipeline.astro";
 import FeatureBento from "./home/FeatureBento.astro";
@@ -61,17 +60,17 @@ const jsonLd = [
   lang={lang}
   path={path}
   jsonLd={jsonLd}
-  transport={true}
+  transport={false}
 >
-  <!-- 1 · Static product proof (owns the page's single <h1>) -->
+  <!-- 1 · Product proof (owns the page's single <h1>) -->
   <HeroProductProof
     copy={copy.hero}
+    expandLabel={copy.demo.expandLabel}
     downloadHref={downloadHref}
     gettingStartedHref={gettingStartedHref}
   />
 
   <!-- 2 · Why: 100% local, free -->
-  <TrustStrip items={copy.trust.items} label={copy.trust.label} />
   <ObjectionCards copy={copy.objections} />
 
   <!-- 3 · How it works in 3 steps -->
@@ -80,7 +79,7 @@ const jsonLd = [
   <!-- 4 · See it running -->
   <LiveDemo lang={lang} />
 
-  <!-- 4b · Signal path (stage details collapsed inside) -->
+  <!-- 4b · Signal path (technical notes on demand) -->
   <Pipeline copy={copy.pipeline} docsHref={docsHref} lang={lang} />
 
   <!-- 4c · Differentiators built in -->

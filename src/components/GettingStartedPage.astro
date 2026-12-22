@@ -3,29 +3,13 @@
  * GettingStartedPage — /getting-started/ body (EN at /getting-started/,
  * ES mirror at /es/getting-started/).
  *
- * THE SIGNAL DESK numbered "signal timeline": the real activation sequence for
- * LiveAudio on Windows x64 and Linux x86_64, on a single vertical emerald spine.
- *   01  get LiveAudio       Windows installer (.exe) / Linux .AppImage + .deb vs source
- *   02  first run           instant startup, Parakeet-TDT (EN/ES) or Whisper, SHA-256 on-demand models
- *   03  compute ladder      CPU int8 (automatic threads) / DirectML GPU / optional CUDA 12.8
- *   04  pick + START SYSTEM Parakeet (Recommended)/Fast/Balanced/Quality/Stable Streaming -> START SYSTEM -> Copy OBS URL
- *
- * Every claim is traceable to the product spec (GPU optional; first-run
- * footprint, SmartScreen, manual Linux updates). Copy lives in
- * src/i18n/pages/getting-started.ts — this file is structure + tokens only.
- *
- * JSON-LD: HowTo (steps mirror the timeline 1:1) + SoftwareApplication + WebSite
- * for entity grounding (§10). Transport bar ON (marketing page).
- *
- * Page shape (cross-page contract): mono eyebrow -> answer-first single H1 ->
- * numbered timeline (per-step H2) -> closing Download module (the page hero CTA).
- *
- * Colors are tokens only (emerald spine/numerals, amber caveats/timing, muted
- * captions, off-white body). No hardcoded hex. The two amber semantics on this
- * page are warn/verify (SmartScreen, manual Linux updates) and first-run internet.
+ * Four visible setup steps. The installer is expanded by default; optional
+ * developer instructions, model sizes and performance settings use disclosures.
+ * The same step titles and leads populate the HowTo schema.
  *
  * Props: lang.
  */
+import TechDetails from "./visual/TechDetails.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import CtaBand from "./visual/CtaBand.astro";
@@ -86,9 +70,10 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   lang={lang}
   path={path}
   jsonLd={jsonLd}
+  transport={false}
 >
   <!-- Intro: mono eyebrow -> answer-first single H1 -> lede -->
-  <section class="section section-glow" aria-labelledby="gs-h1">
+  <section class="section section-glow gs-hero" aria-labelledby="gs-h1">
     <div class="container gs-head">
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="gs-h1" class="gs-title">{copy.h1}</h1>
@@ -99,8 +84,6 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   <!-- Numbered signal timeline on a single vertical emerald spine. -->
   <section class="section section-alt gs-timeline-section" aria-label={copy.timelineLabel}>
     <div class="container">
-      <p class="eyebrow gs-spine-label">{copy.spineLabel}</p>
-
       <ol class="gs-timeline" aria-label={copy.timelineLabel}>
         {
           copy.steps.map((step) => (
@@ -110,45 +93,26 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
               </div>
 
               <div class="gs-step-body">
-                <p class="gs-kicker mono">{step.kicker}</p>
+
                 <h2 class="gs-step-title">{step.title}</h2>
                 <p class="gs-lede">{step.lede}</p>
 
-                {step.flag && (
-                  <p class="gs-flag">
-                    <span class="pill pill-amber">
-                      <svg
-                        width="14"
-                        height="14"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="1.75"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        aria-hidden="true"
-                      >
-                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
-                        <path d="M12 9v4" />
-                        <path d="M12 17h.01" />
-                      </svg>
-                      {step.flag}
-                    </span>
-                  </p>
+                {step.modelHelp && (
+                  <TechDetails lang={lang} summary={step.modelHelp.question}>
+                    <p>{step.modelHelp.answer}</p>
+                  </TechDetails>
                 )}
 
                 {/* Step 01: install tracks (installer vs source/Rust). */}
                 {step.tracks && (
                   <div class="gs-tracks">
                     {step.tracks.map((track) => (
-                      <article class="card gs-track">
-                        <p class="gs-track-kicker mono">{track.kicker}</p>
-                        <h3 class="gs-track-title">{track.title}</h3>
+                      <TechDetails lang={lang} summary={track.title} initiallyOpen={!!track.ctaLabel}>
                         <p class="gs-track-body">{track.body}</p>
                         {track.ctaLabel && (
                           <div class="gs-track-action">
                             <Button
-                              variant="secondary"
+                              variant="primary"
                               href={downloadHref}
                               label={track.ctaLabel}
                               size="sm"
@@ -186,7 +150,7 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
                             <span class="pill pill-amber">{track.flag}</span>
                           </p>
                         )}
-                      </article>
+                      </TechDetails>
                     ))}
                   </div>
                 )}
@@ -221,34 +185,38 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
 
                 {/* Step 03: GPU auto-detect ladder. */}
                 {step.rungs && (
-                  <ul class="gs-ladder" aria-label={copy.detectLabel}>
-                    {step.rungs.map((rung) => (
-                      <li class={`gs-rung ${rungToneClass[rung.tone]}`}>
-                        <span class="gs-rung-label mono">{rung.label}</span>
-                        <span class="gs-rung-detail">{rung.detail}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <TechDetails lang={lang} summary={copy.detectLabel}>
+                    <ul class="gs-ladder" aria-label={copy.detectLabel}>
+                      {step.rungs.map((rung) => (
+                        <li class={`gs-rung ${rungToneClass[rung.tone]}`}>
+                          <span class="gs-rung-label mono">{rung.label}</span>
+                          <span class="gs-rung-detail">{rung.detail}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </TechDetails>
                 )}
 
                 {/* Step 04: non-interactive profile specification list (recommended highlighted). */}
                 {step.profiles && (
-                  <dl class="gs-profiles" aria-label={copy.profilesLabel}>
-                    {step.profiles.map((profile) => (
-                      <div
-                        class:list={[
-                          "gs-profile-row",
-                          profile.recommended && "gs-profile-rec",
-                        ]}
-                      >
-                        <dt class="gs-profile-name">{profile.name}</dt>
-                        <dd class="gs-profile-note mono">{profile.note}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                  <TechDetails lang={lang} summary={copy.profilesLabel}>
+                    <dl class="gs-profiles" aria-label={copy.profilesLabel}>
+                      {step.profiles.map((profile) => (
+                        <div
+                          class:list={[
+                            "gs-profile-row",
+                            profile.recommended && "gs-profile-rec",
+                          ]}
+                        >
+                          <dt class="gs-profile-name">{profile.name}</dt>
+                          <dd class="gs-profile-note mono">{profile.note}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </TechDetails>
                 )}
 
-                {step.note && <p class="gs-note mono">{step.note}</p>}
+                {step.note && <p class="gs-note">{step.note} {step.flag}</p>}
               </div>
             </li>
           ))
@@ -260,27 +228,14 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   <!-- Next: set up OBS -->
   <CtaBand lang={lang} kind="obs" alt={true} />
 
-  <!-- Closing Download module — the Download CTA is the hero of every page. -->
-  <section class="section" aria-labelledby="gs-closing-h2">
-    <div class="container gs-closing">
-      <p class="eyebrow">{copy.closingEyebrow}</p>
-      <h2 id="gs-closing-h2" class="gs-closing-heading">
-        {copy.closingHeading}
-      </h2>
-      <p class="gs-closing-body">{copy.closingBody}</p>
-      <Button variant="primary" href={downloadHref} label={copy.download} />
-    </div>
-  </section>
-
   <!-- Help -->
   <CtaBand lang={lang} kind="help" alt={true} />
 </Layout>
 
 <style>
   /* ---- Intro ---- */
-  .gs-head {
-    max-width: var(--measure);
-  }
+  .gs-hero { padding-block: var(--space-9); }
+  .gs-head, .gs-timeline-section > .container { max-width: 66rem; }
   .gs-title {
     font-size: var(--text-3xl);
     margin: var(--space-3) 0 var(--space-4);
@@ -295,10 +250,6 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   .gs-timeline-section {
     padding-block-start: var(--space-9);
   }
-  .gs-spine-label {
-    margin: 0 0 var(--space-7);
-  }
-
   .gs-timeline {
     list-style: none;
     margin: 0;
@@ -364,14 +315,15 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     min-width: 0;
     padding-block-start: var(--space-2);
   }
-  .gs-kicker {
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
-    margin: 0 0 var(--space-2);
-  }
   .gs-step-title {
     font-size: var(--text-xl);
     margin: 0 0 var(--space-3);
+  }
+  .gs-step-body > :global(.tech-details) { margin-top: var(--space-4); }
+  .gs-step-body :global(.tech-details > summary) {
+    font: 600 var(--text-base)/1.5 var(--font-sans);
+    letter-spacing: normal;
+    text-transform: none;
   }
   .gs-lede {
     color: var(--color-text);
@@ -380,44 +332,15 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     overflow-wrap: anywhere;
   }
 
-  /* ---- Amber caveat flag ---- */
-  .gs-flag {
-    margin: var(--space-4) 0 0;
-    max-width: none;
-  }
-  .gs-flag .pill svg {
-    flex-shrink: 0;
-  }
-
   /* ---- Step 01 install tracks ---- */
   .gs-tracks {
+    grid-template-columns: minmax(0, 1fr);
     margin-top: var(--space-6);
     display: grid;
     gap: var(--space-5);
   }
-  @media (min-width: 1024px) {
-    .gs-tracks {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-    }
-  }
-  .gs-track {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    /* Holds a code block whose <pre> scrolls; let the card shrink in the
-       1fr 1fr grid so a long command line can't widen the row. */
-    min-width: 0;
-  }
-  .gs-track-kicker {
-    font-size: var(--text-xs);
-    color: var(--color-text-muted);
-    margin: 0;
-  }
-  .gs-track-title {
-    font-size: var(--text-lg);
-    margin: 0;
-  }
+  .gs-tracks :global(.tech-details) { min-width: 0; }
+  .gs-tracks :global(.tech-body) { display: grid; gap: var(--space-3); grid-template-columns: minmax(0, 1fr); }
   .gs-track-body {
     color: var(--color-text);
     font-size: var(--text-sm);
@@ -429,6 +352,7 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
   .gs-track-action {
     margin-top: var(--space-2);
   }
+  .gs-track-flag .pill { white-space: normal; }
   .gs-track-flag {
     margin: 0;
     max-width: none;
@@ -618,18 +542,6 @@ const rungToneClass: Record<"go" | "warn" | "info", string> = {
     max-width: var(--measure);
     /* Inline literals (installer filename, release asset names). */
     overflow-wrap: anywhere;
-  }
-
-  /* ---- Closing Download module ---- */
-  .gs-closing-heading {
-    font-size: var(--text-2xl);
-    margin: var(--space-3) 0 var(--space-4);
-    max-width: var(--measure);
-  }
-  .gs-closing-body {
-    color: var(--color-text);
-    margin: 0 0 var(--space-6);
-    max-width: var(--measure);
   }
 
   /* ---- Mobile: collapse the numeral gutter ---- */

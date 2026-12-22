@@ -14,11 +14,12 @@ const { lang = "en" } = Astro.props;
 const path = localizedPath(lang, "product-tour");
 const downloadHref = localizedPath(lang, "download");
 const copy = productTourCopy(lang);
+const wideSizes = "(max-width: 767px) calc(100vw - 48px), (min-width: 1200px) 1136px, calc(100vw - 64px)";
 const imageById = {
   setup: {
     image: setupHomeImg,
     widths: [480, 960, 1440, 1917],
-    sizes: "(max-width: 767px) 92vw, 1140px",
+    sizes: wideSizes,
   },
   style: {
     image: styleEditorImg,
@@ -28,7 +29,7 @@ const imageById = {
   rust: {
     image: rustAdvancedImg,
     widths: [480, 960, 1440, 1917],
-    sizes: "(max-width: 767px) 92vw, 1140px",
+    sizes: wideSizes,
   },
 } as const;
 
@@ -52,11 +53,7 @@ const dialogChapters = chapters.map((chapter) => ({
     <div class="container tour-heading-grid">
       <p class="eyebrow">{copy.eyebrow}</p>
       <h1 id="tour-h1">{copy.heading}</h1>
-      <div class="tour-hero-copy">
-        <p>{copy.lead}</p>
-        <p class="tour-authentic">{copy.authenticity}</p>
-        <p class="tour-note">{copy.setupNote}</p>
-      </div>
+      <p class="tour-hero-copy">{copy.lead}</p>
     </div>
   </section>
 
@@ -176,17 +173,31 @@ const dialogChapters = chapters.map((chapter) => ({
 </Layout>
 
 <style>
-  .tour-heading-grid { display: grid; gap: var(--space-4); }
-  .tour-heading-grid h1 { margin: 0; font-size: var(--text-3xl); max-width: 15ch; }
-  .tour-hero-copy { max-width: 64ch; }
-  .tour-hero-copy p { margin: 0; color: var(--color-text-muted); }
-  .tour-authentic { display: inline-flex; align-items: center; gap: var(--space-2); margin-top: var(--space-5) !important; color: var(--color-green) !important; font-family: var(--font-mono); font-size: var(--text-xs); letter-spacing: .08em; text-transform: uppercase; }
-  .tour-note { margin-top: var(--space-3) !important; font-size: var(--text-sm); }
-  .tour-main { padding-bottom: var(--space-11); }
-  .tour-chapter { padding-block: var(--space-10); border-top: 1px solid var(--color-border-soft); }
+  .tour-hero, .tour-chapter, .tour-closing {
+    padding-block: clamp(3.5rem, 8vw, 7rem);
+  }
+  .tour-heading-grid {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .tour-heading-grid > * { margin: 0; }
+  .tour-heading-grid h1 { font-size: var(--text-3xl); max-width: 26ch; }
+  .tour-hero-copy {
+    max-width: 58ch;
+    font-size: var(--text-lg);
+    color: var(--color-text-muted);
+  }
+  .tour-chapter { border-top: 1px solid var(--color-border-soft); }
   .tour-chapter-grid { display: grid; gap: var(--space-7); align-items: center; }
   .tour-chapter-copy h2 { margin: var(--space-3) 0 var(--space-4); font-size: var(--text-2xl); }
   .tour-chapter-copy > p:last-child { margin: 0; color: var(--color-text-muted); max-width: 60ch; }
+  .is-wide .tour-chapter-grid { grid-template-columns: minmax(0, 1fr); }
+  .is-wide .tour-chapter-copy { text-align: center; text-wrap: balance; }
+  .is-wide .tour-chapter-copy > p { margin-inline: auto; }
+  .is-wide .tour-chapter-copy > p:last-child { max-width: 72ch; }
   .tour-media { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-2); color: var(--color-text); cursor: zoom-in; text-align: left; }
   .tour-media:hover { border-color: var(--color-green); }
   .tour-media :global(picture) { display: block; width: 100%; }
@@ -227,7 +238,7 @@ const dialogChapters = chapters.map((chapter) => ({
     }
   }
   .tour-dialog::backdrop {
-    background: rgba(5, 8, 12, .86);
+    background: rgba(11, 15, 19, .86);
     opacity: 0;
     transition:
       opacity 180ms var(--ease-mech),
@@ -251,16 +262,9 @@ const dialogChapters = chapters.map((chapter) => ({
   .tour-dialog-image-wrap img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; flex-shrink: 0; }
   .tour-dialog-count { color: var(--color-text-muted); font-family: var(--font-mono); font-size: var(--text-xs); }
   @media (min-width: 768px) {
-    .tour-heading-grid { grid-template-columns: 4fr 8fr; column-gap: var(--space-8); }
-    .tour-heading-grid .eyebrow { grid-column: 1 / -1; }
-    .tour-heading-grid h1 { grid-column: 1; }
-    .tour-hero-copy { grid-column: 2; }
     .tour-chapter.is-split .tour-chapter-grid { grid-template-columns: minmax(0, 5fr) minmax(280px, 4fr); }
     .tour-chapter.is-split.is-reversed .tour-chapter-copy { order: 2; }
     .tour-chapter.is-split.is-reversed .tour-media { order: 1; }
-    .tour-chapter.is-wide .tour-chapter-grid { grid-template-columns: 4fr 8fr; }
-    .tour-chapter.is-wide .tour-chapter-copy { grid-column: 1; }
-    .tour-chapter.is-wide .tour-media { grid-column: 1 / -1; }
   }
   @media (prefers-reduced-motion: reduce) { .tour-media, .tour-dialog, .tour-dialog::backdrop { animation: none; transition: none; } }
 </style>

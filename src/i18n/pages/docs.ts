@@ -304,9 +304,8 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "How LiveAudio runs local OBS live captions on Windows & Linux: native Rust, NVIDIA Parakeet-TDT & Whisper on ONNX Runtime, loopback, and zero app data.",
     eyebrow: "// docs / overview",
-    h1: "Local OBS live captions architecture and documentation",
-    lede:
-      `Run local OBS live captions on Windows x64 and Linux x86_64 with LiveAudio ${LIVEAUDIO_TAG} — a free, MIT native Rust + Tauri 2 desktop app pairing NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES) and Whisper on ONNX Runtime with zero Python and zero desktop data collected.`,
+    h1: "LiveAudio documentation",
+    lede: "LiveAudio turns microphone or desktop audio into captions on your computer. OBS displays them through a Browser Source.",
     blocks: [
       {
         type: "heading",
@@ -420,7 +419,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "hardware-detection",
-        text: "Compute &amp; ASR engines",
+        text: "Compute & ASR engines",
       },
       {
         type: "prose",
@@ -459,9 +458,8 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Install LiveAudio on Windows (.exe) or Linux (.AppImage/.deb), pick NVIDIA Parakeet-TDT or Whisper, tune CPU/GPU profiles, and save local .srt sessions.",
     eyebrow: "// docs / getting-started",
-    h1: "Install and configure local OBS captions (Windows & Linux)",
-    lede:
-      "Install and configure local OBS captions on Windows (.exe) or Linux (.AppImage / .deb) with zero Python setup; chosen NVIDIA Parakeet-TDT or Whisper models download on demand with SHA-256 verification.",
+    h1: "Installation and first run",
+    lede: "Install LiveAudio on Windows or Linux, select your audio source and test your first captions.",
     blocks: [
       {
         type: "heading",
@@ -515,7 +513,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "updates-recovery",
-        text: "Updates &amp; recovery",
+        text: "Updates & recovery",
       },
       {
         type: "prose",
@@ -559,7 +557,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "blacklist",
-        text: "Hallucination blacklist &amp; context prompt switches",
+        text: "Hallucination blacklist & context prompt switches",
       },
       {
         type: "prose",
@@ -577,7 +575,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "models",
-        text: "Engines &amp; models",
+        text: "Engines & models",
       },
       {
         type: "prose",
@@ -633,9 +631,8 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Connect LiveAudio's OBS Browser Source overlay and local WebSocket (127.0.0.1:8765): 7 live themes, anti-burst reconnect, JSON schema, Origin filter.",
     eyebrow: "// docs / websocket-obs",
-    h1: "OBS Browser Source overlay and local WebSocket reference",
-    lede:
-      "Connect the OBS Browser Source overlay and local WebSocket server (ws://127.0.0.1:8765) to stream subtitle JSON with 7 live themes, anti-burst reconnection, and Origin allowlist protection.",
+    h1: "OBS overlay and WebSocket",
+    lede: "Connect a Browser Source, adjust caption timing or read the local WebSocket events.",
     blocks: [
       {
         type: "heading",
@@ -927,9 +924,8 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Fix OBS live captions: stop Whisper silence hallucinations with Parakeet-TDT, fix blank Browser Source overlays, loopback audio, and GPU fallback.",
     eyebrow: "// docs / troubleshooting",
-    h1: "Fix OBS live captions: Whisper hallucinations, blank overlay & audio loopback",
-    lede:
-      "Fix OBS live captions fast: stop Whisper hallucinations with NVIDIA Parakeet-TDT, resolve blank Browser Source overlays, check Windows/Linux audio loopback, and run local diagnostics.",
+    h1: "Troubleshooting",
+    lede: "Find fixes for blank overlays, missing audio and captions that appear during silence.",
     blocks: [
       {
         type: "heading",
@@ -1003,7 +999,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "install-recovery",
-        text: "Install &amp; download recovery",
+        text: "Install & download recovery",
       },
       {
         type: "prose",
@@ -1077,9 +1073,8 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Configure LiveAudio config.json for OBS live captions: Parakeet-TDT & Whisper keys, CPU threads, DirectML/CUDA, edge-trimming blacklist, MCP, and CLI.",
     eyebrow: "// docs / config",
-    h1: "LiveAudio config.json and CLI reference for OBS captions",
-    lede:
-      "Configure local OBS captions via LiveAudio's config.json or GUI tabs (with explicit Save / Discard controls): engine keys, automatic CPU threads, blacklist filters, WebSocket allowlist, and liveaudio-cli.",
+    h1: "Configuration and CLI",
+    lede: "Look up config.json keys and liveaudio-cli commands for models, filters and network settings.",
     blocks: [
       {
         type: "heading",
@@ -1303,9 +1298,8 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Cómo funciona LiveAudio para subtítulos locales en OBS en Windows y Linux: Rust nativo, NVIDIA Parakeet-TDT y Whisper en ONNX Runtime y cero datos.",
     eyebrow: "// docs / resumen",
-    h1: "Arquitectura y documentación de subtítulos locales para OBS",
-    lede:
-      `Genera subtítulos locales para OBS en Windows x64 y Linux x86_64 con LiveAudio ${LIVEAUDIO_TAG}: app gratuita (MIT) en Rust nativo + Tauri 2 con NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN) y Whisper sobre ONNX Runtime, cero Python y sin recolección de datos en la app.`,
+    h1: "Documentación de LiveAudio",
+    lede: "LiveAudio convierte el audio del micrófono o del sistema en subtítulos en tu equipo. OBS los muestra con una fuente de navegador.",
     blocks: [
       {
         type: "heading",
@@ -1458,9 +1452,8 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Instala LiveAudio en Windows (.exe) o Linux (.AppImage/.deb), elige NVIDIA Parakeet-TDT o Whisper, ajusta perfiles CPU/GPU y guarda sesiones .srt.",
     eyebrow: "// docs / primeros-pasos",
-    h1: "Instalar y configurar subtítulos locales para OBS",
-    lede:
-      "Instala y configura subtítulos locales para OBS en Windows (.exe) o Linux (.AppImage / .deb) sin setup de Python; los modelos NVIDIA Parakeet-TDT o Whisper se descargan bajo demanda con verificación SHA-256.",
+    h1: "Instalación y primer uso",
+    lede: "Instala LiveAudio en Windows o Linux, elige el audio y prueba los primeros subtítulos.",
     blocks: [
       {
         type: "heading",
@@ -1632,9 +1625,8 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Conecta el overlay Fuente de navegador de OBS y WebSocket local (127.0.0.1:8765): 7 temas en vivo, reconexión anti-ráfagas, JSON y filtro Origin.",
     eyebrow: "// docs / websocket-obs",
-    h1: "Overlay de Fuente de navegador OBS y WebSocket local",
-    lede:
-      "Conecta el overlay de Fuente de navegador para OBS y el WebSocket local (ws://127.0.0.1:8765) con 7 temas en vivo, reconexión anti-ráfagas y protección por lista blanca de orígenes.",
+    h1: "Overlay de OBS y WebSocket",
+    lede: "Conecta una fuente de navegador, ajusta la duración de los subtítulos o consulta los eventos del WebSocket local.",
     blocks: [
       {
         type: "heading",
@@ -1926,9 +1918,8 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Repara subtítulos en vivo en OBS: elimina alucinaciones de Whisper con Parakeet-TDT, corrige overlays en blanco, loopback de audio y respaldo GPU.",
     eyebrow: "// docs / solución-de-problemas",
-    h1: "Reparar subtítulos en OBS: alucinaciones de Whisper, overlay vacío y loopback",
-    lede:
-      "Repara subtítulos en vivo en OBS paso a paso: detén alucinaciones de Whisper con NVIDIA Parakeet-TDT, corrige overlays en blanco, revisa el loopback en Windows/Linux y usa diagnóstico local.",
+    h1: "Solución de problemas",
+    lede: "Busca soluciones para un overlay vacío, audio ausente o subtítulos que aparecen durante los silencios.",
     blocks: [
       {
         type: "heading",
@@ -2076,9 +2067,8 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
     metaDescription:
       "Configura config.json de LiveAudio para subtítulos en OBS: claves de Parakeet-TDT y Whisper, hilos CPU, DirectML/CUDA, blacklist por bordes, MCP y CLI.",
     eyebrow: "// docs / configuración",
-    h1: "Referencia de config.json y CLI para subtítulos en OBS",
-    lede:
-      "Configura subtítulos locales para OBS con config.json o desde la interfaz (con Guardar y Descartar explícitos): motor ASR, hilos de CPU automáticos, blacklist, allowlist WebSocket y liveaudio-cli.",
+    h1: "Configuración y CLI",
+    lede: "Consulta las claves de config.json y los comandos de liveaudio-cli para modelos, filtros y red.",
     blocks: [
       {
         type: "heading",

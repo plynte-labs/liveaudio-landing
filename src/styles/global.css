@@ -82,28 +82,29 @@
 /* ---------- Design tokens ---------- */
 @layer tokens {
   :root {
-    /* ---- Carbon canvas (three planes) ---- */
-    --color-bg: #05080c;             /* Carbon Black — page */
-    --color-surface: #091411;        /* Deep Emerald Black — cards/panels */
-    --color-surface-2: #0c1a15;      /* raised/inset console, payload rail, code body */
+    /* Deep Obsidian: page, panels, inset controls */
+    --color-bg: #0b0f13;
+    --color-surface: #121922;
+    --color-surface-2: #161f29;
 
-    /* ---- Green = SIGNAL ---- */
-    --color-green: #10b981;          /* primary accent · 7.91:1 on carbon (AA+AAA) */
-    --color-neon: #00ff88;           /* RESERVED large/bold: CTA edge, accent word, scanline */
-    --color-green-glow: rgba(16, 185, 129, 0.15);
+    /* Cyber Mint for actions; emerald and forest for supporting graphics. */
+    --color-neon: #00f59b;
+    --color-green: #10b981;
+    --color-forest: #056846;
+    --color-choice-active: var(--color-neon);
+    --color-choice-border: #617186;
+    --color-green-glow: rgba(16, 185, 129, 0.08);
     --color-green-faint: rgba(16, 185, 129, 0.06);
-
-    /* ---- Amber = OPERATOR ATTENTION (warn/verify/timing only) ---- */
-    --color-amber: #ffb454;          /* 11.38:1 on carbon (AA+AAA) */
+    --color-amber: #ffb454;
     --color-amber-faint: rgba(255, 180, 84, 0.08);
 
-    /* ---- Neutral ramp (desaturated emerald-grays) ---- */
-    --color-text-strong: #f4f7f5;    /* 18.60:1 — display headlines */
-    --color-text: #e5e7eb;           /* 16.21:1 — all running body */
-    --color-text-muted: #8aa39b;     /* 7.45:1 — captions/labels/metadata (AA+AAA) */
-    --color-border: #122c22;         /* structural/instrument hairline */
-    --color-border-soft: rgba(255, 255, 255, 0.06); /* editorial divider */
-    --color-ghost: #4a5961;          /* DECORATION ONLY — never text (2.76:1) */
+    /* Slate text and separators */
+    --color-text-strong: #f8fafc;
+    --color-text: #e2e8f0;
+    --color-text-muted: #94a3b8;
+    --color-border: #2d3947;
+    --color-border-soft: rgba(148, 163, 184, 0.16);
+    --color-ghost: #67778a;
 
     /* ---- Fonts ---- */
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -129,6 +130,8 @@
 
     /* ---- Layout ---- */
     --container-max: 1200px;
+    --site-nav-height: 64px;
+    --site-header-offset: calc(var(--site-nav-height) + 2px); /* glass borders */
     --measure: 68ch;
     --measure-docs: 72ch;
     --transport-bar-height: calc(68px + env(safe-area-inset-bottom)); /* CTA height + iOS safe area, reserved by marketing pages */
@@ -139,9 +142,9 @@
     --radius-lg: 16px;
 
     /* ---- Shadows / glow (NO drop-shadow elevation) ---- */
-    --shadow-neon: 0 0 28px rgba(0, 255, 136, 0.28);   /* Download CTA only */
+    --shadow-neon: 0 0 20px rgba(0, 245, 155, 0.12);   /* Download CTA only */
     --shadow-green: 0 0 25px rgba(16, 185, 129, 0.25); /* console bloom */
-    --highlight-top: inset 0 1px 0 rgba(0, 255, 136, 0.08);
+    --highlight-top: inset 0 1px 0 rgba(0, 245, 155, 0.08);
 
     /* ---- Animation ---- */
     --ease-mech: cubic-bezier(0.2, 0, 0.2, 1);
@@ -248,7 +251,7 @@
     border-radius: 4px;
   }
   ::selection {
-    background: var(--color-green);
+    background: var(--color-neon);
     color: var(--color-bg);
   }
   img, svg, video { display: block; max-width: 100%; }
@@ -323,7 +326,7 @@
 
   /* Glass — RESERVED for nav header only */
   .glass {
-    background: rgba(9, 20, 17, 0.72);
+    background: rgba(18, 25, 34, 0.90);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--color-border-soft);
@@ -367,16 +370,16 @@
     transition: transform 120ms var(--ease-mech), box-shadow 120ms var(--ease-mech), background 120ms;
   }
   .btn-primary {                       /* Download — the ONE glow object */
-    background: var(--color-green);
+    background: var(--color-neon);
     color: var(--color-bg);
-    box-shadow: var(--shadow-neon), inset 0 0 0 1px rgba(0, 255, 136, 0.5);
+    box-shadow: var(--shadow-neon), inset 0 0 0 1px rgba(0, 245, 155, 0.5);
   }
-  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 38px rgba(0, 255, 136, 0.4), inset 0 0 0 1px rgba(0, 255, 136, 0.7); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 26px rgba(0, 245, 155, 0.24), inset 0 0 0 1px rgba(0, 245, 155, 0.7); }
   .btn-secondary {
-    background: transparent; color: var(--color-text);
-    border: 1px solid var(--color-border-soft);
+    background: transparent; color: var(--color-green);
+    border: 1px solid var(--color-choice-border);
   }
-  .btn-secondary:hover { color: var(--color-green); border-color: var(--color-green); }
+  .btn-secondary:hover { color: var(--color-neon); border-color: var(--color-green); }
   .btn-tertiary {
     font-family: var(--font-mono); color: var(--color-green);
     min-height: auto; padding: 0;
@@ -470,9 +473,33 @@
   .vs-table th { text-transform: uppercase; color: var(--color-text-muted); font-weight: 500; text-align: left; }
   .vs-table th, .vs-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-border-soft); }
   .vs-col-self { border-left: 1px solid var(--color-neon); background: var(--color-green-faint); }
-  .vs-yes { color: var(--color-green); }     /* ● */
-  .vs-no  { color: var(--color-ghost); }     /* ○ */
-  .vs-cond { color: var(--color-amber); }    /* ◐ */
+  /* Let the page scroll, not a wrapper around the sticky headings. */
+  .comparison-matrix {
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--font-sans);
+  }
+  .comparison-matrix thead th, .comparison-card-heading {
+    position: sticky;
+    top: var(--site-header-offset);
+    z-index: 2;
+    background: var(--color-surface);
+    color: var(--color-text-strong);
+    box-shadow: 0 1px 0 var(--color-border), 0 5px 10px rgb(0 0 0 / 12%);
+  }
+  .comparison-matrix thead th {
+    text-transform: none;
+    font-weight: 650;
+    vertical-align: top;
+  }
+  .comparison-matrix thead .vs-col-self {
+    background: color-mix(in srgb, var(--color-forest) 32%, var(--color-surface));
+  }
+  @media (max-width: 1023px) {
+    .comparison-matrix th, .comparison-matrix td { padding-inline: var(--space-2); }
+  }
 
   /* Docs grid */
   .docs-grid { display: grid; gap: var(--space-8); grid-template-columns: 1fr; }
@@ -487,7 +514,7 @@
     display: flex; align-items: center; justify-content: space-between;
     gap: var(--space-4); padding: var(--space-3) var(--space-6);
     padding-block-end: calc(var(--space-3) + env(safe-area-inset-bottom));
-    background: rgba(9, 20, 17, 0.96);
+    background: rgba(18, 25, 34, 0.96);
     border-top: 1px solid var(--color-border);
   }
   /* Reserve bottom clearance on the footer ONLY when the fixed transport bar is

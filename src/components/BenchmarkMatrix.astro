@@ -12,7 +12,7 @@
  *   - OS: Windows 10/11 x64 (.exe) & Linux x86_64 (.AppImage / .deb). No macOS.
  *
  * Responsive layout mirrors ComparisonPage.astro:
- *   - Desktop (>=768px): semantic .vs-table inside an overflow-x scroll box.
+ *   - Desktop (>=768px): semantic table with sticky column headings.
  *   - Mobile (<768px): stacked semantic cards (display:none on desktop, zero aria-hidden bugs).
  */
 import type { Locale } from "../i18n/routes";
@@ -241,7 +241,7 @@ const copy = COPY[lang];
 
       <!-- Desktop table (>=768px) -->
       <div class="bm-scroll">
-        <table class="vs-table bm-table">
+        <table class="vs-table bm-table comparison-matrix">
           <caption class="bm-sr-only">{copy.benchCaption}</caption>
           <thead>
             <tr>
@@ -267,20 +267,13 @@ const copy = COPY[lang];
                     )}
                   </th>
                   <td class="bm-time-cell">
-                    <span
-                      class:list={[
-                        "bm-time-val mono",
-                        { "bm-time-fast": Boolean(row.highlight) },
-                      ]}
-                    >
+                    <span class="bm-time-val mono" data-tier={row.highlight}>
                       {row.timeMs}
                     </span>
                     <span class="bm-bar-track" aria-hidden="true">
                       <span
-                        class:list={[
-                          "bm-bar-fill",
-                          { "bm-bar-fast": Boolean(row.highlight) },
-                        ]}
+                        class="bm-bar-fill"
+                        data-tier={row.highlight}
                         style={`width: ${row.barPct}%`}
                       />
                     </span>
@@ -304,7 +297,7 @@ const copy = COPY[lang];
                 { "bm-card-highlight": Boolean(row.highlight) },
               ]}
             >
-              <header class="bm-card-head">
+              <header class="bm-card-head comparison-card-heading">
                 <span class="bm-engine-name">{row.engine}</span>
                 <span class="bm-engine-sub">{row.backend}</span>
                 {row.badge && (
@@ -322,20 +315,13 @@ const copy = COPY[lang];
                 <div class="bm-card-row">
                   <dt>{copy.benchCols[1]}</dt>
                   <dd>
-                    <span
-                      class:list={[
-                        "bm-time-val mono",
-                        { "bm-time-fast": Boolean(row.highlight) },
-                      ]}
-                    >
+                    <span class="bm-time-val mono" data-tier={row.highlight}>
                       {row.timeMs}
                     </span>
                     <span class="bm-bar-track" aria-hidden="true">
                       <span
-                        class:list={[
-                          "bm-bar-fill",
-                          { "bm-bar-fast": Boolean(row.highlight) },
-                        ]}
+                        class="bm-bar-fill"
+                        data-tier={row.highlight}
                         style={`width: ${row.barPct}%`}
                       />
                     </span>
@@ -368,7 +354,7 @@ const copy = COPY[lang];
 
       <!-- Desktop table (>=768px) -->
       <div class="bm-scroll">
-        <table class="vs-table bm-table">
+        <table class="vs-table bm-table comparison-matrix">
           <caption class="bm-sr-only">{copy.refCaption}</caption>
           <thead>
             <tr>
@@ -398,7 +384,7 @@ const copy = COPY[lang];
         {
           copy.refRows.map((row) => (
             <article class="bm-card">
-              <header class="bm-card-head">
+              <header class="bm-card-head comparison-card-heading">
                 <span class="bm-engine-name">{row.dimension}</span>
               </header>
               <dl class="bm-card-list">
@@ -436,6 +422,13 @@ const copy = COPY[lang];
     max-width: var(--measure);
     margin-bottom: var(--space-7);
   }
+  .bm-head .eyebrow {
+    display: inline-block;
+    color: var(--color-amber);
+    background: var(--color-amber-faint);
+    border-radius: var(--radius-sm);
+    padding: var(--space-1) var(--space-2);
+  }
   .bm-heading {
     font-size: var(--text-2xl);
     margin: var(--space-3) 0 var(--space-4);
@@ -454,12 +447,11 @@ const copy = COPY[lang];
     color: var(--color-text-strong);
   }
 
-  /* Desktop scroll container (hidden on mobile; cards shown on mobile) */
+  /* Desktop tables share the page scroll; mobile uses cards. */
   .bm-scroll {
     display: none;
     min-width: 0;
     max-width: 100%;
-    overflow-x: auto;
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface-2);
@@ -474,9 +466,8 @@ const copy = COPY[lang];
     font-size: var(--text-xs);
   }
   .bm-table thead th {
-    background: var(--color-surface);
     border-bottom: 1px solid var(--color-border);
-    letter-spacing: 0.06em;
+    letter-spacing: normal;
   }
   .bm-row-highlight {
     background: var(--color-green-faint);
@@ -485,7 +476,6 @@ const copy = COPY[lang];
     text-transform: none;
     font-family: var(--font-sans);
     vertical-align: top;
-    min-width: 14rem;
   }
   .bm-engine-name {
     display: block;
@@ -502,20 +492,20 @@ const copy = COPY[lang];
   }
   .bm-badge {
     margin-top: var(--space-2);
+    white-space: normal;
   }
 
   .bm-time-cell {
     vertical-align: top;
-    min-width: 9rem;
   }
   .bm-time-val {
     display: block;
     font-size: var(--text-base);
     font-weight: 700;
-    color: var(--color-amber);
-  }
-  .bm-time-fast {
     color: var(--color-green);
+  }
+  .bm-time-val[data-tier="best"] {
+    color: var(--color-neon);
   }
   .bm-bar-track {
     display: block;
@@ -524,17 +514,20 @@ const copy = COPY[lang];
     height: 6px;
     margin-top: var(--space-2);
     border-radius: 9999px;
-    background: var(--color-border);
+    background: var(--color-bg);
     overflow: hidden;
   }
   .bm-bar-fill {
     display: block;
     height: 100%;
     border-radius: 9999px;
-    background: var(--color-amber);
+    background: var(--color-forest);
   }
-  .bm-bar-fast {
+  .bm-bar-fill[data-tier="default"] {
     background: var(--color-green);
+  }
+  .bm-bar-fill[data-tier="best"] {
+    background: var(--color-neon);
   }
 
   .bm-text-cell {
@@ -545,7 +538,7 @@ const copy = COPY[lang];
     line-height: 1.55;
   }
   .bm-dim-head {
-    min-width: 11rem;
+    width: 22%;
   }
   .bm-dim-cell {
     font-family: var(--font-mono);
@@ -553,7 +546,7 @@ const copy = COPY[lang];
     color: var(--color-text-strong);
     text-transform: none;
     vertical-align: top;
-    white-space: nowrap;
+    white-space: normal;
   }
 
   /* Mobile stacked cards (<768px) */
@@ -570,7 +563,7 @@ const copy = COPY[lang];
     border: 1px solid var(--color-border);
     border-radius: var(--radius);
     background: var(--color-surface-2);
-    overflow: hidden;
+    overflow: clip;
   }
   .bm-card-highlight {
     border-left: 2px solid var(--color-neon);
@@ -601,7 +594,7 @@ const copy = COPY[lang];
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: 0.06em;
+    letter-spacing: normal;
     color: var(--color-text-muted);
   }
   .bm-card-row dd {
@@ -615,9 +608,9 @@ const copy = COPY[lang];
   .bm-caveat {
     margin-top: var(--space-5);
     padding: var(--space-4) var(--space-5);
-    border: 1px solid var(--color-amber);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius);
-    background: var(--color-amber-faint);
+    background: var(--color-bg);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
