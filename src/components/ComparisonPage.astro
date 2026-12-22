@@ -1,5 +1,6 @@
 ---
 /** Comparison table and mobile cards share the same localized values and filters. */
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import BenchmarkMatrix from "./BenchmarkMatrix.astro";
@@ -41,7 +42,7 @@ const stateLabel = STATE_LABEL[lang];
   <section class="section section-glow vs-hero" aria-labelledby="vs-h1">
     <div class="container">
       <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 id="vs-h1" class="vs-heading">{copy.heading}</h1>
+      <h1 id="vs-h1" class="vs-heading"><HeroAccent text={copy.heading} accent="OBS" /></h1>
       <p class="vs-intro">{copy.intro}</p>
     </div>
   </section>
@@ -186,7 +187,7 @@ const stateLabel = STATE_LABEL[lang];
 
   <!-- Closing Download module -->
   <section class="section section-glow" aria-labelledby="vs-closing-h2">
-    <div class="container closing">
+    <div class="container download-closing">
       <p class="eyebrow">{copy.closingEyebrow}</p>
       <h2 id="vs-closing-h2" class="section-heading">{copy.closingHeading}</h2>
       <p class="closing-body">{copy.closingBody}</p>
@@ -259,7 +260,6 @@ const stateLabel = STATE_LABEL[lang];
     padding-block: clamp(2rem, 4.5vh, 3rem) var(--space-6);
   }
   .vs-heading {
-    font-size: var(--text-3xl);
     margin: var(--space-3) 0 var(--space-4);
     max-width: 24ch;
   }
@@ -472,9 +472,6 @@ const stateLabel = STATE_LABEL[lang];
     font-size: var(--text-2xl);
     margin: var(--space-3) 0 var(--space-5);
     max-width: var(--measure);
-  }
-  .closing {
-    text-align: left;
   }
   .closing-body {
     color: var(--color-text);

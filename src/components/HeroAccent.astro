@@ -1,0 +1,10 @@
+---
+interface Props {
+  text: string;
+  accent: string;
+}
+
+const { text, accent } = Astro.props;
+const index = text.indexOf(accent);
+---
+{index < 0 ? text : <>{text.slice(0, index)}<span class="hero-accent">{accent}</span>{text.slice(index + accent.length)}</>}

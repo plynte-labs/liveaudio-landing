@@ -12,7 +12,7 @@ const band = visualCopy(lang).band[kind];
 
 <section class:list={["section", "cta-section", { "section-alt": alt }]} aria-labelledby={id}>
   <div class="container">
-    <div class="cta-band">
+    <div class:list={["cta-band", { "cta-download": kind === "download" }]}>
       <span class="cta-icon"><Icon name={band.icon} size={28} /></span>
       <div class="cta-text">
         <h2 id={id}>{band.heading}</h2>
@@ -31,6 +31,12 @@ const band = visualCopy(lang).band[kind];
     background: var(--color-surface); border: 1px solid var(--color-border);
     border-radius: var(--radius-lg); padding: var(--space-7);
   }
+  .cta-download {
+    text-align: center;
+    text-wrap: balance;
+    justify-items: center;
+  }
+  .cta-download .cta-actions { justify-content: center; }
   .cta-icon {
     width: 56px; height: 56px; display: inline-flex; align-items: center; justify-content: center;
     border-radius: var(--radius); border: 1px solid var(--color-green);
@@ -40,6 +46,6 @@ const band = visualCopy(lang).band[kind];
   .cta-text p { margin: 0; color: var(--color-text); }
   .cta-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
   @media (min-width: 900px) {
-    .cta-band { grid-template-columns: auto 1fr auto; gap: var(--space-7); padding: var(--space-8); }
+    .cta-band:not(.cta-download) { grid-template-columns: auto 1fr auto; gap: var(--space-7); padding: var(--space-8); }
   }
 </style>
