@@ -1,5 +1,6 @@
 ---
 import { Picture } from "astro:assets";
+import HeroAccent from "./HeroAccent.astro";
 import Layout from "../layouts/Layout.astro";
 import Button from "./Button.astro";
 import { localizedPath, type Locale } from "../i18n/routes";
@@ -52,7 +53,7 @@ const dialogChapters = chapters.map((chapter) => ({
   <section class="section section-glow tour-hero" aria-labelledby="tour-h1">
     <div class="container tour-heading-grid">
       <p class="eyebrow">{copy.eyebrow}</p>
-      <h1 id="tour-h1">{copy.heading}</h1>
+      <h1 id="tour-h1"><HeroAccent text={copy.heading} accent="LiveAudio" /></h1>
       <p class="tour-hero-copy">{copy.lead}</p>
     </div>
   </section>
@@ -94,7 +95,7 @@ const dialogChapters = chapters.map((chapter) => ({
   </div>
 
   <section class="section section-glow tour-closing" aria-labelledby="tour-closing-h2">
-    <div class="container">
+    <div class="container download-closing">
       <p class="eyebrow">{copy.closingEyebrow}</p>
       <h2 id="tour-closing-h2" class="tour-closing-heading">{copy.closingHeading}</h2>
       <p class="tour-closing-body">{copy.closingBody}</p>
@@ -184,7 +185,7 @@ const dialogChapters = chapters.map((chapter) => ({
     text-wrap: balance;
   }
   .tour-heading-grid > * { margin: 0; }
-  .tour-heading-grid h1 { font-size: var(--text-3xl); max-width: 26ch; }
+  .tour-heading-grid h1 { max-width: 26ch; }
   .tour-hero-copy {
     max-width: 58ch;
     font-size: var(--text-lg);

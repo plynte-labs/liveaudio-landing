@@ -93,9 +93,8 @@ const DEFAULTS = {
 const COPY: Record<Locale, OverlayBuilderCopy> = {
   en: {
     eyebrow: `// interactive studio · ${LIVEAUDIO_TAG}`,
-    heading: "Preview OBS overlay themes & build your URL.",
-    intro:
-      "Test all 7 built-in LiveAudio themes across different stream backdrops, inspect v1.6.6 Ribbon stack order, and generate an OBS Browser Source URL with custom reading-speed duration overrides.",
+    heading: "Design your OBS overlay",
+    intro: "Try seven themes on different backgrounds, adjust caption timing and copy the URL into OBS.",
     stageLabel: "Live OBS caption preview canvas",
     backdropLegend: "Stream backdrop",
     backdrops: [
@@ -172,9 +171,8 @@ const COPY: Record<Locale, OverlayBuilderCopy> = {
   },
   es: {
     eyebrow: `// estudio interactivo · ${LIVEAUDIO_TAG}`,
-    heading: "Previsualiza los temas de OBS y genera tu URL.",
-    intro:
-      "Prueba los 7 temas integrados de LiveAudio sobre distintos fondos de emisión, comprueba el orden de apilado Ribbon de v1.6.6 y genera la URL de Fuente de navegador con duración personalizada según velocidad de lectura.",
+    heading: "Diseña tu overlay para OBS",
+    intro: "Prueba siete temas sobre distintos fondos, ajusta la duración de los subtítulos y copia la URL en OBS.",
     stageLabel: "Lienzo interactivo de vista previa de subtítulos para OBS",
     backdropLegend: "Fondo del directo",
     backdrops: [
@@ -862,17 +860,24 @@ const clientConfig = JSON.stringify({
 </script>
 
 <style>
-  .ob-head {
-    max-width: var(--measure);
-    margin-bottom: var(--space-7);
+  .ob-section {
+    padding-block: clamp(3.5rem, 7vw, 6rem);
+    scroll-margin-top: var(--site-header-offset);
   }
+  .ob-head {
+    max-width: 52rem;
+    margin: 0 auto clamp(2rem, 4vw, 3.5rem);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ob-head .eyebrow { margin: 0 auto; }
   .ob-heading {
     font-size: var(--text-2xl);
     margin: var(--space-3) 0 var(--space-4);
   }
   .ob-intro {
     color: var(--color-text-muted);
-    margin: 0;
+    margin: 0 auto;
   }
 
   .ob-app {
