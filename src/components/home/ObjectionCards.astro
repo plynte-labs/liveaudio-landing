@@ -1,12 +1,14 @@
 ---
 /**
- * ObjectionCards — three answer-first objection-killer cards
- * (card pattern per the design system: "100% local / Linux / GPU").
+ * ObjectionCards — answer-first objection killers as a tabbed panel
+ * ("100% local / Linux / GPU").
  *
- * Each card = mono `// kicker` + answer-first H3 (the question IS the heading)
- * + 2-line substantiation + mono micro-spec line. The Linux card carries an
- * amber operator note (.deb updates via GitHub Releases; amber = warn/verify).
- * One `.section-glow` per section; answer-first H2.
+ * Left: a tab list (short topic label + the question). Right: one answer at a
+ * time (answer-first H3 + substantiation + mono micro-spec line). The Linux
+ * answer carries an amber operator note (.deb updates via GitHub Releases).
+ *
+ * Progressive enhancement: without JS every panel renders stacked; the script
+ * adds `.is-enhanced` and switches to WAI-ARIA tabs (click + arrow keys).
  *
  * Props: copy = HomeCopy["objections"].
  */
@@ -25,6 +27,7 @@ const { copy } = Astro.props;
 
 // The Linux card (index 1) carries the amber .deb update caveat flag.
 const LINUX_CARD_INDEX = 1;
+const label = (kicker: string) => kicker.replace(/^\/\/\s*/, "");
 ---
 
 <section class="section section-glow" aria-labelledby="why-h2">
@@ -32,23 +35,92 @@ const LINUX_CARD_INDEX = 1;
     <p class="eyebrow">{copy.eyebrow}</p>
     <h2 id="why-h2" class="why-heading">{copy.heading}</h2>
 
-    <div class="why-grid">
-      {
-        copy.cards.map((card, i) => (
-          <article class="card why-card">
-            <p class="tile-kicker">{card.kicker}</p>
-            <h3 class="why-card-title">{card.title}</h3>
-            <p class="why-card-body">{card.body}</p>
-            <p class="why-card-spec">{card.spec}</p>
-            {i === LINUX_CARD_INDEX && (
-              <span class="pill pill-amber why-flag">{copy.linuxNoteFlag}</span>
-            )}
-          </article>
-        ))
-      }
+    <div class="why-tabs" data-why-tabs>
+      <div class="why-tablist" role="tablist" aria-labelledby="why-h2" aria-orientation="vertical">
+        {
+          copy.cards.map((card, i) => (
+            <button
+              type="button"
+              class="why-tab"
+              role="tab"
+              id={`why-tab-${i}`}
+              aria-controls={`why-panel-${i}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              <span class="why-tab-label">{label(card.kicker)}</span>
+              <span class="why-tab-question">{card.title}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="why-panels">
+        {
+          copy.cards.map((card, i) => (
+            <article
+              class="card why-panel"
+              role="tabpanel"
+              id={`why-panel-${i}`}
+              aria-labelledby={`why-tab-${i}`}
+              data-active={i === 0 ? "true" : "false"}
+              tabindex="0"
+            >
+              <p class="tile-kicker">{card.kicker}</p>
+              <h3 class="why-panel-title">{card.title}</h3>
+              <p class="why-panel-body">{card.body}</p>
+              <p class="why-panel-spec">{card.spec}</p>
+              {i === LINUX_CARD_INDEX && (
+                <span class="pill pill-amber why-flag">{copy.linuxNoteFlag}</span>
+              )}
+            </article>
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-why-tabs]")) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[role="tabpanel"]'));
+    if (tabs.length === 0 || tabs.length !== panels.length) continue;
+
+    const select = (index: number, focus = false) => {
+      tabs.forEach((tab, i) => {
+        const active = i === index;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        panels[i].dataset.active = String(active);
+        panels[i].hidden = !active;
+      });
+      if (focus) tabs[index].focus();
+    };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener("click", () => select(i));
+      tab.addEventListener("keydown", (event) => {
+        const last = tabs.length - 1;
+        const next: Record<string, number> = {
+          ArrowDown: i === last ? 0 : i + 1,
+          ArrowRight: i === last ? 0 : i + 1,
+          ArrowUp: i === 0 ? last : i - 1,
+          ArrowLeft: i === 0 ? last : i - 1,
+          Home: 0,
+          End: last,
+        };
+        if (event.key in next) {
+          event.preventDefault();
+          select(next[event.key], true);
+        }
+      });
+    });
+
+    root.classList.add("is-enhanced");
+    select(0);
+  }
+</script>
 
 <style>
   .why-heading {
@@ -57,33 +129,99 @@ const LINUX_CARD_INDEX = 1;
     max-width: var(--measure);
   }
 
-  .why-grid {
+  .why-tabs {
     display: grid;
-    grid-template-columns: 1fr;
     gap: var(--space-5);
   }
-  @media (min-width: 768px) {
-    .why-grid {
-      grid-template-columns: repeat(3, 1fr);
-    }
+
+  /* Without JS the tab list is meaningless: show the stacked answers only. */
+  .why-tabs:not(.is-enhanced) .why-tablist {
+    display: none;
+  }
+  .why-tabs:not(.is-enhanced) .why-panels {
+    display: grid;
+    gap: var(--space-5);
   }
 
-  .why-card {
+  .why-tablist {
+    display: flex;
+    gap: var(--space-2);
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--space-1);
+  }
+
+  .why-tab {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 160ms ease,
+      background-color 160ms ease,
+      color 160ms ease;
+  }
+  .why-tab:hover {
+    color: var(--color-text);
+    border-color: color-mix(in srgb, var(--color-neon) 35%, var(--color-border));
+  }
+  .why-tab:focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 2px;
+  }
+  .why-tab[aria-selected="true"] {
+    color: var(--color-text);
+    border-color: var(--color-neon);
+    background: color-mix(in srgb, var(--color-neon) 8%, var(--color-surface));
+  }
+
+  .why-tab-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-transform: capitalize;
+  }
+  .why-tab[aria-selected="true"] .why-tab-label {
+    color: var(--color-neon);
+  }
+  .why-tab-question {
+    display: none;
+    font-size: var(--text-sm);
+    line-height: 1.4;
+  }
+
+  .why-panel {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
   }
-  .why-card-title {
-    font-size: var(--text-lg);
+  .why-tabs.is-enhanced .why-panel[data-active="true"] {
+    animation: why-fade 220ms ease;
+  }
+  .why-panel:focus-visible {
+    outline: 2px solid var(--color-neon);
+    outline-offset: 2px;
+  }
+  .why-panel-title {
+    font-size: var(--text-xl);
     margin: var(--space-2) 0 0;
   }
-  .why-card-body {
+  .why-panel-body {
     color: var(--color-text);
-    font-size: var(--text-sm);
-    line-height: 1.6;
+    font-size: var(--text-base);
+    line-height: 1.7;
     margin: 0;
+    max-width: var(--measure);
   }
-  .why-card-spec {
+  .why-panel-spec {
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-muted);
@@ -92,5 +230,47 @@ const LINUX_CARD_INDEX = 1;
   .why-flag {
     align-self: flex-start;
     margin-top: var(--space-2);
+  }
+
+  @keyframes why-fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .why-tab {
+      transition: none;
+    }
+    .why-tabs.is-enhanced .why-panel[data-active="true"] {
+      animation: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .why-tabs.is-enhanced {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: start;
+      gap: var(--space-6);
+    }
+    .why-tablist {
+      flex-direction: column;
+      overflow: visible;
+      padding-bottom: 0;
+    }
+    .why-tab {
+      padding: var(--space-4) var(--space-5);
+    }
+    .why-tab-question {
+      display: block;
+    }
+    .why-panel {
+      padding: var(--space-6) var(--space-7);
+      min-height: 100%;
+    }
   }
 </style>

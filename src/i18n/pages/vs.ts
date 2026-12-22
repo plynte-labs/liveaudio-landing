@@ -9,13 +9,13 @@
  * Spanish is neutral/professional (no regional slang or Spanglish leaks).
  */
 
-import type { Locale } from "../routes";
+import type { BofuSlug, Locale } from "../routes";
 import { LIVEAUDIO_TAG } from "../../config/release";
 
-/** Glyph state for a comparison cell. */
+/** Accessible summary of a comparison cell. */
 export type VsState = "yes" | "no" | "cond";
 
-/** A single cell: a glyph state plus a short factual note. */
+/** A single cell: a state plus a short factual note. */
 export interface VsCell {
   state: VsState;
   note: string;
@@ -34,6 +34,12 @@ export interface VsColumn {
   example: string;
 }
 
+export interface VsGuideLink {
+  route: BofuSlug;
+  label: string;
+  desc: string;
+}
+
 export interface VsCopy {
   title: string;
   description: string;
@@ -41,11 +47,14 @@ export interface VsCopy {
   heading: string;
   intro: string;
   tableCaption: string;
+  independenceNote: string;
   tableSummary: string;
   featureHeader: string;
   columns: [VsColumn, VsColumn, VsColumn, VsColumn];
   rows: VsRow[];
-  legend: { yes: string; no: string; cond: string };
+  guidesEyebrow: string;
+  guidesHeading: string;
+  guides: VsGuideLink[];
   closingEyebrow: string;
   closingHeading: string;
   closingBody: string;
@@ -53,14 +62,15 @@ export interface VsCopy {
 }
 
 const en: VsCopy = {
-  title: "LiveAudio vs OBS plugins, browser tools & cloud ASR",
+  title: "LocalVocal & Caption.Ninja Alternative for OBS | LiveAudio",
   description:
-    "Fact-based comparison: LiveAudio is a prebuilt native Rust desktop app for Windows & Linux with NVIDIA Parakeet-TDT ONNX + Whisper, built-in OBS WebSocket/Browser Source overlay, and zero desktop data collection — versus OBS plugins, browser tools, and cloud ASR APIs.",
+    "Compare LiveAudio vs LocalVocal, Caption.Ninja, and cloud ASR for OBS captions: native Rust app, Parakeet-TDT & Whisper, Windows/Linux, zero app data.",
   eyebrow: "// compare",
-  heading: "Local, free, and yours — versus everything else.",
-  intro:
-    "LiveAudio is a prebuilt native Rust desktop app for Windows & Linux with Parakeet-TDT ONNX + Whisper and a built-in OBS WebSocket/Browser Source overlay — with zero data collected or retained by the app. The table below compares it on the facts: engines, cost, platforms, loopback, OBS integration, privacy, and hardware.",
+  heading: "Compare OBS caption tools",
+  intro: "Compare LiveAudio with OBS plugins, browser tools and cloud APIs on cost, hardware and privacy.",
   tableCaption: `// capability comparison · ${LIVEAUDIO_TAG}`,
+  independenceNote:
+    "LocalVocal and Caption.Ninja are great options for OBS captions. They are independent tools and are not affiliated with Plynte.",
   tableSummary:
     "Capability comparison across LiveAudio, OBS caption plugins, browser-source caption tools and cloud ASR APIs. Rows: local processing, engines, per-minute cost, platforms, system-audio loopback, OBS integration, open-source license, privacy, CPU performance, and offline operation.",
   featureHeader: "capability",
@@ -153,11 +163,35 @@ const en: VsCopy = {
       ],
     },
   ],
-  legend: {
-    yes: "● yes",
-    no: "○ no",
-    cond: "◐ conditional",
-  },
+  guidesEyebrow: "// deep-dive guides",
+  guidesHeading: "Compare by setup or workflow.",
+  guides: [
+    {
+      route: "alternatives/localvocal",
+      label: "LocalVocal alternative",
+      desc: "Separate native Rust desktop app + Browser Source vs in-process OBS plugin.",
+    },
+    {
+      route: "alternatives/caption-ninja",
+      label: "Caption.Ninja alternative",
+      desc: "100% local desktop transcription with no open browser tab or cloud API.",
+    },
+    {
+      route: "nvidia-parakeet-obs-captions",
+      label: "NVIDIA Parakeet-TDT for OBS",
+      desc: "ONNX Runtime CPU/DirectML speed and near-zero silence hallucinations.",
+    },
+    {
+      route: "linux-obs-live-captions",
+      label: "Linux OBS live captions",
+      desc: "Prebuilt .AppImage & .deb packages with PipeWire/PulseAudio loopback.",
+    },
+    {
+      route: "obs-live-captions-no-gpu",
+      label: "OBS captions without a GPU",
+      desc: "CPU-first Parakeet (Recommended) profile for 4-thread laptops.",
+    },
+  ],
   closingEyebrow: "// download",
   closingHeading: "Local captions, on your terms.",
   closingBody:
@@ -166,14 +200,15 @@ const en: VsCopy = {
 };
 
 const es: VsCopy = {
-  title: "LiveAudio frente a plugins de OBS, herramientas web y ASR en la nube",
+  title: "Alternativa a LocalVocal y Caption.Ninja para OBS | LiveAudio",
   description:
-    "Comparativa basada en hechos: LiveAudio es una app de escritorio nativa en Rust precompilada para Windows y Linux con NVIDIA Parakeet-TDT ONNX + Whisper, overlay WebSocket/Browser Source integrado para OBS y cero recolección de datos en la app.",
+    "Compara LiveAudio frente a LocalVocal, Caption.Ninja y ASR en la nube para OBS: app nativa en Rust con Parakeet-TDT y Whisper en Windows y Linux.",
   eyebrow: "// comparativa",
-  heading: "Local, gratis y tuyo — frente a todo lo demás.",
-  intro:
-    "LiveAudio es una app de escritorio nativa en Rust precompilada para Windows y Linux con Parakeet-TDT ONNX + Whisper y overlay WebSocket/Browser Source integrado para OBS — sin recopilar ni retener datos en la app. La tabla siguiente compara los hechos: motores, costo, plataformas, loopback, integración con OBS, privacidad y hardware.",
+  heading: "Compara herramientas para OBS",
+  intro: "Compara el costo, los requisitos y la privacidad de LiveAudio con plugins de OBS, herramientas web y servicios en la nube.",
   tableCaption: `// comparativa de capacidades · ${LIVEAUDIO_TAG}`,
+  independenceNote:
+    "LocalVocal y Caption.Ninja son excelentes opciones para subtitular en OBS. Son herramientas independientes sin afiliación con Plynte.",
   tableSummary:
     "Comparativa de capacidades entre LiveAudio, plugins de subtítulos de OBS, herramientas de origen de navegador y APIs de ASR en la nube. Filas: procesamiento local, costo, plataformas, loopback, integración con OBS, licencia de código abierto, privacidad, CPU y modo sin conexión.",
   featureHeader: "capacidad",
@@ -266,11 +301,35 @@ const es: VsCopy = {
       ],
     },
   ],
-  legend: {
-    yes: "● sí",
-    no: "○ no",
-    cond: "◐ condicional",
-  },
+  guidesEyebrow: "// guías por caso de uso",
+  guidesHeading: "Compara según tu flujo o equipo.",
+  guides: [
+    {
+      route: "alternatives/localvocal",
+      label: "Alternativa a LocalVocal",
+      desc: "App nativa en Rust separada + Fuente de navegador frente a plugin interno de OBS.",
+    },
+    {
+      route: "alternatives/caption-ninja",
+      label: "Alternativa a Caption.Ninja",
+      desc: "Transcripción 100% local sin pestaña de navegador abierta ni API en la nube.",
+    },
+    {
+      route: "nvidia-parakeet-obs-captions",
+      label: "NVIDIA Parakeet-TDT para OBS",
+      desc: "Rendimiento ONNX Runtime en CPU/DirectML y casi cero alucinaciones en silencio.",
+    },
+    {
+      route: "linux-obs-live-captions",
+      label: "Subtítulos en vivo OBS en Linux",
+      desc: "Paquetes .AppImage y .deb precompilados con loopback PipeWire/PulseAudio.",
+    },
+    {
+      route: "obs-live-captions-no-gpu",
+      label: "Subtítulos OBS sin GPU",
+      desc: "Perfil Parakeet (Recomendado) enfocado en CPU para portátiles de 4 hilos.",
+    },
+  ],
   closingEyebrow: "// descargar",
   closingHeading: "Subtítulos locales, en tus términos.",
   closingBody:

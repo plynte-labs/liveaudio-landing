@@ -3,7 +3,7 @@
  * Footer — THE SIGNAL DESK footer (per the design system).
  *
  * Carbon, 1px top border, 3 columns:
- *   1. wordmark + MIT/local tagline + live-dot
+ *   1. wordmark + MIT/local tagline
  *   2. product links (product tour / download / getting-started / obs-setup /
  *      docs / faq / vs)
  *   3. resources (GitHub / releases / llms.txt / SHA256SUMS)
@@ -34,6 +34,14 @@ const navItems = [
   { seg: "vs", label: tt("nav.vs") },
 ].map((item) => ({ ...item, href: localizedPath(lang, item.seg) }));
 
+const useCases = [
+  { seg: "alternatives/localvocal", label: tt("footer.useCases.localvocal") },
+  { seg: "alternatives/caption-ninja", label: tt("footer.useCases.captionNinja") },
+  { seg: "nvidia-parakeet-obs-captions", label: tt("footer.useCases.parakeet") },
+  { seg: "linux-obs-live-captions", label: tt("footer.useCases.linux") },
+  { seg: "obs-live-captions-no-gpu", label: tt("footer.useCases.noGpu") },
+].map((item) => ({ ...item, href: localizedPath(lang, item.seg) }));
+
 const resources = [
   { href: REPO_URL, label: tt("footer.resources.github"), external: true },
   { href: RELEASES_URL, label: tt("footer.resources.releases"), external: true },
@@ -55,7 +63,7 @@ const termsHref = localizedPath(lang, "terms");
       <div class="footer-brand">
         <a class="footer-wordmark" href={homeHref}>
           <span>{tt("brand.name")}</span>
-          <span class="live-dot" aria-hidden="true"></span>
+
         </a>
         <p class="footer-tagline">{tt("footer.tagline")}</p>
       </div>
@@ -66,6 +74,22 @@ const termsHref = localizedPath(lang, "terms");
         <ul role="list">
           {
             navItems.map((item) => (
+              <li>
+                <a class="footer-link" href={item.href}>
+                  {item.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <!-- Use cases (BoFu) -->
+      <nav class="footer-col" aria-label={tt("footer.colUseCases")}>
+        <h2 class="footer-heading eyebrow">{tt("footer.colUseCases")}</h2>
+        <ul role="list">
+          {
+            useCases.map((item) => (
               <li>
                 <a class="footer-link" href={item.href}>
                   {item.label}
@@ -124,7 +148,6 @@ const termsHref = localizedPath(lang, "terms");
   .site-footer {
     border-top: 1px solid var(--color-border);
     padding-block: var(--space-11) var(--space-9);
-    margin-bottom: var(--transport-bar-height); /* clear the fixed transport bar */
   }
   .footer-grid {
     display: grid;
@@ -133,7 +156,13 @@ const termsHref = localizedPath(lang, "terms");
   }
   @media (min-width: 768px) {
     .footer-grid {
-      grid-template-columns: 2fr 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-8);
+    }
+  }
+  @media (min-width: 1024px) {
+    .footer-grid {
+      grid-template-columns: 1.5fr 1fr 1.2fr 1fr;
       gap: var(--space-8);
     }
   }

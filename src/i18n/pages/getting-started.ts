@@ -24,9 +24,9 @@ export interface CodeBlock {
 
 /** One path inside step 01 (installer track vs source/Rust track). */
 export interface InstallTrack {
-  kicker: string;
   title: string;
   body: string;
+  ctaLabel?: string;
   code?: CodeBlock;
   flag?: string;
 }
@@ -48,13 +48,13 @@ export interface ProfileChip {
 /** A numbered step on the signal timeline. */
 export interface TimelineStep {
   num: string;
-  kicker: string;
   title: string;
   lede: string;
   tracks?: InstallTrack[];
   code?: CodeBlock;
   rungs?: DetectRung[];
   profiles?: ProfileChip[];
+  modelHelp?: { question: string; answer: string };
   flag?: string;
   note?: string;
 }
@@ -65,12 +65,7 @@ export interface GettingStartedCopy {
   eyebrow: string;
   h1: string;
   intro: string;
-  spineLabel: string;
   steps: TimelineStep[];
-  closingEyebrow: string;
-  closingHeading: string;
-  closingBody: string;
-  download: string;
   howToName: string;
   timelineLabel: string;
   detectLabel: string;
@@ -78,39 +73,27 @@ export interface GettingStartedCopy {
 }
 
 const EN: GettingStartedCopy = {
-  title: `Getting started — activate LiveAudio ${LIVEAUDIO_TAG} (Windows & Linux)`,
+  title: "Set Up Local OBS Captions (Windows & Linux) | LiveAudio",
   description:
-    `Get started with LiveAudio ${LIVEAUDIO_TAG} on Windows x64 (.exe) or Linux x86_64 (.AppImage / .deb), choose NVIDIA Parakeet-TDT or Whisper, and start 100% local transcription with zero app data collected.`,
+    "Set up local OBS captions on Windows x64 (.exe) or Linux x86_64 (.AppImage/.deb) with NVIDIA Parakeet-TDT or Whisper, zero Python, and zero app data.",
   eyebrow: "// getting-started",
-  h1: "Activate LiveAudio in four real steps.",
-  intro:
-    "Install on Windows or Linux, pick NVIDIA Parakeet-TDT (recommended for EN/ES) or Whisper, choose your audio source, and start the system. 100% native Rust + ONNX Runtime with zero Python setup and zero data collected or retained by the desktop app.",
-  spineLabel: "ACTIVATION SEQUENCE",
+  h1: "Start captioning with LiveAudio",
+  intro: "Four steps from your microphone to OBS on Windows and Linux.",
   steps: [
     {
       num: "01",
-      kicker: "// get",
-      title: "Get LiveAudio — Windows installer, Linux package, or source.",
-      lede: "Download the Windows x64 installer (.exe) or Linux x86_64 package (.AppImage / .deb), or build from source if you are a developer.",
+      title: "Install LiveAudio",
+      lede: "Choose the installer for your system. Only developers need the source code.",
       tracks: [
         {
-          kicker: "// prebuilt packages",
           title: "Windows (.exe) & Linux (.AppImage / .deb)",
-          body: `Windows x64: download ${WINDOWS_INSTALLER_FILENAME} (VC++ runtime bundled). Linux x86_64: download the .AppImage or .deb from GitHub Releases. Both Windows (WASAPI) and Linux (PipeWire/PulseAudio monitor capture + ALSA fallback) support system-audio loopback.`,
-          code: {
-            tab: "windows & linux",
-            lines: [
-              { kind: "comment", text: "# Windows x64 installer:" },
-              { kind: "command", text: WINDOWS_INSTALLER_FILENAME },
-              { kind: "comment", text: "# Linux x86_64: .AppImage or .deb from GitHub Releases" },
-            ],
-          },
+          body: `Windows x64: download ${WINDOWS_INSTALLER_FILENAME} (VC++ runtime bundled). Linux x86_64: download the .AppImage or .deb from GitHub Releases.`,
+          ctaLabel: `Download LiveAudio ${LIVEAUDIO_TAG}`,
           flag: "Windows: SmartScreen (not code-signed yet)",
         },
         {
-          kicker: "// source",
           title: "Build from source (Rust + Tauri 2)",
-          body: "Clone the repo and follow the build instructions in the repository README (Rust toolchain + Tauri 2 prerequisites). This path is for developers; everyone else should use the prebuilt packages.",
+          body: "Follow the repository README to install Rust and the Tauri 2 prerequisites.",
           code: {
             tab: "git · developers",
             lines: [
@@ -123,26 +106,26 @@ const EN: GettingStartedCopy = {
           },
         },
       ],
-      note: `Coming from v1.5.1 or older? Install ${LIVEAUDIO_TAG} manually once. Signed Minisign Ed25519 in-app updates work on Windows (NSIS) and Linux .AppImage (stream-safe: blocked while live or OBS is connected); .deb users update via GitHub Releases.`,
+      note: `Using v1.5.1 or earlier? Install ${LIVEAUDIO_TAG} manually once.`,
       flag: "Linux .deb: update via GitHub Releases",
     },
     {
       num: "02",
-      kicker: "// first-run",
-      title: "Instant startup — pick Parakeet-TDT (EN/ES) or Whisper.",
-      lede: `LiveAudio ${LIVEAUDIO_TAG} launches instantly with zero Python provisioning wait. Choose NVIDIA Parakeet-TDT 0.6B v3 (recommended for English & Spanish — ~2× faster on CPU than Whisper small, near-zero silence hallucinations, hardware-matched on-demand download) or Whisper (for other languages, translate-to-English, and context prompts). Every model download is SHA-256 verified, and audio and transcripts never leave your machine.`,
-      flag: "On-demand SHA-256 model download",
-      note: "Zero data collected or retained by the desktop app. Once your model is cached locally, transcription runs 100% offline.",
+      title: "Choose a speech model",
+      lede: "Use NVIDIA Parakeet-TDT for English or Spanish. Choose Whisper for other languages or translation into English.",
+      modelHelp: {
+        question: "How does the model download and how much space does it need?",
+        answer: "LiveAudio downloads the model on first use and checks it with SHA-256. Parakeet takes about 500 MB to 1.5 GB, and Whisper Small about 480 MB. After that you can transcribe offline.",
+      },
     },
     {
       num: "03",
-      kicker: "// compute",
-      title: "Fast on CPU, DirectML GPU, or optional NVIDIA CUDA.",
-      lede: "Parakeet-TDT 0.6B v3 int8 runs smoothly even on 4-thread CPU-only laptops using the automatic CPU threads switch. DirectML accelerates ONNX Runtime on DirectX 12 GPUs (NVIDIA, AMD, Intel) with automatic CPU fallback, and an opt-in CTranslate2 CUDA 12.8 worker is available for NVIDIA GPUs.",
+      title: "Check performance",
+      lede: "Keep the default CPU profile to start. If captions lag, check the GPU options in Advanced.",
       rungs: [
         {
           label: "CPU (int8)",
-          detail: "Automatic CPU threads switch — Parakeet-TDT int8 is ~2× faster on CPU than Whisper small and smooth on 4-thread laptops.",
+          detail: "Automatic CPU threads switch: Parakeet-TDT int8 is ~2× faster on CPU than Whisper small and smooth on 4-thread laptops.",
           tone: "go",
         },
         {
@@ -156,27 +139,20 @@ const EN: GettingStartedCopy = {
           tone: "warn",
         },
       ],
-      note: "All compute options live in the redesigned Advanced tab alongside the Follow OpenCohost Language switch.",
     },
     {
       num: "04",
-      kicker: "// go",
-      title: "Pick a profile, START SYSTEM, then copy the OBS URL.",
-      lede: "Choose an FPS-aware profile, pick your microphone or system-audio loopback, click Save, and start the system. Start the system before copying the overlay URL for OBS Studio — you get 7 live themes, anti-burst /overlay reconnection, and local .srt (DaVinci Resolve-ready), .vtt, and .jsonl session files.",
+      title: "Start transcription",
+      lede: "Select your microphone or desktop audio and save. Start the system before copying the overlay URL into OBS.",
       profiles: [
+        { name: "Parakeet (Recommended)", note: "default · CPU-first", recommended: true },
         { name: "Fast", note: "low latency" },
-        { name: "Balanced", note: "recommended", recommended: true },
+        { name: "Balanced", note: "general Whisper preset" },
         { name: "Quality", note: "higher accuracy, more VRAM" },
         { name: "Stable Streaming", note: "reduces GPU load while gaming" },
       ],
-      note: "Advanced also includes the loopback port allowlist, word-boundary edge-trimming Blacklist switch, context prompt switch, and dual-consent MCP switches (liveaudio-cli mcp).",
     },
   ],
-  closingEyebrow: "// download",
-  closingHeading: "Have the app yet?",
-  closingBody:
-    "Free & open-source (MIT) for Windows x64 & Linux x86_64. No subscription, no API key, and zero data collected or retained by the desktop app.",
-  download: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
   howToName: `Get started with LiveAudio ${LIVEAUDIO_TAG}`,
   timelineLabel: "Activation steps",
   detectLabel: "Compute acceleration options",
@@ -184,39 +160,27 @@ const EN: GettingStartedCopy = {
 };
 
 const ES: GettingStartedCopy = {
-  title: `Primeros pasos — activa LiveAudio ${LIVEAUDIO_TAG} (Windows y Linux)`,
+  title: "Configurar subtítulos locales para OBS (Windows y Linux)",
   description:
-    `Empieza con LiveAudio ${LIVEAUDIO_TAG} en Windows x64 (.exe) o Linux x86_64 (.AppImage / .deb), elige NVIDIA Parakeet-TDT o Whisper e inicia la transcripción 100% local sin recolección de datos en la app.`,
+    "Configura subtítulos locales para OBS en Windows x64 (.exe) o Linux (.AppImage/.deb) con NVIDIA Parakeet-TDT o Whisper, cero Python y sin recolección.",
   eyebrow: "// primeros-pasos",
-  h1: "Activa LiveAudio en cuatro pasos reales.",
-  intro:
-    "Instala en Windows o Linux, elige NVIDIA Parakeet-TDT (recomendado para ES/EN) o Whisper, selecciona tu fuente de audio e inicia el sistema. 100% Rust nativo + ONNX Runtime sin setup de Python y sin recolección ni retención de datos en la app de escritorio.",
-  spineLabel: "SECUENCIA DE ACTIVACIÓN",
+  h1: "Primeros pasos con LiveAudio",
+  intro: "Cuatro pasos para pasar del micrófono a OBS en Windows y Linux.",
   steps: [
     {
       num: "01",
-      kicker: "// obtener",
-      title: "Obtén LiveAudio — instalador Windows, paquete Linux o código.",
-      lede: "Descarga el instalador para Windows x64 (.exe) o el paquete para Linux x86_64 (.AppImage / .deb), o compila desde el código si eres desarrollador.",
+      title: "Instala LiveAudio",
+      lede: "Elige el instalador para tu sistema. Solo necesitas el código fuente si vas a compilar la app.",
       tracks: [
         {
-          kicker: "// paquetes precompilados",
           title: "Windows (.exe) y Linux (.AppImage / .deb)",
-          body: `Windows x64: descarga ${WINDOWS_INSTALLER_FILENAME} (runtime VC++ incluido). Linux x86_64: descarga el .AppImage o .deb desde GitHub Releases. Tanto Windows (WASAPI) como Linux (monitor PipeWire/PulseAudio con respaldo ALSA) admiten loopback de audio del sistema.`,
-          code: {
-            tab: "windows y linux",
-            lines: [
-              { kind: "comment", text: "# Instalador oficial de Windows x64:" },
-              { kind: "command", text: WINDOWS_INSTALLER_FILENAME },
-              { kind: "comment", text: "# Linux x86_64: .AppImage o .deb en GitHub Releases" },
-            ],
-          },
+          body: `Windows x64: descarga ${WINDOWS_INSTALLER_FILENAME} (runtime VC++ incluido). Linux x86_64: descarga el .AppImage o .deb desde GitHub Releases.`,
+          ctaLabel: `Descargar LiveAudio ${LIVEAUDIO_TAG}`,
           flag: "Windows: SmartScreen (sin firma comercial)",
         },
         {
-          kicker: "// código",
           title: "Compilar desde el código (Rust + Tauri 2)",
-          body: "Clona el repositorio y sigue las instrucciones de compilación del README (toolchain de Rust + prerrequisitos de Tauri 2). Este camino es para desarrolladores; los demás deben usar los paquetes precompilados.",
+          body: "Sigue el README del repositorio para instalar Rust y los requisitos de Tauri 2.",
           code: {
             tab: "git · desarrolladores",
             lines: [
@@ -229,26 +193,26 @@ const ES: GettingStartedCopy = {
           },
         },
       ],
-      note: `¿Vienes de la v1.5.1 o anterior? Instala ${LIVEAUDIO_TAG} manualmente una vez. Las actualizaciones firmadas Minisign Ed25519 dentro de la app funcionan en Windows (NSIS) y Linux .AppImage (bloqueadas mientras estás en directo o OBS está conectado); en .deb se actualiza vía GitHub Releases.`,
+      note: `¿Usas la v1.5.1 o anterior? Instala ${LIVEAUDIO_TAG} manualmente una vez.`,
       flag: "Linux .deb: actualizar vía GitHub Releases",
     },
     {
       num: "02",
-      kicker: "// primera-ejecución",
-      title: "Inicio instantáneo — elige Parakeet-TDT (ES/EN) o Whisper.",
-      lede: `LiveAudio ${LIVEAUDIO_TAG} arranca al instante sin esperar instalación de Python. Elige NVIDIA Parakeet-TDT 0.6B v3 (recomendado para español e inglés — ~2× más rápido en CPU que Whisper small, casi sin alucinaciones en silencio, descarga bajo demanda adaptada a tu hardware) o Whisper (otros idiomas, traducción al inglés y prompts de contexto). Cada descarga de modelo se verifica con SHA-256 y el audio y las transcripciones nunca salen de tu equipo.`,
-      flag: "Descarga de modelos verificada con SHA-256",
-      note: "Cero datos recopilados o retenidos por la aplicación de escritorio. Con el modelo en caché local, la transcripción corre 100% sin conexión.",
+      title: "Elige el modelo de voz",
+      lede: "Usa NVIDIA Parakeet-TDT para español o inglés. Elige Whisper para otros idiomas o para traducir al inglés.",
+      modelHelp: {
+        question: "¿Cómo se descarga el modelo y cuánto espacio ocupa?",
+        answer: "LiveAudio descarga el modelo al usarlo por primera vez y verifica el archivo con SHA-256. Parakeet ocupa entre 500 MB y 1,5 GB, y Whisper Small unos 480 MB. Después puedes transcribir sin conexión.",
+      },
     },
     {
       num: "03",
-      kicker: "// cómputo",
-      title: "Rápido en CPU, GPU DirectML o NVIDIA CUDA opcional.",
-      lede: "Parakeet-TDT 0.6B v3 int8 corre con fluidez incluso en portátiles de 4 hilos sin GPU gracias al interruptor automático de hilos de CPU. DirectML acelera ONNX Runtime en GPUs DirectX 12 (NVIDIA, AMD, Intel) con respaldo automático en CPU, y hay un worker opcional CTranslate2 CUDA 12.8 para GPUs NVIDIA.",
+      title: "Ajusta el rendimiento",
+      lede: "Empieza con el perfil de CPU predeterminado. Si los subtítulos se retrasan, revisa las opciones de GPU en Avanzado.",
       rungs: [
         {
           label: "CPU (int8)",
-          detail: "Hilos de CPU automáticos — Parakeet-TDT int8 es ~2× más rápido en CPU que Whisper small y fluido en equipos de 4 hilos.",
+          detail: "Hilos de CPU automáticos: Parakeet-TDT int8 es ~2× más rápido en CPU que Whisper small y fluido en equipos de 4 hilos.",
           tone: "go",
         },
         {
@@ -262,27 +226,20 @@ const ES: GettingStartedCopy = {
           tone: "warn",
         },
       ],
-      note: "Todas las opciones de cómputo están en la pestaña Avanzado rediseñada junto al interruptor Seguir idioma de OpenCohost.",
     },
     {
       num: "04",
-      kicker: "// iniciar",
-      title: "Elige un perfil, INICIAR SISTEMA y copia la URL para OBS.",
-      lede: "Elige un perfil consciente de los FPS, selecciona tu micrófono o el loopback del sistema, haz clic en Guardar e inicia el sistema. Inicia el sistema antes de copiar la URL del overlay para OBS Studio: tendrás 7 temas en vivo, reconexión anti-ráfagas en /overlay y grabación local en .srt (listo para DaVinci Resolve), .vtt y .jsonl.",
+      title: "Inicia la transcripción",
+      lede: "Elige tu micrófono o el audio del sistema y guarda los cambios. Inicia el sistema antes de copiar la URL del overlay en OBS.",
       profiles: [
+        { name: "Parakeet (Recomendado)", note: "predeterminado · CPU primero", recommended: true },
         { name: "Fast", note: "baja latencia" },
-        { name: "Balanced", note: "recomendado", recommended: true },
+        { name: "Balanced", note: "preset general de Whisper" },
         { name: "Quality", note: "más precisión, más VRAM" },
         { name: "Stable Streaming", note: "reduce carga de GPU al jugar" },
       ],
-      note: "En Avanzado también configuras la lista blanca de puertos loopback, la Blacklist por bordes con interruptor propio, el prompt de contexto y los interruptores MCP de doble consentimiento (liveaudio-cli mcp).",
     },
   ],
-  closingEyebrow: "// descargar",
-  closingHeading: "¿Todavía no tienes la app?",
-  closingBody:
-    "Gratis y de código abierto (MIT) para Windows x64 y Linux x86_64. Sin suscripción, sin clave API y sin recolección ni retención de datos en la aplicación de escritorio.",
-  download: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
   howToName: `Empieza con LiveAudio ${LIVEAUDIO_TAG}`,
   timelineLabel: "Pasos de activación",
   detectLabel: "Opciones de aceleración de cómputo",

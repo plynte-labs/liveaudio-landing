@@ -20,6 +20,7 @@ type Size = "sm" | "md" | "lg";
 interface Props {
   variant?: Variant;
   href?: string;
+  type?: "button" | "submit" | "reset";
   label?: string;
   /** aria-label override (required for ghost-icon / icon-only buttons). */
   ariaLabel?: string;
@@ -33,6 +34,7 @@ interface Props {
 const {
   variant = "primary",
   href,
+  type,
   label,
   ariaLabel,
   icon = false,
@@ -70,6 +72,7 @@ const computedAriaLabel = ariaLabel ?? undefined;
 <Tag
   class={classes}
   href={href}
+  type={href ? undefined : (type ?? "button")}
   style={inlineStyle || undefined}
   aria-label={computedAriaLabel}
   {...rest}

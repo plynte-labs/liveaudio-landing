@@ -34,7 +34,10 @@ const nav = getDocsNav(lang).map((item) => ({
 }));
 ---
 
-<nav class="docs-nav" aria-label="Documentation sections">
+<nav
+  class="docs-nav"
+  aria-label={lang === "es" ? "Secciones de documentación" : "Documentation sections"}
+>
   <ul class="docs-nav-list" role="list">
     {
       nav.map((item) => {
@@ -87,10 +90,10 @@ const nav = getDocsNav(lang).map((item) => ({
     text-decoration: none;
   }
   .docs-nav-link.is-active {
-    color: var(--color-green);
-    border-left-color: var(--color-green);
+    color: var(--color-neon);
+    border-left-color: var(--color-neon);
   }
   .docs-nav-caret {
-    color: var(--color-green);
+    color: var(--color-neon);
   }
 </style>

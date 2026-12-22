@@ -8,8 +8,8 @@ import Icon from "./Icon.astro";
 import { visualCopy } from "../../i18n/visual";
 import { localizedPath, type Locale } from "../../i18n/routes";
 
-interface Props { lang: Locale; alt?: boolean; id?: string }
-const { lang, alt = false, id = "flow-h2" } = Astro.props;
+interface Props { lang: Locale; alt?: boolean; id?: string; downloadHref?: string }
+const { lang, alt = false, id = "flow-h2", downloadHref } = Astro.props;
 const { flow } = visualCopy(lang);
 ---
 
@@ -22,14 +22,14 @@ const { flow } = visualCopy(lang);
     </header>
     <ol class="flow-list" role="list">
       {flow.steps.map((s, i) => (
-        <li class="flow-card">
+        <li class="flow-card is-interactive">
           <span class="flow-top">
             <span class="flow-icon"><Icon name={s.icon} /></span>
             <span class="flow-num mono" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
           </span>
           <h3>{s.title}</h3>
           <p>{s.body}</p>
-          <a class="btn-tertiary" href={localizedPath(lang, s.route)}>{s.linkLabel} <span aria-hidden="true">→</span></a>
+          <a class="btn-tertiary" href={s.route === "download" && downloadHref ? downloadHref : localizedPath(lang, s.route)}>{s.linkLabel} <span aria-hidden="true">→</span></a>
         </li>
       ))}
     </ol>
@@ -42,9 +42,15 @@ const { flow } = visualCopy(lang);
   .flow-head p:last-child { margin: 0; color: var(--color-text-muted); }
   .flow-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-6); grid-template-columns: minmax(0, 1fr); }
   .flow-card {
+    position: relative;
     background: var(--color-surface); border: 1px solid var(--color-border-soft);
     border-radius: var(--radius); padding: var(--space-7);
     display: flex; flex-direction: column; gap: var(--space-3); min-width: 0;
+    transition: border-color 150ms;
+  }
+  .flow-card:hover,
+  .flow-card:focus-within {
+    border-color: var(--color-green);
   }
   .flow-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2); }
   .flow-icon {
@@ -56,6 +62,8 @@ const { flow } = visualCopy(lang);
   .flow-card h3 { margin: 0; font-size: var(--text-xl); }
   .flow-card p { margin: 0; color: var(--color-text); font-size: var(--text-sm); }
   .flow-card .btn-tertiary { margin-top: auto; padding-top: var(--space-3); font-size: var(--text-sm); }
+  .flow-card .btn-tertiary::after { content: ""; position: absolute; inset: 0; }
+  .flow-card:hover .btn-tertiary { text-decoration: underline; }
   @media (min-width: 768px) {
     .flow-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }

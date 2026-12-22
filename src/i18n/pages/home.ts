@@ -31,27 +31,16 @@ export interface PipelineStage {
   icon: "mic" | "audio-waveform" | "cpu" | "share-2";
   title: string;
   body: string;
-  /** real artifact rendered as a mono code chip */
+  /** Extra technical context shown on demand. */
   artifact: string;
 }
 
 export interface BentoTile {
-  kicker: string;
+  id: string;
   title: string;
+  headline: string;
   body: string;
-  /** lucide concept name */
-  icon:
-    | "repeat"
-    | "gauge"
-    | "shield-x"
-    | "file-text"
-    | "stethoscope"
-    | "refresh-cw"
-    | "captions";
-  /** when true the tile spans two columns in the bento grid */
-  wide?: boolean;
-  /** optional contextual pill rendered on the tile */
-  badge?: string;
+  example: string;
 }
 
 export interface VsTeaserRow {
@@ -69,19 +58,14 @@ export interface HomeCopy {
   meta: { title: string; description: string };
 
   hero: {
-    eyebrow: string;
-    titleA: string;
+    title: string;
     accent: string;
-    titleATail: string;
-    titleB: string;
     subtitle: string;
     download: string;
     how: string;
-    microTrust: string[];
+    platforms: string;
     proofAlt: string;
   };
-
-  trust: { label: string; items: string[] };
 
   demo: {
     /** mono eyebrow */
@@ -100,6 +84,14 @@ export interface HomeCopy {
     styleAlt: string;
     /** honest caption under the style editor capture */
     styleCaption: string;
+    /** short localized titles & lightbox labels */
+    setupTitle: string;
+    styleTitle: string;
+    expandLabel: string;
+    dialogLabel: string;
+    closeLabel: string;
+    previousLabel: string;
+    nextLabel: string;
   };
 
   objections: {
@@ -137,7 +129,6 @@ export interface HomeCopy {
   };
 
   bento: {
-    eyebrow: string;
     heading: string;
     tiles: BentoTile[];
   };
@@ -180,42 +171,19 @@ export interface HomeCopy {
 
 const en: HomeCopy = {
   meta: {
-    title: "LiveAudio — Real-time local captions for OBS (Parakeet-TDT & Whisper)",
+    title: "Free Local Live Captions for OBS | LiveAudio (Windows & Linux)",
     description:
-      "Free, open-source (MIT) native Rust desktop app for Windows & Linux that generates real-time captions 100% locally with NVIDIA Parakeet-TDT and Whisper and streams them to OBS — zero data collected or retained by the app.",
+      "Add free local live captions to OBS on Windows and Linux. Native Rust app with NVIDIA Parakeet-TDT and Whisper, zero Python, no API key, zero app data.",
   },
 
   hero: {
-    eyebrow: `PLYNTE LIVEAUDIO ${LIVEAUDIO_TAG} · 100% RUST + TAURI 2 · WINDOWS X64 & LINUX X86_64`,
-    titleA: "Real-time ",
-    accent: "local",
-    titleATail: " captions for your OBS.",
-    titleB: "No cloud transcription, subscription, or API key.",
-    subtitle:
-      "LiveAudio is a free, open-source (MIT) app that generates real-time captions 100% locally and streams them to OBS. Powered by NVIDIA Parakeet (recommended for EN/ES — ~2× faster on CPU, near-zero silence hallucinations) and Whisper on native Rust + ONNX Runtime (DirectML / CPU / optional CUDA). Zero Python, no cloud transcription, no API key, and zero data collected or retained by the app.",
-    download: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
+    title: "Caption your",
+    accent: "OBS stream.",
+    subtitle: "Transcribe your mic or desktop audio locally. No subscription or API key.",
+    download: "Download free",
     how: "How it works",
-    microTrust: [
-      "NVIDIA Parakeet-TDT + Whisper",
-      "Zero Python",
-      "Zero app data collected",
-      "Windows & Linux",
-      "MIT open-source",
-    ],
-    proofAlt: "LiveAudio product mark with the LiveAudio name and Plynte attribution.",
-  },
-
-  trust: {
-    label: "What LiveAudio guarantees",
-    items: [
-      "NVIDIA Parakeet-TDT + Whisper",
-      "100% Native Rust",
-      "Zero Python",
-      "Zero data collected in app",
-      "Windows x64 & Linux x86_64",
-      "No API key",
-      "MIT open-source",
-    ],
+    platforms: "Windows & Linux · Open source",
+    proofAlt: "LiveAudio setup with audio source, live captions and the OBS Browser Source URL.",
   },
 
   demo: {
@@ -226,11 +194,18 @@ const en: HomeCopy = {
     setupAlt:
       "LiveAudio native Rust and Tauri 2 main window showing the Setup tab (audio source, spoken language, Balanced profile), Live Subtitles Feed, OBS Studio Browser Source URL with Copy URL button, and Event Log.",
     setupCaption:
-      "Native Rust + Tauri 2 desktop capture (v1.6.0 baseline UI) — Setup tab, live subtitle feed, and one-click Copy URL for OBS Browser Source.",
+      "Native Rust + Tauri 2 desktop capture (v1.6.0 baseline UI): Setup tab, live subtitle feed, and one-click Copy URL for OBS Browser Source.",
     styleAlt:
       "LiveAudio native Rust and Tauri 2 Style tab showing the built-in style selector, custom preset controls (Save, Delete, Reset), and live subtitle preview.",
     styleCaption:
-      "Live Style Editor capture (v1.6.0 baseline UI) — switch live across 7 built-in OBS themes (default, karaoke, neon, minimal, bold, rgb, typewriter) and custom presets.",
+      "Live Style Editor capture (v1.6.0 baseline UI): switch live across 7 built-in OBS themes (default, karaoke, neon, minimal, bold, rgb, typewriter) and custom presets.",
+    setupTitle: "Setup Home & Live Subtitles",
+    styleTitle: "7-Theme Live Style Editor",
+    expandLabel: "Expand",
+    dialogLabel: "Expanded LiveAudio desktop capture",
+    closeLabel: "Close",
+    previousLabel: "Previous",
+    nextLabel: "Next",
   },
 
   objections: {
@@ -240,7 +215,7 @@ const en: HomeCopy = {
       {
         kicker: "// zero app data",
         title: "Is it really 100% local?",
-        body: "Yes. Running 100% locally is the core benefit: the desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine — outbound requests are limited to on-demand SHA-256 model downloads, an optional 24 h update check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only this website uses Microsoft Clarity for web analytics.",
+        body: "Yes. Running 100% locally is the core benefit: the desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine. Outbound requests are limited to on-demand SHA-256 model downloads, an optional 24 h update check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only this website uses Microsoft Clarity for web analytics.",
         spec: "zero app data · zero telemetry · 100% native Rust · zero Python",
       },
       {
@@ -260,39 +235,38 @@ const en: HomeCopy = {
   },
 
   pipeline: {
-    eyebrow: "// the signal path",
-    heading: "From microphone or desktop audio to OBS, locally.",
-    intro:
-      "Capture audio on Windows or Linux, gate silence locally, decode with NVIDIA Parakeet-TDT or Whisper, then stream captions to OBS. Read the docs when you want the implementation details.",
-    docsLabel: "Read the signal-path docs",
+    eyebrow: "How it works",
+    heading: "From voice to captions",
+    intro: "Your audio stays on your computer.",
+    docsLabel: "Read the docs",
     stages: [
       {
         n: "01",
         icon: "mic",
         title: "Capture",
-        body: "Choose a physical microphone or system-audio loopback on Windows (WASAPI) and Linux (PipeWire/PulseAudio monitor capture with ALSA fallback).",
-        artifact: "mic · wasapi (win) · pipewire / pulseaudio / alsa (linux)",
+        body: "Choose your microphone or the sound playing on your computer.",
+        artifact: "Windows: WASAPI. Linux: PipeWire or PulseAudio, with ALSA as a fallback.",
       },
       {
         n: "02",
         icon: "audio-waveform",
-        title: "Gate",
-        body: "Silero VAD keeps silence out before decoding, with configurable onset pre-roll, threshold, and optional local RNNoise suppression.",
-        artifact: "silero-vad · onset pre-roll + threshold · optional rnnoise",
+        title: "Detect speech",
+        body: "LiveAudio skips silence and sends only speech to the model.",
+        artifact: "Adjust the Silero VAD threshold and pre-roll, or enable RNNoise to reduce background noise.",
       },
       {
         n: "03",
         icon: "cpu",
-        title: "Decode",
-        body: "NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES — ~2× faster on CPU, near-zero silence hallucinations, smooth on 4-thread laptops) alongside Whisper (other languages, translate-to-English, context prompts) on ONNX Runtime (CPU / DirectML) + optional CTranslate2 CUDA.",
-        artifact: "parakeet-tdt 0.6b v3 · whisper · onnx runtime · optional cuda",
+        title: "Transcribe",
+        body: "Parakeet or Whisper turns speech into text on your computer.",
+        artifact: "NVIDIA Parakeet-TDT and Whisper run locally with ONNX Runtime. DirectML and optional CUDA acceleration are available on compatible hardware.",
       },
       {
         n: "04",
         icon: "share-2",
-        title: "Broadcast",
-        body: "Local subtitle JSON reaches OBS over localhost with CSWSH origin allowlist, 7 live themes, anti-burst /overlay reconnection, and local .srt/.vtt/.jsonl recording.",
-        artifact: "ws://127.0.0.1:8765 · 7 themes · anti-burst /overlay",
+        title: "Show in OBS",
+        body: "A Browser Source displays your captions over the scene.",
+        artifact: "The overlay receives JSON over a local WebSocket. The default address is ws://127.0.0.1:8765.",
       },
     ],
   },
@@ -321,7 +295,7 @@ const en: HomeCopy = {
 
   ws: {
     eyebrow: "// integration",
-    title: "Works with OBS — or any WebSocket client.",
+    title: "Works with OBS or any WebSocket client.",
     body: "LiveAudio broadcasts clean subtitle JSON over a local WebSocket (ws://127.0.0.1:8765). OBS connects through the built-in /overlay Browser Source with 7 live themes and anti-burst reconnection, protected by a loopback-only listener and configurable Origin allowlist against Cross-Site WebSocket Hijacking (CSWSH).",
     codeTab: "ws://127.0.0.1:8765",
     codeLines: [
@@ -343,49 +317,49 @@ const en: HomeCopy = {
   },
 
   bento: {
-    eyebrow: "// built for real streams",
-    heading:
-      "Prebuilt native Rust desktop app for Windows & Linux with Parakeet-TDT ONNX + built-in OBS overlay.",
+    heading: "Make it yours.",
     tiles: [
       {
-        kicker: "// 7 obs themes",
-        title: "7 live OBS themes & anti-burst /overlay",
-        body: "Switch themes live without touching OBS: default, karaoke, neon, minimal, bold, rgb, and typewriter. Built-in anti-burst /overlay reconnection keeps captions clean if OBS reconnects mid-stream.",
-        icon: "captions",
-        wide: true,
-        badge: "live themes",
+        id: "styles",
+        title: "OBS styles",
+        headline: "Style captions live",
+        body: "Switch between seven caption styles without leaving OBS.",
+        example: "Hello, chat!",
       },
       {
-        kicker: "// session recording",
-        title: ".srt (DaVinci Resolve-ready), .vtt & .jsonl",
-        body: "Every session writes SubRip (.srt, ready to drop straight into DaVinci Resolve), WebVTT (.vtt), and structured .jsonl transcripts locally on disk — zero cloud uploads.",
-        icon: "file-text",
-        wide: true,
-        badge: "davinci resolve",
+        id: "recordings",
+        title: "Recordings",
+        headline: "Keep a transcript",
+        body: "Save subtitles locally as SRT or VTT for editing, or use JSONL for structured transcripts.",
+        example: "session.srt   /   session.vtt   /   session.jsonl",
       },
       {
-        kicker: "// mcp & opencohost",
-        title: "Dual-consent MCP & OpenCohost sync",
-        body: "Connect local AI assistants via liveaudio-cli mcp behind separate Style and System consent switches, plus a Follow OpenCohost Language switch for instant locale sync.",
-        icon: "repeat",
+        id: "filters",
+        title: "Word filters",
+        headline: "Keep the sentence intact",
+        body: "Filter unwanted phrases at the start or end of a caption without losing the rest.",
+        example: "[noise] Good morning → Good morning",
       },
       {
-        kicker: "// blacklist",
-        title: "Edge-trimming Blacklist & switches",
-        body: "Upgraded whole-word matching trims blacklisted phrases only at utterance edges so long sentences are never dropped, with dedicated switches for context prompt and blacklist.",
-        icon: "shield-x",
+        id: "performance",
+        title: "Performance",
+        headline: "Choose how to run the model",
+        body: "Start with NVIDIA Parakeet-TDT on your CPU or enable GPU acceleration on compatible hardware.",
+        example: "CPU   /   DirectML   /   CUDA",
       },
       {
-        kicker: "// cpu & advanced",
-        title: "Automatic CPU threads & Advanced tab",
-        body: "Redesigned Advanced tab with an automatic CPU threads switch so Parakeet-TDT int8 runs smoothly on 4-thread CPU-only laptops alongside DirectML and optional CUDA 12.8.",
-        icon: "gauge",
+        id: "updates",
+        title: "Updates",
+        headline: "Update after the stream",
+        body: "Updates wait until your stream ends and OBS disconnects.",
+        example: "Live → Update on hold",
       },
       {
-        kicker: "// stream-safe updates",
-        title: "Stream-safe signed updates",
-        body: "Minisign Ed25519 signed in-app updates on Windows (NSIS) and Linux (.AppImage) check GitHub Releases every 24 h (toggleable, zero telemetry) and block updates while live or OBS is connected (.deb updates via GitHub Releases).",
-        icon: "refresh-cw",
+        id: "integrations",
+        title: "Integrations",
+        headline: "Connect a local assistant",
+        body: "Sync your language with OpenCohost or let a local AI assistant adjust caption styles.",
+        example: "liveaudio-cli mcp",
       },
     ],
   },
@@ -394,7 +368,7 @@ const en: HomeCopy = {
     eyebrow: "// the math",
     heading: "Local beats per-minute pricing.",
     intro:
-      "Cloud ASR APIs bill per minute; LiveAudio bills you nothing. Compare what cloud transcription would cost against your own electricity — hardware not included.",
+      "Cloud ASR APIs bill per minute; LiveAudio bills you nothing. Compare what cloud transcription would cost against your own electricity (hardware not included).",
   },
 
   features: {
@@ -443,7 +417,7 @@ const en: HomeCopy = {
       {
         question: "Is it free and open-source?",
         answer:
-          "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key — audio and transcripts never leave your machine.",
+          "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key. Audio and transcripts never leave your machine.",
       },
     ],
     cta: "Read the full FAQ",
@@ -460,42 +434,19 @@ const en: HomeCopy = {
 
 const es: HomeCopy = {
   meta: {
-    title: "LiveAudio — Subtítulos locales en tiempo real para OBS (Parakeet-TDT y Whisper)",
+    title: "Subtítulos en vivo gratis y locales para OBS | LiveAudio",
     description:
-      "App de escritorio nativa en Rust, gratuita y de código abierto (MIT) para Windows y Linux que genera subtítulos en tiempo real 100% en local con NVIDIA Parakeet-TDT y Whisper y los envía a OBS sin recopilar ni retener datos.",
+      "Subtítulos en vivo gratis y locales para OBS en Windows y Linux. App nativa en Rust con NVIDIA Parakeet-TDT y Whisper, cero Python y sin clave API.",
   },
 
   hero: {
-    eyebrow: `PLYNTE LIVEAUDIO ${LIVEAUDIO_TAG} · 100% RUST + TAURI 2 · WINDOWS X64 Y LINUX X86_64`,
-    titleA: "Subtítulos ",
-    accent: "locales",
-    titleATail: " en tiempo real para tu OBS.",
-    titleB: "Sin transcripción en la nube, suscripción ni clave API.",
-    subtitle:
-      "LiveAudio es una app gratuita y de código abierto (MIT) que genera subtítulos en tiempo real 100% en tu equipo y los envía a OBS. Impulsada por NVIDIA Parakeet (recomendado para ES/EN — ~2× más rápido en CPU y casi sin alucinaciones) y Whisper en Rust nativo + ONNX Runtime (DirectML / CPU / CUDA opcional). Cero Python, sin nube, sin claves API y sin recolección ni retención de datos en la app.",
-    download: `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
+    title: "Subtítulos en vivo",
+    accent: "para OBS.",
+    subtitle: "Transcribe el audio de tu micrófono o de tu PC en tu equipo. Sin suscripción ni clave API.",
+    download: "Descargar gratis",
     how: "Cómo funciona",
-    microTrust: [
-      "NVIDIA Parakeet-TDT + Whisper",
-      "Cero Python",
-      "Sin recolección de datos en la app",
-      "Windows y Linux",
-      "Código abierto MIT",
-    ],
-    proofAlt: "Marca del producto LiveAudio con el nombre LiveAudio y la atribución a Plynte.",
-  },
-
-  trust: {
-    label: "Lo que garantiza LiveAudio",
-    items: [
-      "NVIDIA Parakeet-TDT + Whisper",
-      "100% Rust nativo",
-      "Cero Python",
-      "Cero datos recopilados en la app",
-      "Windows x64 y Linux x86_64",
-      "Sin clave API",
-      "Código abierto MIT",
-    ],
+    platforms: "Windows y Linux · Código abierto",
+    proofAlt: "Configuración de LiveAudio con fuente de audio, subtítulos y URL para OBS.",
   },
 
   demo: {
@@ -506,11 +457,18 @@ const es: HomeCopy = {
     setupAlt:
       "Ventana principal de LiveAudio en Rust nativo y Tauri 2 mostrando la pestaña Setup (fuente de audio, idioma hablado, perfil Balanced), feed de subtítulos en vivo, URL de fuente de navegador de OBS Studio con botón Copiar URL y registro de eventos.",
     setupCaption:
-      "Captura de escritorio Rust + Tauri 2 (interfaz base v1.6.0) — pestaña de configuración, feed de subtítulos en vivo y botón Copiar URL para OBS Studio.",
+      "Captura de escritorio Rust + Tauri 2 (interfaz base v1.6.0): pestaña de configuración, feed de subtítulos en vivo y botón Copiar URL para OBS Studio.",
     styleAlt:
       "Pestaña Style de LiveAudio en Rust nativo y Tauri 2 mostrando el selector de estilos integrados, gestión de presets (Guardar, Eliminar, Restablecer) y vista previa en vivo.",
     styleCaption:
-      "Captura del editor de estilos en vivo (interfaz base v1.6.0) — cambia al instante entre 7 temas integrados para OBS (default, karaoke, neon, minimal, bold, rgb, typewriter) y presets propios.",
+      "Captura del editor de estilos en vivo (interfaz base v1.6.0): cambia al instante entre 7 temas integrados para OBS (default, karaoke, neon, minimal, bold, rgb, typewriter) y presets propios.",
+    setupTitle: "Inicio de configuración y subtítulos en vivo",
+    styleTitle: "Editor de estilos en vivo (7 temas)",
+    expandLabel: "Ampliar",
+    dialogLabel: "Captura ampliada de escritorio de LiveAudio",
+    closeLabel: "Cerrar",
+    previousLabel: "Anterior",
+    nextLabel: "Siguiente",
   },
 
   objections: {
@@ -540,39 +498,38 @@ const es: HomeCopy = {
   },
 
   pipeline: {
-    eyebrow: "// el camino de la señal",
-    heading: "Del micrófono o audio del sistema a OBS, en local.",
-    intro:
-      "Captura audio en Windows o Linux, filtra el silencio en local, decodifica con NVIDIA Parakeet-TDT o Whisper y envía subtítulos a OBS. Consulta la documentación cuando necesites el detalle técnico.",
-    docsLabel: "Leer la documentación del flujo",
+    eyebrow: "Cómo funciona",
+    heading: "De la voz a los subtítulos",
+    intro: "El audio se queda en tu equipo.",
+    docsLabel: "Ver documentación",
     stages: [
       {
         n: "01",
         icon: "mic",
         title: "Captura",
-        body: "Elige un micrófono físico o el loopback de audio del sistema en Windows (WASAPI) y Linux (monitor PipeWire/PulseAudio con respaldo ALSA).",
-        artifact: "micrófono · wasapi (win) · pipewire / pulseaudio / alsa (linux)",
+        body: "Elige el micrófono o el sonido que reproduce tu equipo.",
+        artifact: "Windows: WASAPI. Linux: PipeWire o PulseAudio, con ALSA como alternativa.",
       },
       {
         n: "02",
         icon: "audio-waveform",
-        title: "Filtra",
-        body: "Silero VAD deja fuera el silencio antes de decodificar, con pre-roll de inicio y umbral configurables más supresión local opcional RNNoise.",
-        artifact: "silero-vad · pre-roll + umbral · rnnoise opcional",
+        title: "Detección de voz",
+        body: "LiveAudio omite los silencios y envía solo la voz al modelo.",
+        artifact: "Ajusta el umbral y el tiempo de captura previa de Silero VAD o activa RNNoise para reducir el ruido de fondo.",
       },
       {
         n: "03",
         icon: "cpu",
-        title: "Decodifica",
-        body: "NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN — ~2× más rápido en CPU, casi sin alucinaciones en silencio, fluido en equipos de 4 hilos) junto con Whisper (otros idiomas, traducción al inglés, prompts de contexto) sobre ONNX Runtime (CPU / DirectML) y CTranslate2 CUDA opcional.",
-        artifact: "parakeet-tdt 0.6b v3 · whisper · onnx runtime · cuda opcional",
+        title: "Transcripción",
+        body: "Parakeet o Whisper convierte la voz en texto en tu equipo.",
+        artifact: "NVIDIA Parakeet-TDT y Whisper se ejecutan en local con ONNX Runtime. Puedes usar DirectML o CUDA en equipos compatibles.",
       },
       {
         n: "04",
         icon: "share-2",
-        title: "Emite",
-        body: "El JSON de subtítulos local llega a OBS por localhost con lista blanca de orígenes anti-CSWSH, 7 temas en vivo, reconexión anti-ráfagas en /overlay y grabación local .srt/.vtt/.jsonl.",
-        artifact: "ws://127.0.0.1:8765 · 7 temas · /overlay anti-ráfagas",
+        title: "Subtítulos en OBS",
+        body: "Una fuente de navegador muestra los subtítulos sobre tu escena.",
+        artifact: "El overlay recibe JSON por un WebSocket local. La dirección predeterminada es ws://127.0.0.1:8765.",
       },
     ],
   },
@@ -601,7 +558,7 @@ const es: HomeCopy = {
 
   ws: {
     eyebrow: "// integración",
-    title: "Funciona con OBS — o cualquier cliente WebSocket.",
+    title: "Funciona con OBS o cualquier cliente WebSocket.",
     body: "LiveAudio emite subtítulos en JSON limpio por un WebSocket local (ws://127.0.0.1:8765). OBS se conecta mediante el overlay integrado /overlay con 7 temas en vivo y reconexión anti-ráfagas, protegido por un listener solo loopback y lista blanca de orígenes contra secuestro de WebSocket (CSWSH).",
     codeTab: "ws://127.0.0.1:8765",
     codeLines: [
@@ -623,49 +580,49 @@ const es: HomeCopy = {
   },
 
   bento: {
-    eyebrow: "// pensado para directos reales",
-    heading:
-      "App de escritorio nativa en Rust para Windows y Linux con Parakeet-TDT ONNX y overlay integrado para OBS.",
+    heading: "A tu manera.",
     tiles: [
       {
-        kicker: "// 7 temas obs",
-        title: "7 temas en vivo y /overlay anti-ráfagas",
-        body: "Cambia de tema en directo sin tocar OBS: default, karaoke, neon, minimal, bold, rgb y typewriter. La reconexión anti-ráfagas de /overlay mantiene los subtítulos limpios si OBS reconecta en medio del directo.",
-        icon: "captions",
-        wide: true,
-        badge: "temas en vivo",
+        id: "styles",
+        title: "Estilos de OBS",
+        headline: "Cambia el estilo en directo",
+        body: "Cambia entre siete estilos de subtítulos sin salir de OBS.",
+        example: "¡Hola, chat!",
       },
       {
-        kicker: "// grabación de sesión",
-        title: ".srt (listo para DaVinci Resolve), .vtt y .jsonl",
-        body: "Cada sesión guarda en tu disco archivos SubRip (.srt, listos para importar directamente en DaVinci Resolve), WebVTT (.vtt) y transcripciones estructuradas .jsonl — sin subir nada a la nube.",
-        icon: "file-text",
-        wide: true,
-        badge: "davinci resolve",
+        id: "recordings",
+        title: "Grabaciones",
+        headline: "Conserva la transcripción",
+        body: "Guarda los subtítulos en SRT o VTT para editarlos, o en JSONL para procesar la transcripción.",
+        example: "sesión.srt   /   sesión.vtt   /   sesión.jsonl",
       },
       {
-        kicker: "// mcp y opencohost",
-        title: "MCP con doble consentimiento y OpenCohost",
-        body: "Conecta asistentes de IA locales mediante liveaudio-cli mcp con interruptores independientes para Estilo y Sistema, más el interruptor Seguir idioma de OpenCohost para sincronizar el idioma al instante.",
-        icon: "repeat",
+        id: "filters",
+        title: "Filtros de palabras",
+        headline: "Conserva el resto de la frase",
+        body: "Filtra frases al inicio o al final de un subtítulo sin perder el resto.",
+        example: "[ruido] Buenos días → Buenos días",
       },
       {
-        kicker: "// blacklist",
-        title: "Blacklist por bordes y conmutadores",
-        body: "La coincidencia de palabra completa recorta las frases bloqueadas solo en los extremos de cada intervención para no descartar oraciones largas, con interruptores dedicados para prompt de contexto y blacklist.",
-        icon: "shield-x",
+        id: "performance",
+        title: "Rendimiento",
+        headline: "Elige cómo ejecutar el modelo",
+        body: "Usa NVIDIA Parakeet-TDT con tu CPU o activa la aceleración por GPU en equipos compatibles.",
+        example: "CPU   /   DirectML   /   CUDA",
       },
       {
-        kicker: "// cpu y avanzado",
-        title: "Hilos de CPU automáticos y pestaña Avanzado",
-        body: "Pestaña Avanzado rediseñada con interruptor automático de hilos de CPU para que Parakeet-TDT int8 corra con soltura en portátiles de 4 hilos sin GPU, además de DirectML y CUDA 12.8 opcional.",
-        icon: "gauge",
+        id: "updates",
+        title: "Actualizaciones",
+        headline: "Actualiza después del directo",
+        body: "Las actualizaciones esperan a que termine el directo y se desconecte OBS.",
+        example: "En directo → Actualización en espera",
       },
       {
-        kicker: "// actualizaciones seguras",
-        title: "Actualizador firmado seguro en directo",
-        body: "Actualizaciones firmadas con Minisign Ed25519 en Windows (NSIS) y Linux (.AppImage), comprobación opcional cada 24 h (cero telemetría) y bloqueo automático mientras estás en vivo o con OBS conectado (.deb se actualiza desde GitHub Releases).",
-        icon: "refresh-cw",
+        id: "integrations",
+        title: "Integraciones",
+        headline: "Conecta un asistente local",
+        body: "Sincroniza el idioma con OpenCohost o permite que un asistente local ajuste el estilo de los subtítulos.",
+        example: "liveaudio-cli mcp",
       },
     ],
   },
@@ -674,7 +631,7 @@ const es: HomeCopy = {
     eyebrow: "// las cuentas",
     heading: "Lo local le gana al pago por minuto.",
     intro:
-      "Las APIs de ASR en la nube cobran por minuto; LiveAudio no te cobra nada. Compara lo que costaría la transcripción en la nube frente a tu propia electricidad — el hardware no está incluido.",
+      "Las APIs de ASR en la nube cobran por minuto; LiveAudio no te cobra nada. Compara lo que costaría la transcripción en la nube frente a tu propia electricidad (el hardware no está incluido).",
   },
 
   features: {

@@ -24,8 +24,8 @@ function walkFiles(dir) {
   return results;
 }
 
-test("centralized release config sets version 1.6.5 with no stray 1.6.0 installer or sponsors links", () => {
-  assert.equal(release.version, "1.6.5");
+test("centralized release config sets version 1.6.6 with no stray 1.6.0 installer or sponsors links", () => {
+  assert.equal(release.version, "1.6.6");
   assert.match(releaseModule, /LiveAudio-Setup-\$\{LIVEAUDIO_VERSION\}\.exe/);
   assert.match(releaseModule, /CHECKSUMS_URL\s*=\s*RELEASE_LATEST_URL/);
 
@@ -70,6 +70,16 @@ test("NVIDIA Parakeet-TDT coverage spans EN/ES home, faq, download, vs, docs, an
 test("download copy uses centralized installer and does not claim standalone", () => {
   excludes(content, /portable standalone|standalone, no install|portable de Windows x64 — standalone|standalone de Windows no necesita/i);
   assert.match(read("src/i18n/pages/download.ts"), /WINDOWS_INSTALLER_FILENAME/);
+});
+
+test("the download page's install step jumps to the installer controls", () => {
+  const page = read("src/components/DownloadPage.astro");
+  const flow = read("src/components/visual/StepFlow.astro");
+  const fragment = page.match(/<StepFlow\b[^>]*\bdownloadHref="#([^"]+)"/)?.[1];
+  assert.ok(fragment, "Install step must use a same-page fragment instead of reloading Downloads");
+  const installerControls = page.match(/<div\b[^>]*\bid="([^"]+)"[^>]*>\s*<OsDetect\b/)?.[1];
+  assert.equal(fragment, installerControls, "The fragment must land at the installer controls");
+  assert.match(flow, /s\.route === "download" && downloadHref\s*\? downloadHref\s*:\s*localizedPath\(lang, s\.route\)/);
 });
 
 test("copy does not guarantee first-run-only internet or universal latency", () => {
@@ -140,11 +150,15 @@ test("privacy and terms disclosures are accurate, have no Vulkan/GGML/GGUF, and 
   const layout = read("src/layouts/Layout.astro");
   excludes(layout, /@vercel\/analytics/);
   assert.match(layout, /import\.meta\.env\.PROD/);
+  assert.match(layout, /process\.env\.VERCEL_ENV/);
+  assert.match(layout, /window\.location\.hostname !== "liveaudio\.opencohost\.com"/);
   assert.match(layout, /ytopmwq4lc/);
 });
 
-test("vercel.json enforces security headers, Clarity CSP, and /sitemap.xml redirect", () => {
+test("vercel.json enforces security headers, Clarity CSP, trailingSlash, and redirects", () => {
   const vercel = JSON.parse(read("vercel.json"));
+  assert.equal(vercel.trailingSlash, true);
+
   const rootRule = vercel.headers.find((h) => h.source === "/(.*)");
   assert.ok(rootRule, "vercel.json must define /(.*) headers");
 
@@ -153,17 +167,31 @@ test("vercel.json enforces security headers, Clarity CSP, and /sitemap.xml redir
   assert.match(headerMap["Content-Security-Policy"], /https:\/\/\*\.clarity\.ms/);
   assert.match(headerMap["Content-Security-Policy"], /https:\/\/c\.clarity\.ms https:\/\/c\.bing\.com/);
   assert.equal(/vercel-scripts|vercel-insights/i.test(headerMap["Content-Security-Policy"]), false);
+  assert.equal(headerMap["Strict-Transport-Security"], "max-age=63072000; includeSubDomains; preload");
+  assert.equal(headerMap["Cross-Origin-Opener-Policy"], "same-origin");
   assert.equal(headerMap["X-Content-Type-Options"], "nosniff");
   assert.equal(headerMap["X-Frame-Options"], "DENY");
   assert.equal(headerMap["Referrer-Policy"], "strict-origin-when-cross-origin");
   assert.equal(headerMap["Permissions-Policy"], "camera=(), microphone=(), geolocation=()");
 
-  const sitemapRedirect = (vercel.redirects ?? []).find((r) => r.source === "/sitemap.xml");
-  assert.deepEqual(sitemapRedirect, {
-    source: "/sitemap.xml",
-    destination: "/sitemap-index.xml",
-    permanent: true,
-  });
+  const mediaRule = vercel.headers.find((h) => h.source === "/media/(.*)");
+  assert.ok(mediaRule, "vercel.json must define /media/(.*) cache headers");
+  assert.equal(mediaRule.headers[0]?.value, "public, max-age=2592000");
+
+  const redirects = vercel.redirects ?? [];
+  for (const expected of [
+    { source: "/sitemap.xml", destination: "/sitemap-index.xml", permanent: true },
+    { source: "/docs", destination: "/docs/overview/", permanent: true },
+    { source: "/docs/", destination: "/docs/overview/", permanent: true },
+    { source: "/es/docs", destination: "/es/docs/overview/", permanent: true },
+    { source: "/es/docs/", destination: "/es/docs/overview/", permanent: true },
+  ]) {
+    assert.deepEqual(
+      redirects.find((r) => r.source === expected.source),
+      expected,
+      `vercel.json missing redirect for ${expected.source}`,
+    );
+  }
 });
 
 test("404 emits noindex, nofollow via Layout.astro", () => {

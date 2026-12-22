@@ -1,16 +1,4 @@
 ---
-/**
- * Pipeline — the EARNED 4-stage numbered signal path (per the design system).
- * Numbering is genuine because order is real:
- *   01 Capture → 02 Gate (Silero VAD) → 03 Decode (Whisper) → 04 Broadcast
- *   (ws://127.0.0.1:8765).
- * Vertical emerald spine connects the stages; each step shows its REAL artifact
- * as a mono code chip. Big numerals are neon (large/bold law); icons are inline
- * lucide SVG with currentColor (emerald active). All copy from the product spec
- * via src/i18n/pages/home.ts. Answer-first H2; one `.section-glow`.
- *
- * Props: copy = HomeCopy["pipeline"], docsHref.
- */
 import type { PipelineStage } from "../../i18n/pages/home";
 import TechDetails from "../visual/TechDetails.astro";
 import type { Locale } from "../../i18n/routes";
@@ -51,7 +39,6 @@ const ICON_PATHS: Record<PipelineStage["icon"], string> = {
       </div>
     </header>
 
-    <TechDetails lang={lang}>
     <ol class="pipe-list" role="list">
       {
         copy.stages.map((stage) => (
@@ -76,12 +63,20 @@ const ICON_PATHS: Record<PipelineStage["icon"], string> = {
             <div class="pipe-body">
               <h3 class="pipe-title">{stage.title}</h3>
               <p class="pipe-text">{stage.body}</p>
-              <code class="pipe-artifact">{stage.artifact}</code>
             </div>
           </li>
         ))
       }
     </ol>
+    <TechDetails lang={lang}>
+      <dl>
+        {copy.stages.map((stage) => (
+          <div>
+            <dt>{stage.title}</dt>
+            <dd>{stage.artifact}</dd>
+          </div>
+        ))}
+      </dl>
     </TechDetails>
   </div>
 </section>
@@ -89,124 +84,57 @@ const ICON_PATHS: Record<PipelineStage["icon"], string> = {
 <style>
   .pipe-heading {
     font-size: var(--text-2xl);
-    margin: var(--space-3) 0 var(--space-4);
-    max-width: var(--measure);
+    margin: var(--space-2) 0;
   }
-  .pipe-header { margin-bottom: var(--space-7); }
-  .pipe-intro-row {
+  .pipe-intro-row, .pipe-spine {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: var(--space-4);
-    margin: 0;
+    gap: var(--space-3);
+    align-items: center;
   }
-  .pipe-intro {
-    color: var(--color-text-muted);
-    font-size: var(--text-base);
-    margin: 0;
-  }
+  .pipe-intro-row { flex-wrap: wrap; justify-content: space-between; }
+  .pipe-intro, .pipe-text, dd { color: var(--color-text-muted); margin: 0; }
   .pipe-docs { font-size: var(--text-sm); }
-
   .pipe-list {
     list-style: none;
-    margin: 0;
+    display: grid;
+    gap: var(--space-6);
     padding: 0;
-    display: flex;
-    flex-direction: column;
+    margin: var(--space-8) 0;
   }
   .pipe-step {
     display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-5);
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-4);
   }
-
-  /* Vertical emerald spine: the connector line lives on the spine column. */
-  .pipe-spine {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-3);
-    position: relative;
-  }
-  .pipe-spine::after {
-    content: "";
-    width: 1px;
-    flex: 1;
-    background: linear-gradient(
-      to bottom,
-      var(--color-green),
-      var(--color-border)
-    );
-    margin-top: var(--space-2);
-  }
-  .pipe-step:last-child .pipe-spine::after {
-    display: none;
-  }
-  .pipe-num {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    font-size: var(--text-xl);
-    font-weight: 700;
-    color: var(--color-neon); /* big numerals — neon large/bold law */
-    line-height: 1;
-  }
+  .pipe-spine { align-self: start; }
   .pipe-icon {
-    width: 44px;
-    height: 44px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-green);
-    color: var(--color-green);
+    order: -1;
     background: var(--color-green-faint);
-    flex-shrink: 0;
+    color: var(--color-neon);
+    border: 1px solid var(--color-forest);
+    padding: var(--space-2);
+    border-radius: var(--radius);
   }
-
-  .pipe-body {
-    padding-bottom: var(--space-8);
-  }
-  .pipe-step:last-child .pipe-body {
-    padding-bottom: 0;
-  }
-  .pipe-title {
-    font-size: var(--text-lg);
-    margin: 0 0 var(--space-2);
-  }
-  .pipe-text {
-    color: var(--color-text);
-    font-size: var(--text-sm);
-    line-height: 1.7;
-    margin: 0 0 var(--space-3);
-    max-width: var(--measure);
-  }
-  .pipe-artifact {
-    display: inline-block;
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    color: var(--color-green);
-    background: var(--color-surface-2);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: 4px 10px;
+  .pipe-num { font: 600 var(--text-sm) var(--font-mono); color: var(--color-text-muted); }
+  .pipe-title { font-size: var(--text-lg); margin: 0 0 var(--space-2); }
+  .pipe-text, dl { font-size: var(--text-base); line-height: 1.55; }
+  dl { display: grid; margin: 0; gap: var(--space-4); }
+  dl > div { display: grid; gap: var(--space-2); }
+  dt { font-weight: 600; }
+  dd { overflow-wrap: anywhere; }
+  @media (min-width: 760px) {
+    dl > div { grid-template-columns: 12rem 1fr; }
+    .pipe-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pipe-step { display: block; }
+    .pipe-spine { margin-bottom: var(--space-4); }
   }
   @media (min-width: 960px) {
-    .pipe-header {
-      display: grid;
-      grid-template-columns: 4fr 8fr;
-      column-gap: var(--space-8);
+    .pipe-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .pipe-step:not(:last-child) .pipe-spine::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--color-green), var(--color-border));
     }
-    .pipe-header .eyebrow { grid-column: 1 / -1; }
-    .pipe-heading { grid-column: 1; }
-    .pipe-intro-row { grid-column: 2; align-self: end; }
-    .pipe-list {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: var(--space-5);
-    }
-    .pipe-step { display: block; }
-    .pipe-spine { flex-direction: row; margin-bottom: var(--space-4); }
-    .pipe-spine::after { height: 1px; width: auto; margin: 0; }
-    .pipe-body { padding-bottom: 0; }
   }
 </style>

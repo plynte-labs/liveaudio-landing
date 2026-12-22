@@ -1,46 +1,24 @@
 ---
-/**
- * HeroProductProof — static, product-grounded Home hero.
- *
- * The hero keeps the page's only h1 and primary conversion paths while using a
- * real LiveAudio application mark rather than an interactive/simulated console.
- */
+import type { HomeCopy } from "../../i18n/pages/home";
+import { Picture } from "astro:assets";
+import setupHomeImg from "../../assets/media/v1-6-0-setup-home.webp";
+
 interface Props {
-  copy: {
-    eyebrow: string;
-    titleA: string;
-    accent: string;
-    titleATail: string;
-    titleB: string;
-    subtitle: string;
-    download: string;
-    how: string;
-    microTrust: string[];
-    proofAlt: string;
-  };
+  copy: HomeCopy["hero"];
+  expandLabel: string;
   downloadHref: string;
   gettingStartedHref: string;
 }
 
-const { copy, downloadHref, gettingStartedHref } = Astro.props;
-const productMark = "/media/liveaudio-v1.2.5/liveaudio-product-mark.webp";
+const { copy, expandLabel, downloadHref, gettingStartedHref } = Astro.props;
 ---
 
 <section class="section section-glow hero" aria-labelledby="hero-h1">
   <div class="container hero-grid">
     <div class="hero-content">
-      <p class="eyebrow hero-eyebrow">
-        <span class="live-dot" aria-hidden="true"></span>
-        {copy.eyebrow}
-      </p>
-
       <h1 id="hero-h1" class="hero-title">
-        <span>
-          {copy.titleA}<span class="hero-accent">{copy.accent}</span>{copy.titleATail}
-        </span>
-        <span class="hero-title-muted">{copy.titleB}</span>
+        {copy.title} <span class="hero-accent">{copy.accent}</span>
       </h1>
-
       <p class="hero-subtitle">{copy.subtitle}</p>
 
       <div class="hero-ctas">
@@ -48,59 +26,47 @@ const productMark = "/media/liveaudio-v1.2.5/liveaudio-product-mark.webp";
         <a class="btn btn-secondary" href={gettingStartedHref}>{copy.how} <span aria-hidden="true">→</span></a>
       </div>
 
-      <ul class="hero-trust" role="list">
-        {
-          copy.microTrust.map((item) => (
-            <li>{item}</li>
-          ))
-        }
-      </ul>
+      <p class="hero-trust">{copy.platforms}</p>
     </div>
 
-    <figure class="hero-proof">
-      <img
-        src={productMark}
-        width="252"
-        height="232"
+    <button type="button" class="hero-proof" data-demo-trigger data-index="0" aria-label={expandLabel + ": " + copy.proofAlt}>
+      <Picture
+        src={setupHomeImg}
+        formats={["avif", "webp"]}
+        fallbackFormat="webp"
+        widths={[480, 768, 960, 1440, 1600]}
+        sizes="(min-width: 1440px) 766px, (min-width: 1280px) calc(58vw - 69px), (min-width: 1200px) 605px, (min-width: 960px) calc(56vw - 67px), (min-width: 768px) min(702px, calc(100vw - 82px)), calc(100vw - 66px)"
         alt={copy.proofAlt}
-        decoding="async"
         fetchpriority="high"
+        loading="eager"
+        decoding="async"
+        class="hero-proof-img"
       />
-    </figure>
+      <span class="expand" aria-hidden="true">⤢ {expandLabel}</span>
+    </button>
   </div>
 </section>
 
 <style>
   .hero {
-    padding-block: clamp(3rem, 8vh, 6rem) clamp(4rem, 9vh, 7rem);
+    padding-block: clamp(2.5rem, 6vh, 4.5rem) clamp(3rem, 7vh, 5rem);
   }
   .hero-grid {
     display: grid;
-    gap: var(--space-9);
+    gap: var(--space-8);
     align-items: center;
-  }
-  .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin: 0 0 var(--space-5);
   }
   .hero-title {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
     margin: 0 0 var(--space-5);
-    font-size: clamp(2.125rem, 1.275rem + 4.25vw, 4.0375rem);
+    font-size: clamp(2.25rem, 4.6vw, 4.5rem);
+    text-wrap: balance;
   }
   .hero-accent { color: var(--color-neon); }
-  .hero-title-muted {
-    color: var(--color-text-muted);
-    font-weight: 500;
-  }
   .hero-subtitle {
     margin: 0 0 var(--space-7);
-    color: var(--color-text);
-    font-size: calc(var(--text-lg) * 0.85);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+    max-width: 42ch;
     line-height: 1.6;
   }
   .hero-ctas {
@@ -110,45 +76,64 @@ const productMark = "/media/liveaudio-v1.2.5/liveaudio-product-mark.webp";
     margin-bottom: var(--space-6);
   }
   .hero-trust {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3) var(--space-4);
     margin: 0;
-    padding: 0;
     color: var(--color-text-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
-    list-style: none;
+    font-size: var(--text-sm);
   }
-  .hero-trust li::before {
-    content: "·";
-    margin-right: var(--space-2);
-    color: var(--color-green);
+  .expand {
+    display: block;
+    text-align: right;
+    padding: var(--space-2) var(--space-2) 0;
+    font-size: var(--text-xs);
+  }
+  .hero-proof:hover, .hero-proof:focus-visible {
+    border-color: var(--color-green);
+    color: var(--color-neon);
   }
   .hero-proof {
-    display: grid;
-    justify-items: center;
+    cursor: zoom-in;
+    color: var(--color-text-muted);
+    display: block;
     justify-self: center;
-    gap: var(--space-4);
     margin: 0;
-    padding: var(--space-4);
-    width: fit-content;
-    max-width: 100%;
+    padding: var(--space-2);
+    width: 100%;
+    max-width: 720px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
     box-shadow: var(--highlight-top);
+    overflow: hidden;
   }
-  .hero-proof img {
-    width: min(320px, 78vw);
+  .hero-proof :global(picture) {
+    display: block;
+    width: 100%;
+  }
+  .hero-proof-img {
+    display: block;
+    width: 100%;
     height: auto;
     border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
   }
   @media (min-width: 960px) {
     .hero-grid {
-      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
-      gap: var(--space-10);
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      align-items: center;
+      gap: var(--space-8);
     }
-    .hero-proof { padding: var(--space-5); }
+    /* Product proof leads on the left; DOM order keeps h1 first for mobile/SEO. */
+    .hero-proof {
+      order: -1;
+    }
+  }
+  @media (min-width: 1280px) {
+    .hero-grid {
+      max-width: 1440px;
+      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    }
+    .hero-proof {
+      max-width: none;
+    }
   }
 </style>
