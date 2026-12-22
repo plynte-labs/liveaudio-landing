@@ -20,7 +20,7 @@ export const GET: APIRoute = ({ site }) => {
 
   const body = `# LiveAudio
 
-> LiveAudio (${LIVEAUDIO_TAG}) is a prebuilt native Rust + Tauri 2 desktop app for Windows x64 and Linux x86_64 that generates real-time captions 100% locally and streams them to OBS. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES) and Whisper on ONNX Runtime (CPU / DirectML) plus optional NVIDIA CUDA (CTranslate2) — zero Python, free & open-source (MIT), no API key, and zero data collected or retained by the desktop app.
+> LiveAudio (${LIVEAUDIO_TAG}) is a prebuilt native Rust + Tauri 2 desktop app for Windows x64 and Linux x86_64 that generates real-time captions 100% locally and streams them to OBS. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES) and Whisper on ONNX Runtime (CPU / DirectML) plus optional NVIDIA CUDA (CTranslate2), with zero Python, free & open-source (MIT), no API key, and zero data collected or retained by the desktop app.
 
 Key facts:
 - Recommended ASR engine (EN & ES): NVIDIA Parakeet-TDT 0.6B v3 on native Rust + ONNX Runtime (int8 on CPU, DirectML on GPU; hardware-matched download on demand with automatic CPU fallback). Measured on es_media clip: Parakeet CPU int8 = 1390 ms vs Whisper small on CPU = 2877 ms (~2x faster on CPU), GPU DirectML = 501 ms (WER 0.189). Transducer decoder emits blank on silence/noise for near-zero silence hallucinations and runs smoothly on 4-thread CPU-only laptops (automatic CPU threads switch).
@@ -39,7 +39,7 @@ Key facts:
 
 ## Pages
 
-- [Home](${u("/")}): LiveAudio overview — prebuilt native Rust desktop app for Windows & Linux with NVIDIA Parakeet-TDT ONNX + Whisper and built-in OBS overlay.
+- [Home](${u("/")}): LiveAudio overview. Prebuilt native Rust desktop app for Windows & Linux with NVIDIA Parakeet-TDT ONNX + Whisper and built-in OBS overlay.
 - [Download](${u("/download/")}): Windows x64 installer (${LIVEAUDIO_TAG}), Linux x86_64 .AppImage and .deb, CLI archives, requirements, and SHA-256 checksums.
 - [Getting started](${u("/getting-started/")}): Step-by-step activation for Windows and Linux, Parakeet-TDT vs Whisper, CPU/DirectML/CUDA compute, and profiles.
 - [OBS setup](${u("/obs-setup/")}): Start the system before copying the overlay URL, paste into an OBS Browser Source with Local File unchecked, and use 7 live themes.

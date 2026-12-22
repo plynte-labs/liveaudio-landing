@@ -300,7 +300,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
   overview: {
     slug: "overview",
     navLabel: "Overview",
-    metaTitle: "Local OBS Live Captions Architecture & Docs — LiveAudio",
+    metaTitle: "Local OBS Live Captions Architecture & Docs | LiveAudio",
     metaDescription:
       "How LiveAudio runs local OBS live captions on Windows & Linux: native Rust, NVIDIA Parakeet-TDT & Whisper on ONNX Runtime, loopback, and zero app data.",
     eyebrow: "// docs / overview",
@@ -314,7 +314,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "<strong>Plynte LiveAudio</strong> is a prebuilt native Rust desktop app for Windows &amp; Linux with <strong>NVIDIA Parakeet-TDT 0.6B v3</strong> ONNX (recommended for English &amp; Spanish — ~2&times; faster on CPU than Whisper small, near-zero silence hallucinations) and <strong>Whisper</strong> (other languages, translate-to-English, context prompts) plus a built-in OBS WebSocket/Browser Source overlay.",
+        html: "<strong>Plynte LiveAudio</strong> is a prebuilt native Rust desktop app for Windows &amp; Linux with <strong>NVIDIA Parakeet-TDT 0.6B v3</strong> ONNX (recommended for English &amp; Spanish, ~2&times; faster on CPU than Whisper small, near-zero silence hallucinations) and <strong>Whisper</strong> (other languages, translate-to-English, context prompts) plus a built-in OBS WebSocket/Browser Source overlay.",
       },
       {
         type: "list",
@@ -339,7 +339,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           ],
           [
             "CPU / GPU",
-            "<strong>GPU optional</strong> — Parakeet-TDT 0.6B v3 int8 runs smoothly on 4-thread CPU-only laptops (automatic CPU threads switch). DirectML (DirectX 12 GPU) and optional NVIDIA CUDA 12.8 (CTranslate2) are also supported.",
+            "<strong>GPU optional</strong>. Parakeet-TDT 0.6B v3 int8 runs smoothly on 4-thread CPU-only laptops (automatic CPU threads switch). DirectML (DirectX 12 GPU) and optional NVIDIA CUDA 12.8 (CTranslate2) are also supported.",
           ],
           ["RAM", "4 GB minimum, 8 GB+ recommended."],
           [
@@ -348,7 +348,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           ],
           [
             "Runtime",
-            "100% native Rust and ONNX Runtime — zero Python runtime dependencies.",
+            "100% native Rust and ONNX Runtime, with zero Python runtime dependencies.",
           ],
           [
             "Outbound network",
@@ -408,7 +408,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
         rows: [
           [
             "<code>%APPDATA%\\LiveAudio</code> (Windows) / XDG config (Linux)",
-            "Settings (<code>config.json</code>) and <code>sessions/</code> (<code>.srt</code>, <code>.vtt</code>, <code>.jsonl</code>) — back these up before upgrading.",
+            "Settings (<code>config.json</code>) and <code>sessions/</code> (<code>.srt</code>, <code>.vtt</code>, <code>.jsonl</code>). Back these up before upgrading.",
           ],
           [
             "<code>%LOCALAPPDATA%\\LiveAudio</code> (Windows) / XDG data (Linux)",
@@ -454,7 +454,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
   getting_started: {
     slug: "getting_started",
     navLabel: "Getting Started",
-    metaTitle: "Install & Configure Local OBS Captions — LiveAudio Docs",
+    metaTitle: "Install & Configure Local OBS Captions | LiveAudio Docs",
     metaDescription:
       "Install LiveAudio on Windows (.exe) or Linux (.AppImage/.deb), pick NVIDIA Parakeet-TDT or Whisper, tune CPU/GPU profiles, and save local .srt sessions.",
     eyebrow: "// docs / getting-started",
@@ -464,7 +464,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "option-a-installer",
-        text: "Option A — Prebuilt packages (recommended)",
+        text: "Option A: Prebuilt packages (recommended)",
       },
       {
         type: "prose",
@@ -490,11 +490,11 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "option-b-source",
-        text: "Option B — From source (developers)",
+        text: "Option B: From source (developers)",
       },
       {
         type: "prose",
-        html: "Developer path — clone the repo and follow the build instructions in the repository README (Rust toolchain + Tauri 2 prerequisites).",
+        html: "Developer path: clone the repo and follow the build instructions in the repository README (Rust toolchain + Tauri 2 prerequisites).",
       },
       {
         type: "code",
@@ -508,7 +508,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "Open the app — the header shows the live status (listening / VAD state) and the redesigned <strong>Advanced</strong> tab shows the active ASR engine (Parakeet-TDT or Whisper) and compute device (CPU, DirectML, or optional CUDA). Speak, and captions appear in the live subtitle feed and stream to OBS.",
+        html: "Open the app. The header shows the live status (listening / VAD state) and the redesigned <strong>Advanced</strong> tab shows the active ASR engine (Parakeet-TDT or Whisper) and compute device (CPU, DirectML, or optional CUDA). Speak, and captions appear in the live subtitle feed and stream to OBS.",
       },
       {
         type: "heading",
@@ -543,7 +543,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
         rows: [
           [
             "<code>Parakeet (Recommended)</code>",
-            "Default for new installs — CPU-first preset powered by NVIDIA Parakeet-TDT 0.6B v3.",
+            "Default for new installs: CPU-first preset powered by NVIDIA Parakeet-TDT 0.6B v3.",
           ],
           ["<code>Fast</code>", "Lowest latency and short phrases."],
           ["<code>Balanced</code>", "General-purpose Whisper preset balancing latency and accuracy."],
@@ -627,7 +627,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
   websocket_obs: {
     slug: "websocket_obs",
     navLabel: "WebSocket & OBS",
-    metaTitle: "OBS Browser Source Overlay & WebSocket — LiveAudio Docs",
+    metaTitle: "OBS Browser Source Overlay & WebSocket | LiveAudio Docs",
     metaDescription:
       "Connect LiveAudio's OBS Browser Source overlay and local WebSocket (127.0.0.1:8765): 7 live themes, anti-burst reconnect, JSON schema, Origin filter.",
     eyebrow: "// docs / websocket-obs",
@@ -655,10 +655,10 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           ],
           [
             "Overlay URL",
-            "<code>http://127.0.0.1:&lt;port&gt;/overlay</code> — the OBS Browser Source URL. <code>ws://127.0.0.1:&lt;port&gt;</code> is the WebSocket endpoint, not what you paste into OBS.",
+            "<code>http://127.0.0.1:&lt;port&gt;/overlay</code> (the OBS Browser Source URL). <code>ws://127.0.0.1:&lt;port&gt;</code> is the WebSocket endpoint, not what you paste into OBS.",
           ],
           ["Format", "JSON"],
-          ["Auth", "None — loopback-only listener plus an Origin allowlist (see Security)"],
+          ["Auth", "None (loopback-only listener plus an Origin allowlist; see Security)"],
         ],
       },
       {
@@ -734,7 +734,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "The built-in OBS overlay consumes <code>text</code>, <code>style</code>, <code>is_replay</code>, <code>catchup_interval_sec</code>, <code>theme</code> frames and optional <code>subtitle_partial</code> frames. The remaining fields are metadata for diagnostics — useful if you build your own client, ignorable if you do not. Frames that carry a <code>type</code> field (<code>hello</code>, <code>theme</code>, <code>subtitle_partial</code>) are not captions.",
+        html: "The built-in OBS overlay consumes <code>text</code>, <code>style</code>, <code>is_replay</code>, <code>catchup_interval_sec</code>, <code>theme</code> frames and optional <code>subtitle_partial</code> frames. The remaining fields are metadata for diagnostics (useful if you build your own client, ignorable if you do not). Frames that carry a <code>type</code> field (<code>hello</code>, <code>theme</code>, <code>subtitle_partial</code>) are not captions.",
       },
       {
         type: "heading",
@@ -763,7 +763,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           ],
           [
             "<code>minimal</code>",
-            "No background, subtle fade — for streams with their own design.",
+            "No background, subtle fade, suited for streams with their own design.",
           ],
           [
             "<code>bold</code>",
@@ -817,12 +817,12 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       {
         type: "list",
         items: [
-          "Loopback only — the server binds <code>127.0.0.1</code> and drops peers that are not loopback.",
-          "Origin rules — no <code>Origin</code> header (native apps, scripts) is accepted; several <code>Origin</code> headers get HTTP <code>403</code>. <code>http://absolute</code> (OBS Browser Source), <code>tauri.localhost</code>, and loopback origins on the server's bound port (the <code>/overlay</code> page) or on an allowlisted port are accepted; anything else gets <code>403</code>.",
-          "Allowlist — add the port of any other local browser tool in <strong>Advanced &gt; Allowed local connections</strong> (default <code>[1420]</code>). The card also lists recent blocked attempts.",
-          "Limits — at most 64 simultaneous connections, inbound messages up to 64 KiB, and a 5 s handshake timeout.",
-          "No authentication — any local process that sends no <code>Origin</code> can read subtitles.",
-          "Broadcast — multiple clients receive the same messages simultaneously.",
+          "Loopback only: the server binds <code>127.0.0.1</code> and drops peers that are not loopback.",
+          "Origin rules: no <code>Origin</code> header (native apps, scripts) is accepted; several <code>Origin</code> headers get HTTP <code>403</code>. <code>http://absolute</code> (OBS Browser Source), <code>tauri.localhost</code>, and loopback origins on the server's bound port (the <code>/overlay</code> page) or on an allowlisted port are accepted; anything else gets <code>403</code>.",
+          "Allowlist: add the port of any other local browser tool in <strong>Advanced &gt; Allowed local connections</strong> (default <code>[1420]</code>). The card also lists recent blocked attempts.",
+          "Limits: at most 64 simultaneous connections, inbound messages up to 64 KiB, and a 5 s handshake timeout.",
+          "No authentication: any local process that sends no <code>Origin</code> can read subtitles.",
+          "Broadcast: multiple clients receive the same messages simultaneously.",
         ],
       },
       {
@@ -836,7 +836,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           "In OBS, <strong>Sources &rarr; + &rarr; Browser</strong>.",
           "Start the system, then copy the overlay URL from LiveAudio (<strong>Copy URL</strong>; the base form is <code>http://127.0.0.1:8765/overlay</code>). Leave <strong>Local file</strong> unchecked in OBS and paste the URL. Set size <strong>1920&times;1080</strong>.",
           "Set <strong>FPS</strong> to <code>30</code> or <code>60</code>. Keep the source at the full canvas: the overlay positions the captions itself.",
-          'Disable <strong>"Shut down source when not visible"</strong> and "Refresh browser when scene becomes active" — both can drop the WebSocket connection.',
+          'Disable <strong>"Shut down source when not visible"</strong> and "Refresh browser when scene becomes active"; both can drop the WebSocket connection.',
           "While the system is running, the copied overlay URL includes the active WebSocket port. The server starts at <code>ws_port</code> (default <code>8765</code>) and may use an alternative up to <code>ws_port + 9</code>; copy the URL again if the port changes.",
           "Optional duration overrides: append <code>?min=</code>, <code>?max=</code>, and/or <code>?cps=</code> to the <code>/overlay</code> URL to override minimum/maximum display seconds and reading speed (characters per second) directly in OBS (for example <code>?min=2&amp;max=8&amp;cps=18</code>).",
         ],
@@ -900,7 +900,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           ],
           [
             "<code>Error parseando WebSocket</code> (console)",
-            "A non-JSON message reached the overlay — the payload was not a valid frame.",
+            "A non-JSON message reached the overlay (the payload was not a valid frame).",
           ],
           [
             "HTTP <code>403</code> on the handshake",
@@ -934,7 +934,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "Verify the selected audio device in the <strong>Setup</strong> tab. System-audio loopback works on both <strong>Windows</strong> (WASAPI loopback) and <strong>Linux</strong> (PipeWire/PulseAudio monitor capture with ALSA fallback) — make sure you picked the active output monitor channel.",
+        html: "Verify the selected audio device in the <strong>Setup</strong> tab. System-audio loopback works on both <strong>Windows</strong> (WASAPI loopback) and <strong>Linux</strong> (PipeWire/PulseAudio monitor capture with ALSA fallback). Make sure you picked the active output monitor channel.",
       },
       {
         type: "callout",
@@ -1038,7 +1038,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "LiveAudio ships local-first diagnostics — no telemetry is sent anywhere. Use them when OBS stops receiving subtitles, the ASR falls behind, or audio reconnects too often.",
+        html: "LiveAudio ships local-first diagnostics, with no telemetry sent anywhere. Use them when OBS stops receiving subtitles, the ASR falls behind, or audio reconnects too often.",
       },
       {
         type: "list",
@@ -1069,7 +1069,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
   config: {
     slug: "config",
     navLabel: "Configuration",
-    metaTitle: "OBS Live Captions config.json & CLI Reference — LiveAudio",
+    metaTitle: "OBS Live Captions config.json & CLI Reference | LiveAudio",
     metaDescription:
       "Configure LiveAudio config.json for OBS live captions: Parakeet-TDT & Whisper keys, CPU threads, DirectML/CUDA, edge-trimming blacklist, MCP, and CLI.",
     eyebrow: "// docs / config",
@@ -1188,7 +1188,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           [
             "<code>profile_mode</code>",
             "string",
-            '"preset" or "custom" — set to "custom" automatically when you edit a built-in profile.',
+            '"preset" or "custom"; set to "custom" automatically when you edit a built-in profile.',
           ],
           [
             "<code>ws_port</code>",
@@ -1223,7 +1223,7 @@ const DOCS_EN: Record<DocSection, DocSectionContent> = {
           [
             "<code>settings_navigation_mode</code>",
             "string",
-            'Settings UI layout — "tabs".',
+            'Settings UI layout: "tabs".',
           ],
           [
             "<code>diagnostics_enabled</code>",
@@ -1294,7 +1294,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
   overview: {
     slug: "overview",
     navLabel: "Resumen",
-    metaTitle: "Arquitectura y docs de subtítulos locales OBS — LiveAudio",
+    metaTitle: "Arquitectura y docs de subtítulos locales OBS | LiveAudio",
     metaDescription:
       "Cómo funciona LiveAudio para subtítulos locales en OBS en Windows y Linux: Rust nativo, NVIDIA Parakeet-TDT y Whisper en ONNX Runtime y cero datos.",
     eyebrow: "// docs / resumen",
@@ -1308,7 +1308,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "<strong>Plynte LiveAudio</strong> es una app de escritorio nativa en Rust precompilada para Windows y Linux con <strong>NVIDIA Parakeet-TDT 0.6B v3</strong> ONNX (recomendado para español e inglés — ~2&times; más rápido en CPU que Whisper small, casi sin alucinaciones en silencio) y <strong>Whisper</strong> (otros idiomas, traducción al inglés y prompts de contexto) más un overlay WebSocket/Browser Source integrado para OBS.",
+        html: "<strong>Plynte LiveAudio</strong> es una app de escritorio nativa en Rust precompilada para Windows y Linux con <strong>NVIDIA Parakeet-TDT 0.6B v3</strong> ONNX (recomendado para español e inglés, ~2&times; más rápido en CPU que Whisper small, casi sin alucinaciones en silencio) y <strong>Whisper</strong> (otros idiomas, traducción al inglés y prompts de contexto) más un overlay WebSocket/Browser Source integrado para OBS.",
       },
       {
         type: "list",
@@ -1333,7 +1333,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           ],
           [
             "CPU / GPU",
-            "<strong>GPU opcional</strong> — Parakeet-TDT 0.6B v3 int8 funciona con fluidez en portátiles de 4 hilos sin GPU (interruptor automático de hilos de CPU). También admite DirectML (GPU DirectX 12) y NVIDIA CUDA 12.8 opcional (CTranslate2).",
+            "<strong>GPU opcional</strong>. Parakeet-TDT 0.6B v3 int8 funciona con fluidez en portátiles de 4 hilos sin GPU (interruptor automático de hilos de CPU). También admite DirectML (GPU DirectX 12) y NVIDIA CUDA 12.8 opcional (CTranslate2).",
           ],
           ["RAM", "4 GB mínimo, 8 GB+ recomendados."],
           [
@@ -1342,7 +1342,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           ],
           [
             "Runtime",
-            "100% Rust nativo y ONNX Runtime — cero dependencias de Python.",
+            "100% Rust nativo y ONNX Runtime, con cero dependencias de Python.",
           ],
           [
             "Red saliente",
@@ -1402,7 +1402,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
         rows: [
           [
             "<code>%APPDATA%\\LiveAudio</code> (Windows) / configuración XDG (Linux)",
-            "Tu configuración (<code>config.json</code>) y <code>sessions/</code> (<code>.srt</code>, <code>.vtt</code>, <code>.jsonl</code>) — haz una copia de seguridad antes de actualizar.",
+            "Tu configuración (<code>config.json</code>) y <code>sessions/</code> (<code>.srt</code>, <code>.vtt</code>, <code>.jsonl</code>). Haz una copia de seguridad antes de actualizar.",
           ],
           [
             "<code>%LOCALAPPDATA%\\LiveAudio</code> (Windows) / datos XDG (Linux)",
@@ -1448,7 +1448,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
   getting_started: {
     slug: "getting_started",
     navLabel: "Primeros pasos",
-    metaTitle: "Instalar y configurar subtítulos locales OBS — Docs",
+    metaTitle: "Instalar y configurar subtítulos locales OBS | Docs",
     metaDescription:
       "Instala LiveAudio en Windows (.exe) o Linux (.AppImage/.deb), elige NVIDIA Parakeet-TDT o Whisper, ajusta perfiles CPU/GPU y guarda sesiones .srt.",
     eyebrow: "// docs / primeros-pasos",
@@ -1458,7 +1458,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "opcion-a-instalador",
-        text: "Opción A — Paquetes precompilados (recomendado)",
+        text: "Opción A: Paquetes precompilados (recomendado)",
       },
       {
         type: "prose",
@@ -1484,11 +1484,11 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       {
         type: "heading",
         id: "opcion-b-codigo",
-        text: "Opción B — Desde el código (desarrolladores)",
+        text: "Opción B: Desde el código (desarrolladores)",
       },
       {
         type: "prose",
-        html: "Camino de desarrollador — clona el repositorio y sigue las instrucciones de compilación del README (toolchain de Rust + prerrequisitos de Tauri 2).",
+        html: "Camino de desarrollador: clona el repositorio y sigue las instrucciones de compilación del README (toolchain de Rust + prerrequisitos de Tauri 2).",
       },
       {
         type: "code",
@@ -1502,7 +1502,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "Abre la app — la cabecera muestra el estado en vivo (escuchando / estado VAD) y la pestaña <strong>Avanzado</strong> rediseñada muestra el motor ASR activo (Parakeet-TDT o Whisper) y el dispositivo de cómputo (CPU, DirectML o CUDA opcional). Habla, y los subtítulos aparecen en el feed en vivo y se envían a OBS.",
+        html: "Abre la app. La cabecera muestra el estado en vivo (escuchando / estado VAD) y la pestaña <strong>Avanzado</strong> rediseñada muestra el motor ASR activo (Parakeet-TDT o Whisper) y el dispositivo de cómputo (CPU, DirectML o CUDA opcional). Habla, y los subtítulos aparecen en el feed en vivo y se envían a OBS.",
       },
       {
         type: "heading",
@@ -1537,7 +1537,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
         rows: [
           [
             "<code>Parakeet (Recomendado)</code>",
-            "Predeterminado en instalaciones nuevas — preset enfocado en CPU con NVIDIA Parakeet-TDT 0.6B v3.",
+            "Predeterminado en instalaciones nuevas: preset enfocado en CPU con NVIDIA Parakeet-TDT 0.6B v3.",
           ],
           ["<code>Fast</code>", "Menor latencia y frases cortas."],
           ["<code>Balanced</code>", "Preset general de Whisper que equilibra latencia y precisión."],
@@ -1621,7 +1621,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
   websocket_obs: {
     slug: "websocket_obs",
     navLabel: "WebSocket y OBS",
-    metaTitle: "Overlay Fuente de navegador OBS y WebSocket — LiveAudio",
+    metaTitle: "Overlay Fuente de navegador OBS y WebSocket | LiveAudio",
     metaDescription:
       "Conecta el overlay Fuente de navegador de OBS y WebSocket local (127.0.0.1:8765): 7 temas en vivo, reconexión anti-ráfagas, JSON y filtro Origin.",
     eyebrow: "// docs / websocket-obs",
@@ -1649,10 +1649,10 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           ],
           [
             "URL del overlay",
-            "<code>http://127.0.0.1:&lt;puerto&gt;/overlay</code> — la URL de la fuente de navegador de OBS. <code>ws://127.0.0.1:&lt;puerto&gt;</code> es el endpoint WebSocket, no lo que se pega en OBS.",
+            "<code>http://127.0.0.1:&lt;puerto&gt;/overlay</code> (la URL de la fuente de navegador de OBS). <code>ws://127.0.0.1:&lt;puerto&gt;</code> es el endpoint WebSocket, no lo que se pega en OBS.",
           ],
           ["Formato", "JSON"],
-          ["Autenticación", "Ninguna — listener solo loopback más una lista de orígenes permitidos (ver Seguridad)"],
+          ["Autenticación", "Ninguna (listener solo loopback más una lista de orígenes permitidos; ver Seguridad)"],
         ],
       },
       {
@@ -1728,7 +1728,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "El overlay de OBS integrado consume <code>text</code>, <code>style</code>, <code>is_replay</code>, <code>catchup_interval_sec</code>, los frames <code>theme</code> y los frames opcionales <code>subtitle_partial</code>. Los demás campos son metadata para diagnóstico — útiles si construyes tu propio cliente, ignorables si no. Los frames con un campo <code>type</code> (<code>hello</code>, <code>theme</code>, <code>subtitle_partial</code>) no son subtítulos.",
+        html: "El overlay de OBS integrado consume <code>text</code>, <code>style</code>, <code>is_replay</code>, <code>catchup_interval_sec</code>, los frames <code>theme</code> y los frames opcionales <code>subtitle_partial</code>. Los demás campos son metadata para diagnóstico (útiles si construyes tu propio cliente, ignorables si no). Los frames con un campo <code>type</code> (<code>hello</code>, <code>theme</code>, <code>subtitle_partial</code>) no son subtítulos.",
       },
       {
         type: "heading",
@@ -1757,7 +1757,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           ],
           [
             "<code>minimal</code>",
-            "Sin fondo, fade sutil — para streams con diseño propio.",
+            "Sin fondo, fade sutil, pensado para streams con diseño propio.",
           ],
           [
             "<code>bold</code>",
@@ -1811,12 +1811,12 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       {
         type: "list",
         items: [
-          "Solo loopback — el servidor escucha en <code>127.0.0.1</code> y descarta los pares que no sean loopback.",
-          "Reglas de Origin — sin cabecera <code>Origin</code> (apps nativas, scripts) se acepta; varias cabeceras <code>Origin</code> reciben HTTP <code>403</code>. Se aceptan <code>http://absolute</code> (fuente de navegador de OBS), <code>tauri.localhost</code> y orígenes loopback en el puerto del servidor (la página <code>/overlay</code>) o en un puerto permitido; cualquier otro recibe <code>403</code>.",
-          "Lista permitida — agrega el puerto de cualquier otra herramienta de navegador local en <strong>Avanzado &gt; Conexiones locales permitidas</strong> (por defecto <code>[1420]</code>). La tarjeta también muestra los intentos bloqueados recientes.",
-          "Límites — máximo 64 conexiones simultáneas, mensajes entrantes de hasta 64 KiB y 5 s de tiempo para el handshake.",
-          "Sin autenticación — cualquier proceso local que no envíe <code>Origin</code> puede leer los subtítulos.",
-          "Broadcast — múltiples clientes reciben los mismos mensajes a la vez.",
+          "Solo loopback: el servidor escucha en <code>127.0.0.1</code> y descarta los pares que no sean loopback.",
+          "Reglas de Origin: sin cabecera <code>Origin</code> (apps nativas, scripts) se acepta; varias cabeceras <code>Origin</code> reciben HTTP <code>403</code>. Se aceptan <code>http://absolute</code> (fuente de navegador de OBS), <code>tauri.localhost</code> y orígenes loopback en el puerto del servidor (la página <code>/overlay</code>) o en un puerto permitido; cualquier otro recibe <code>403</code>.",
+          "Lista permitida: agrega el puerto de cualquier otra herramienta de navegador local en <strong>Avanzado &gt; Conexiones locales permitidas</strong> (por defecto <code>[1420]</code>). La tarjeta también muestra los intentos bloqueados recientes.",
+          "Límites: máximo 64 conexiones simultáneas, mensajes entrantes de hasta 64 KiB y 5 s de tiempo para el handshake.",
+          "Sin autenticación: cualquier proceso local que no envíe <code>Origin</code> puede leer los subtítulos.",
+          "Broadcast: múltiples clientes reciben los mismos mensajes a la vez.",
         ],
       },
       {
@@ -1830,7 +1830,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           "En OBS, <strong>Fuentes &rarr; + &rarr; Navegador</strong>.",
           "Inicia el sistema y después copia la URL del overlay desde LiveAudio (<strong>Copiar URL</strong>; la forma base es <code>http://127.0.0.1:8765/overlay</code>). Deja <strong>Archivo local</strong> desmarcado en OBS y pega la URL. Tamaño <strong>1920&times;1080</strong>.",
           "Pon los <strong>FPS</strong> en <code>30</code> o <code>60</code>. Deja la fuente en el lienzo completo: el overlay posiciona los subtítulos por sí mismo.",
-          'Desactiva <strong>"Apagar la fuente cuando no esté visible"</strong> y "Actualizar el navegador cuando la escena se active" — ambas pueden cortar la conexión WebSocket.',
+          'Desactiva <strong>"Apagar la fuente cuando no esté visible"</strong> y "Actualizar el navegador cuando la escena se active"; ambas pueden cortar la conexión WebSocket.',
           "Mientras el sistema está iniciado, la URL copiada del overlay incluye el puerto WebSocket activo. El servidor comienza en <code>ws_port</code> (por defecto <code>8765</code>) y puede usar una alternativa hasta <code>ws_port + 9</code>; copia de nuevo la URL si cambia el puerto.",
           "Anulación opcional de duración: agrega <code>?min=</code>, <code>?max=</code> o <code>?cps=</code> a la URL de <code>/overlay</code> para ajustar los segundos mínimos/máximos y la velocidad de lectura (caracteres por segundo) directamente en OBS (por ejemplo <code>?min=2&amp;max=8&amp;cps=18</code>).",
         ],
@@ -1894,7 +1894,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           ],
           [
             "<code>Error parseando WebSocket</code> (consola)",
-            "Llegó al overlay un mensaje que no es JSON — el payload no era un frame válido.",
+            "Llegó al overlay un mensaje que no es JSON (el payload no era un frame válido).",
           ],
           [
             "HTTP <code>403</code> en el handshake",
@@ -1928,7 +1928,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "Verifica el dispositivo de audio seleccionado en la pestaña <strong>Inicio</strong>. El loopback de audio del sistema funciona tanto en <strong>Windows</strong> (WASAPI loopback) como en <strong>Linux</strong> (captura de monitor PipeWire/PulseAudio con respaldo ALSA) — comprueba que seleccionaste el canal monitor activo.",
+        html: "Verifica el dispositivo de audio seleccionado en la pestaña <strong>Inicio</strong>. El loopback de audio del sistema funciona tanto en <strong>Windows</strong> (WASAPI loopback) como en <strong>Linux</strong> (captura de monitor PipeWire/PulseAudio con respaldo ALSA). Comprueba que seleccionaste el canal monitor activo.",
       },
       {
         type: "callout",
@@ -2032,7 +2032,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
       },
       {
         type: "prose",
-        html: "LiveAudio incluye diagnóstico local-first — no envía telemetría a ningún lado. Úsalo cuando OBS deja de recibir subtítulos, el ASR se atrasa o el audio reconecta demasiado seguido.",
+        html: "LiveAudio incluye diagnóstico local-first, sin enviar telemetría a ningún lado. Úsalo cuando OBS deja de recibir subtítulos, el ASR se atrasa o el audio reconecta demasiado seguido.",
       },
       {
         type: "list",
@@ -2063,7 +2063,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
   config: {
     slug: "config",
     navLabel: "Configuración",
-    metaTitle: "Referencia config.json y CLI para OBS — LiveAudio Docs",
+    metaTitle: "Referencia config.json y CLI para OBS | LiveAudio Docs",
     metaDescription:
       "Configura config.json de LiveAudio para subtítulos en OBS: claves de Parakeet-TDT y Whisper, hilos CPU, DirectML/CUDA, blacklist por bordes, MCP y CLI.",
     eyebrow: "// docs / configuración",
@@ -2182,7 +2182,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           [
             "<code>profile_mode</code>",
             "string",
-            '"preset" o "custom" — pasa a "custom" automáticamente cuando editas un perfil integrado.',
+            '"preset" o "custom"; pasa a "custom" automáticamente cuando editas un perfil integrado.',
           ],
           [
             "<code>ws_port</code>",
@@ -2217,7 +2217,7 @@ const DOCS_ES: Record<DocSection, DocSectionContent> = {
           [
             "<code>settings_navigation_mode</code>",
             "string",
-            'Layout de la UI de ajustes — "tabs".',
+            'Layout de la UI de ajustes: "tabs".',
           ],
           [
             "<code>diagnostics_enabled</code>",

@@ -12,13 +12,13 @@ export const GET: APIRoute = ({ site }) => {
   const sitemap = new URL("sitemap-index.xml", site).href;
 
   const body = [
-    `# https://liveaudio.opencohost.com — LiveAudio ${LIVEAUDIO_TAG}`,
+    `# https://liveaudio.opencohost.com | LiveAudio ${LIVEAUDIO_TAG}`,
     "# Free, open-source (MIT) real-time local captions (NVIDIA Parakeet-TDT & Whisper) for OBS.",
     "",
     "User-agent: *",
     "Allow: /",
     "",
-    "# AI / GEO crawlers — explicitly welcome",
+    "# AI / GEO crawlers (explicitly welcome)",
     "User-agent: GPTBot",
     "Allow: /",
     "",

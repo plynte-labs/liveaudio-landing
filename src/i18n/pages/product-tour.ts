@@ -29,7 +29,7 @@ export interface ProductTourCopy {
 
 const en: ProductTourCopy = {
   meta: {
-    title: "OBS Live Caption Workspace & 7-Theme Style Editor — LiveAudio",
+    title: "OBS Live Caption Workspace & 7-Theme Style Editor | LiveAudio",
     description:
       "Explore the LiveAudio desktop workspace for OBS live captions: local setup, Browser Source URL copy, 7 live subtitle themes, and native Rust controls.",
   },
@@ -76,7 +76,7 @@ const en: ProductTourCopy = {
 
 const es: ProductTourCopy = {
   meta: {
-    title: "Interfaz de subtítulos para OBS y editor de temas — LiveAudio",
+    title: "Interfaz de subtítulos para OBS y editor de temas | LiveAudio",
     description:
       "Recorre la interfaz local de LiveAudio para subtítulos en OBS: configuración de audio, URL de Fuente de navegador y editor en vivo de 7 temas.",
   },

@@ -76,14 +76,14 @@ export interface ObsSetupCopy {
 }
 
 const en: ObsSetupCopy = {
-  title: "How to Add Live Captions to OBS (Free, Local) — LiveAudio",
+  title: "How to Add Live Captions to OBS (Free, Local) | LiveAudio",
   description:
     "Learn how to add free local live captions to OBS Studio in 5 steps using a Browser Source (Local File unchecked), 7 live themes, and local .srt export.",
 
   eyebrow: "// obs setup",
   h1: "Live captions in OBS",
   intro:
-    `Start the system in LiveAudio, then copy its overlay URL into an OBS Browser Source. The /overlay page connects over a local WebSocket with anti-burst reconnection, 7 live themes (default, karaoke, neon, minimal, bold, rgb, typewriter), a loopback-only listener, and an Origin allowlist — while every session records .srt (DaVinci Resolve-ready), .vtt, and .jsonl locally and the stream-safe updater blocks updates while OBS is connected. Windows x64 & Linux x86_64 (${LIVEAUDIO_TAG}).`,
+    `Start the system in LiveAudio, then copy its overlay URL into an OBS Browser Source. The /overlay page connects over a local WebSocket with anti-burst reconnection, 7 live themes (default, karaoke, neon, minimal, bold, rgb, typewriter), a loopback-only listener, and an Origin allowlist. Every session records .srt (DaVinci Resolve-ready), .vtt, and .jsonl locally, and the stream-safe updater blocks updates while OBS is connected. Windows x64 & Linux x86_64 (${LIVEAUDIO_TAG}).`,
 
   introPlain: "Start the system in LiveAudio, then copy the overlay URL into a Browser Source in OBS.",
   url: {
@@ -171,7 +171,7 @@ const en: ObsSetupCopy = {
 };
 
 const es: ObsSetupCopy = {
-  title: "Cómo poner subtítulos en vivo en OBS (gratis) — LiveAudio",
+  title: "Cómo poner subtítulos en vivo en OBS (gratis) | LiveAudio",
   description:
     "Aprende cómo poner subtítulos en vivo en OBS Studio en 5 pasos con Fuente de navegador (Archivo local desmarcado), 7 temas en vivo y exportación .srt.",
 

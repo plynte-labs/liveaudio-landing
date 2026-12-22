@@ -19,7 +19,7 @@ import {
 export const GET: APIRoute = ({ site }) => {
   const base = (site ?? new URL("https://liveaudio.opencohost.com")).href.replace(/\/$/, "");
 
-  const body = `# LiveAudio — Full Reference (${LIVEAUDIO_TAG})
+  const body = `# LiveAudio: Full Reference (${LIVEAUDIO_TAG})
 
 > LiveAudio is a free, open-source (MIT) prebuilt native Rust desktop app for Windows x64 and Linux x86_64 with NVIDIA Parakeet-TDT ONNX + Whisper and a built-in OBS WebSocket/Browser Source overlay. Zero Python, no cloud transcription, no API key, and zero data collected or retained by the desktop app.
 
@@ -114,7 +114,7 @@ Free & open-source (MIT). Local transcription requires no subscription and no AP
 ## FAQ
 
 Q: Is it really 100% local?
-A: Yes. The LiveAudio desktop app collects zero data and retains zero data — audio and transcripts never leave your machine. Outbound desktop network access is limited to on-demand SHA-256 model downloads, an optional 24-hour GitHub Releases check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only the website (liveaudio.opencohost.com) uses Microsoft Clarity.
+A: Yes. The LiveAudio desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine. Outbound desktop network access is limited to on-demand SHA-256 model downloads, an optional 24-hour GitHub Releases check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only the website (liveaudio.opencohost.com) uses Microsoft Clarity.
 
 Q: Does it work on Linux?
 A: Yes. LiveAudio ships prebuilt Linux x86_64 .AppImage and .deb packages alongside the Windows 10/11 x64 installer. System-audio loopback works on both Windows (WASAPI) and Linux (PipeWire/PulseAudio monitor capture + ALSA fallback), and signed Minisign Ed25519 in-app updates work on Windows (NSIS) and Linux .AppImage (.deb updates via GitHub Releases).

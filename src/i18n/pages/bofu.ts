@@ -92,7 +92,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
   "alternatives/localvocal": {
     slug: "alternatives/localvocal",
     breadcrumbLabel: "LocalVocal alternative",
-    title: "LocalVocal Alternative for OBS (Native Rust App) — LiveAudio",
+    title: "LocalVocal Alternative for OBS (Native Rust App) | LiveAudio",
     description:
       "Looking for a LocalVocal alternative for OBS? LiveAudio runs as a separate native Rust app with NVIDIA Parakeet-TDT, Whisper, and Browser Source.",
     eyebrow: "// alternative · obs captions",
@@ -122,7 +122,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
         {
           kicker: "// asr engines",
           title: "NVIDIA Parakeet-TDT + Whisper on ONNX",
-          body: "Includes NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES — ~2× faster on CPU than Whisper small and near-zero silence hallucinations) alongside Whisper (tiny, base, small, turbo) and optional CUDA 12.8.",
+          body: "Includes NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES, ~2× faster on CPU than Whisper small and near-zero silence hallucinations) alongside Whisper (tiny, base, small, turbo) and optional CUDA 12.8.",
           spec: "zero Python · CPU int8 / DirectML / opt. CUDA",
         },
         {
@@ -221,13 +221,13 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
   "alternatives/caption-ninja": {
     slug: "alternatives/caption-ninja",
     breadcrumbLabel: "Caption.Ninja alternative",
-    title: "Offline Caption.Ninja Alternative for OBS — LiveAudio",
+    title: "Offline Caption.Ninja Alternative for OBS | LiveAudio",
     description:
-      "Need an offline Caption.Ninja alternative for OBS? LiveAudio transcribes 100% locally in native Rust with Parakeet-TDT & Whisper — no browser tab.",
+      "Need an offline Caption.Ninja alternative for OBS? LiveAudio transcribes 100% locally in native Rust with Parakeet-TDT & Whisper. No browser tab.",
     eyebrow: "// alternative · offline obs",
     h1: "An offline, local Caption.Ninja alternative for OBS captions.",
     intro:
-      `Need an offline Caption.Ninja alternative for OBS live captions? LiveAudio ${LIVEAUDIO_TAG} transcribes speech 100% locally inside a native Rust desktop app using NVIDIA Parakeet-TDT and Whisper — zero open browser tab dependency and zero cloud transcription.`,
+      `Need an offline Caption.Ninja alternative for OBS live captions? LiveAudio ${LIVEAUDIO_TAG} transcribes speech 100% locally inside a native Rust desktop app using NVIDIA Parakeet-TDT and Whisper, with zero open browser tab dependency and zero cloud transcription.`,
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
     secondaryCta: {
       label: "Compare all options",
@@ -350,7 +350,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
   "nvidia-parakeet-obs-captions": {
     slug: "nvidia-parakeet-obs-captions",
     breadcrumbLabel: "NVIDIA Parakeet-TDT for OBS",
-    title: "NVIDIA Parakeet-TDT Live Captions for OBS — LiveAudio",
+    title: "NVIDIA Parakeet-TDT Live Captions for OBS | LiveAudio",
     description:
       "Run NVIDIA Parakeet-TDT 0.6B v3 live captions for OBS on Windows & Linux: 1390 ms CPU int8 (vs 2877 ms Whisper small), 501 ms DirectML, WER 0.189.",
     eyebrow: "// engine · nvidia parakeet-tdt",
@@ -479,13 +479,13 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
   "linux-obs-live-captions": {
     slug: "linux-obs-live-captions",
     breadcrumbLabel: "Linux OBS live captions",
-    title: "OBS Live Captions on Linux (.AppImage & .deb) — LiveAudio",
+    title: "OBS Live Captions on Linux (.AppImage & .deb) | LiveAudio",
     description:
       "Add local OBS live captions on Linux x86_64 with prebuilt .AppImage and .deb packages, PipeWire/PulseAudio loopback, and Parakeet-TDT or Whisper.",
     eyebrow: "// platform · linux x86_64",
     h1: "OBS live captions on Linux with native .AppImage and .deb builds.",
     intro:
-      `Add local OBS live captions on Linux x86_64 with prebuilt .AppImage and .deb packages — zero Python setup required. LiveAudio ${LIVEAUDIO_TAG} captures microphones or PipeWire/PulseAudio system-audio loopback (with ALSA fallback) and feeds OBS via a local Browser Source.`,
+      `Add local OBS live captions on Linux x86_64 with prebuilt .AppImage and .deb packages, with zero Python setup required. LiveAudio ${LIVEAUDIO_TAG} captures microphones or PipeWire/PulseAudio system-audio loopback (with ALSA fallback) and feeds OBS via a local Browser Source.`,
     downloadCta: `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
     secondaryCta: {
       label: "Set up OBS in 5 steps",
@@ -503,7 +503,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
         {
           kicker: "// prebuilt packages",
           title: ".AppImage and .deb on GitHub Releases",
-          body: "Install with the prebuilt Linux x86_64 .AppImage or .deb package — no Python virtual environments, no pip/uv provisioning, and source compilation is optional for developers only.",
+          body: "Install with the prebuilt Linux x86_64 .AppImage or .deb package: no Python virtual environments, no pip/uv provisioning, and source compilation is optional for developers only.",
           spec: "Linux x86_64 · 100% native Rust + Tauri 2",
         },
         {
@@ -608,7 +608,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
   "obs-live-captions-no-gpu": {
     slug: "obs-live-captions-no-gpu",
     breadcrumbLabel: "OBS captions without a GPU",
-    title: "OBS Live Captions Without a GPU (CPU-First) — LiveAudio",
+    title: "OBS Live Captions Without a GPU (CPU-First) | LiveAudio",
     description:
       "Run OBS live captions without a GPU on 4-thread laptops: CPU-first Parakeet (Recommended) default, auto CPU threads, and Stable Streaming profile.",
     eyebrow: "// hardware · cpu-first",
@@ -638,7 +638,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
         {
           kicker: "// 4-thread laptops",
           title: "Automatic CPU threads switch",
-          body: "With auto_cpu_threads enabled, Parakeet-TDT 0.6B v3 int8 runs smoothly on modest 4-thread CPU-only laptops — measured at 1390 ms on es_media vs 2877 ms for Whisper small (~2× faster).",
+          body: "With auto_cpu_threads enabled, Parakeet-TDT 0.6B v3 int8 runs smoothly on modest 4-thread CPU-only laptops, measured at 1390 ms on es_media vs 2877 ms for Whisper small (~2× faster).",
           spec: "auto_cpu_threads · ~2× faster than Whisper small",
         },
         {
@@ -739,7 +739,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
   "alternatives/localvocal": {
     slug: "alternatives/localvocal",
     breadcrumbLabel: "Alternativa a LocalVocal",
-    title: "Alternativa a LocalVocal para OBS (App Rust) — LiveAudio",
+    title: "Alternativa a LocalVocal para OBS (App Rust) | LiveAudio",
     description:
       "¿Buscas una alternativa a LocalVocal para OBS? LiveAudio es una app nativa en Rust separada con NVIDIA Parakeet-TDT, Whisper y Browser Source.",
     eyebrow: "// alternativa · subtítulos obs",
@@ -769,7 +769,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
         {
           kicker: "// motores asr",
           title: "NVIDIA Parakeet-TDT + Whisper en ONNX",
-          body: "Incluye NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN — ~2× más rápido en CPU que Whisper small y casi sin alucinaciones en silencio) junto con Whisper (tiny, base, small, turbo) y CUDA 12.8 opcional.",
+          body: "Incluye NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN, ~2× más rápido en CPU que Whisper small y casi sin alucinaciones en silencio) junto con Whisper (tiny, base, small, turbo) y CUDA 12.8 opcional.",
           spec: "cero Python · CPU int8 / DirectML / CUDA opc.",
         },
         {
@@ -868,7 +868,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
   "alternatives/caption-ninja": {
     slug: "alternatives/caption-ninja",
     breadcrumbLabel: "Alternativa a Caption.Ninja",
-    title: "Alternativa offline a Caption.Ninja para OBS — LiveAudio",
+    title: "Alternativa offline a Caption.Ninja para OBS | LiveAudio",
     description:
       "¿Buscas una alternativa offline a Caption.Ninja para OBS? LiveAudio transcribe 100% en local con Rust, Parakeet-TDT y Whisper sin pestaña web.",
     eyebrow: "// alternativa · obs sin conexión",
@@ -997,7 +997,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
   "nvidia-parakeet-obs-captions": {
     slug: "nvidia-parakeet-obs-captions",
     breadcrumbLabel: "NVIDIA Parakeet-TDT en OBS",
-    title: "Subtítulos en vivo con NVIDIA Parakeet-TDT para OBS — LiveAudio",
+    title: "Subtítulos en vivo con NVIDIA Parakeet-TDT para OBS | LiveAudio",
     description:
       "Usa NVIDIA Parakeet-TDT 0.6B v3 para subtítulos en OBS: 1390 ms en CPU int8 (vs 2877 ms Whisper small), 501 ms en DirectML y WER 0.189.",
     eyebrow: "// motor · nvidia parakeet-tdt",
@@ -1126,7 +1126,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
   "linux-obs-live-captions": {
     slug: "linux-obs-live-captions",
     breadcrumbLabel: "Subtítulos OBS en Linux",
-    title: "Subtítulos en vivo OBS en Linux (.AppImage y .deb) — LiveAudio",
+    title: "Subtítulos en vivo OBS en Linux (.AppImage y .deb) | LiveAudio",
     description:
       "Pon subtítulos locales en OBS en Linux x86_64 con paquetes .AppImage y .deb, loopback PipeWire/PulseAudio y NVIDIA Parakeet-TDT o Whisper.",
     eyebrow: "// plataforma · linux x86_64",
@@ -1255,7 +1255,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
   "obs-live-captions-no-gpu": {
     slug: "obs-live-captions-no-gpu",
     breadcrumbLabel: "Subtítulos OBS sin GPU",
-    title: "Subtítulos en vivo para OBS sin GPU (CPU) — LiveAudio",
+    title: "Subtítulos en vivo para OBS sin GPU (CPU) | LiveAudio",
     description:
       "Genera subtítulos en vivo para OBS sin GPU en portátiles de 4 hilos: perfil Parakeet (Recomendado) en CPU, hilos automáticos y Stable Streaming.",
     eyebrow: "// hardware · prioridad cpu",
@@ -1285,7 +1285,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
         {
           kicker: "// portátiles de 4 hilos",
           title: "Interruptor automático de hilos CPU",
-          body: "Con auto_cpu_threads activado, Parakeet-TDT 0.6B v3 int8 corre con fluidez en portátiles modestos de 4 hilos — medido en 1390 ms en es_media frente a 2877 ms de Whisper small (~2× más rápido).",
+          body: "Con auto_cpu_threads activado, Parakeet-TDT 0.6B v3 int8 corre con fluidez en portátiles modestos de 4 hilos, medido en 1390 ms en es_media frente a 2877 ms de Whisper small (~2× más rápido).",
           spec: "auto_cpu_threads · ~2× más rápido que Whisper small",
         },
         {

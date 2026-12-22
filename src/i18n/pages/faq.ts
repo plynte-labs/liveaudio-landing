@@ -34,17 +34,17 @@ export interface FaqPageCopy {
 }
 
 const en: FaqPageCopy = {
-  title: "OBS Local Live Captions FAQ (Parakeet & Whisper) — LiveAudio",
+  title: "OBS Local Live Captions FAQ (Parakeet & Whisper) | LiveAudio",
   description:
     "FAQ on local OBS live captions with LiveAudio: zero app data, CPU-only laptops, Linux .AppImage/.deb loopback, NVIDIA Parakeet-TDT vs Whisper, and MIT.",
   eyebrow: "// faq",
   heading: "OBS local live captions FAQ: privacy, Linux, CPU, and accuracy.",
-  lede: `Direct answers about running local OBS live captions with LiveAudio ${LIVEAUDIO_TAG} on Windows and Linux — covering privacy, CPU-only laptops, latency, and hallucinations.`,
+  lede: `Direct answers about running local OBS live captions with LiveAudio ${LIVEAUDIO_TAG} on Windows and Linux: privacy, CPU-only laptops, latency, and hallucinations.`,
   items: [
     {
       question: "Is it really 100% local?",
       answer:
-        `Yes. Running 100% locally is the core benefit: the LiveAudio ${LIVEAUDIO_TAG} desktop app collects zero data and retains zero data — audio and transcripts never leave your machine, with native Rust + ONNX Runtime (zero Python) and zero telemetry. Only this website (liveaudio.opencohost.com) uses Microsoft Clarity for web analytics.`,
+        `Yes. Running 100% locally is the core benefit: the LiveAudio ${LIVEAUDIO_TAG} desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine, with native Rust + ONNX Runtime (zero Python) and zero telemetry. Only this website (liveaudio.opencohost.com) uses Microsoft Clarity for web analytics.`,
     },
     {
       question: "Does it work on Linux?",
@@ -54,7 +54,7 @@ const en: FaqPageCopy = {
     {
       question: "Is it free and open-source?",
       answer:
-        "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key — you only pay your own electricity, and hardware is not included.",
+        "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key. You only pay your own electricity (hardware is not included).",
     },
     {
       question: "Do I need a GPU?",
@@ -85,7 +85,7 @@ const en: FaqPageCopy = {
     {
       question: "Whisper writes words I never said. Why?",
       answer:
-        "Switch to NVIDIA Parakeet-TDT 0.6B v3 first for EN/ES: its transducer decoder emits blank on silence and noise, giving near-zero silence hallucinations. If you use Whisper (for other languages, translate-to-English, or context prompts), enable the upgraded word-boundary edge-trimming Blacklist in Settings > Advanced — it strips filler phrases only at utterance edges so long sentences are not dropped.",
+        "Switch to NVIDIA Parakeet-TDT 0.6B v3 first for EN/ES: its transducer decoder emits blank on silence and noise, giving near-zero silence hallucinations. If you use Whisper (for other languages, translate-to-English, or context prompts), enable the upgraded word-boundary edge-trimming Blacklist in Settings > Advanced. It strips filler phrases only at utterance edges so long sentences are not dropped.",
     },
   ],
   closingEyebrow: "// download",
@@ -106,7 +106,7 @@ const es: FaqPageCopy = {
     {
       question: "¿De verdad es 100% local?",
       answer:
-        `Sí. Ejecutarse 100% en tu equipo es el beneficio principal: la aplicación de escritorio LiveAudio ${LIVEAUDIO_TAG} no recopila ni retiene ningún dato — el audio y las transcripciones nunca salen de tu equipo, con Rust nativo + ONNX Runtime (cero Python) y cero telemetría. Solo este sitio web (liveaudio.opencohost.com) utiliza Microsoft Clarity para analítica web.`,
+        `Sí. Ejecutarse 100% en tu equipo es el beneficio principal: la aplicación de escritorio LiveAudio ${LIVEAUDIO_TAG} no recopila ni retiene ningún dato. El audio y las transcripciones nunca salen de tu equipo, con Rust nativo + ONNX Runtime (cero Python) y cero telemetría. Solo este sitio web (liveaudio.opencohost.com) utiliza Microsoft Clarity para analítica web.`,
     },
     {
       question: "¿Funciona en Linux?",
@@ -116,7 +116,7 @@ const es: FaqPageCopy = {
     {
       question: "¿Es gratis y de código abierto?",
       answer:
-        "Sí. LiveAudio es gratuito y de código abierto bajo licencia MIT, sin suscripción y sin clave API — solo pagas tu propia electricidad, y el hardware no está incluido.",
+        "Sí. LiveAudio es gratuito y de código abierto bajo licencia MIT, sin suscripción y sin clave API. Solo pagas tu propia electricidad (el hardware no está incluido).",
     },
     {
       question: "¿Necesito una GPU?",

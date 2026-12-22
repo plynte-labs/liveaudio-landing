@@ -73,7 +73,7 @@ export interface GettingStartedCopy {
 }
 
 const EN: GettingStartedCopy = {
-  title: "Set Up Local OBS Captions (Windows & Linux) — LiveAudio",
+  title: "Set Up Local OBS Captions (Windows & Linux) | LiveAudio",
   description:
     "Set up local OBS captions on Windows x64 (.exe) or Linux x86_64 (.AppImage/.deb) with NVIDIA Parakeet-TDT or Whisper, zero Python, and zero app data.",
   eyebrow: "// getting-started",
@@ -125,7 +125,7 @@ const EN: GettingStartedCopy = {
       rungs: [
         {
           label: "CPU (int8)",
-          detail: "Automatic CPU threads switch — Parakeet-TDT int8 is ~2× faster on CPU than Whisper small and smooth on 4-thread laptops.",
+          detail: "Automatic CPU threads switch: Parakeet-TDT int8 is ~2× faster on CPU than Whisper small and smooth on 4-thread laptops.",
           tone: "go",
         },
         {
@@ -212,7 +212,7 @@ const ES: GettingStartedCopy = {
       rungs: [
         {
           label: "CPU (int8)",
-          detail: "Hilos de CPU automáticos — Parakeet-TDT int8 es ~2× más rápido en CPU que Whisper small y fluido en equipos de 4 hilos.",
+          detail: "Hilos de CPU automáticos: Parakeet-TDT int8 es ~2× más rápido en CPU que Whisper small y fluido en equipos de 4 hilos.",
           tone: "go",
         },
         {

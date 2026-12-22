@@ -175,14 +175,14 @@ export interface DownloadCopy {
 }
 
 const EN: DownloadCopy = {
-  title: `Download LiveAudio ${LIVEAUDIO_TAG} — Free Local OBS Captions`,
+  title: `Download LiveAudio ${LIVEAUDIO_TAG} | Free Local OBS Captions`,
   description:
     `Download LiveAudio ${LIVEAUDIO_TAG} for Windows (.exe) & Linux (.AppImage/.deb). Free MIT local OBS live captions with Parakeet-TDT & Whisper, zero Python.`,
 
   consoleEyebrow: `// download · ${LIVEAUDIO_TAG} · 100% rust + tauri 2`,
   heading: `Download LiveAudio ${LIVEAUDIO_TAG}.`,
   subheading:
-    "Download free, open-source (MIT) OBS live captions for Windows x64 and Linux x86_64. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES, on-demand download) and Whisper on native Rust + ONNX Runtime — zero Python, no API key, and zero data collected or retained by the desktop app.",
+    "Download free, open-source (MIT) OBS live captions for Windows x64 and Linux x86_64. Powered by NVIDIA Parakeet-TDT 0.6B v3 (recommended for EN/ES, on-demand download) and Whisper on native Rust + ONNX Runtime. Zero Python, no API key, and zero data collected or retained by the desktop app.",
   detecting: "Detecting OS…",
   detectedPrefix: "Detected:",
   recommendedTag: "recommended",
@@ -226,36 +226,36 @@ const EN: DownloadCopy = {
       filename: WINDOWS_INSTALLER_FILENAME,
       url: WINDOWS_INSTALLER_URL,
       size: WINDOWS_INSTALLER_SIZE,
-      use: "Windows x64 installer (primary) — NSIS, Minisign Ed25519 signed in-app updater, WASAPI loopback, VC++ runtime bundled",
+      use: "Windows x64 installer (primary): NSIS, Minisign Ed25519 signed in-app updater, WASAPI loopback, VC++ runtime bundled",
     },
     {
       filename: LINUX_APPIMAGE_FILENAME,
       url: LINUX_APPIMAGE_URL,
       size: LINUX_APPIMAGE_SIZE,
-      use: "Linux x86_64 desktop app — AppImage with PipeWire/PulseAudio loopback (ALSA fallback) and Minisign Ed25519 signed in-app updates",
+      use: "Linux x86_64 desktop app: AppImage with PipeWire/PulseAudio loopback (ALSA fallback) and Minisign Ed25519 signed in-app updates",
     },
     {
       filename: LINUX_DEB_FILENAME,
       url: LINUX_DEB_URL,
       size: LINUX_DEB_SIZE,
-      use: "Linux x86_64 desktop app — .deb package with PipeWire/PulseAudio loopback (ALSA fallback); update via GitHub Releases",
+      use: "Linux x86_64 desktop app: .deb package with PipeWire/PulseAudio loopback (ALSA fallback); update via GitHub Releases",
     },
     {
       filename: WINDOWS_CLI_FILENAME,
       url: WINDOWS_CLI_URL,
       size: WINDOWS_CLI_SIZE,
-      use: "Windows x64 — CLI (including liveaudio-cli mcp) and ASR worker only (not the desktop app)",
+      use: "Windows x64: CLI (including liveaudio-cli mcp) and ASR worker only (not the desktop app)",
     },
     {
       filename: LINUX_CLI_FILENAME,
       url: LINUX_CLI_URL,
       size: LINUX_CLI_SIZE,
-      use: "Linux x86_64 — CLI (including liveaudio-cli mcp) and ASR worker only (not the desktop app)",
+      use: "Linux x86_64: CLI (including liveaudio-cli mcp) and ASR worker only (not the desktop app)",
     },
     {
       filename: `${LIVEAUDIO_TAG} release notes & SHA256SUMS`,
       url: RELEASE_LATEST_URL,
-      size: "—",
+      size: "N/A",
       use: "changelog, checksums, and source archives on GitHub Releases",
     },
   ],
@@ -270,7 +270,7 @@ const EN: DownloadCopy = {
     },
     {
       tag: "parakeet + whisper",
-      title: "NVIDIA Parakeet-TDT & Whisper — zero Python",
+      title: "NVIDIA Parakeet-TDT & Whisper (zero Python)",
       body: "LiveAudio ships 100% native Rust with zero Python setup. NVIDIA Parakeet-TDT 0.6B v3 is recommended for EN/ES (~2× faster on CPU than Whisper small, near-zero silence hallucinations, hardware-matched on-demand download with CPU fallback), while Whisper remains available for other languages, translate-to-English, and context prompts.",
     },
     {
@@ -321,7 +321,7 @@ const EN: DownloadCopy = {
       rows: [
         { k: "os", v: "Windows 10/11 x64 (.exe), Linux x86_64 (.AppImage / .deb)" },
         { k: "audio", v: "Microphone + system-audio loopback on Windows (WASAPI) and Linux (PipeWire/PulseAudio + ALSA fallback)" },
-        { k: "cpu / gpu", v: "GPU optional — Parakeet-TDT int8 runs smoothly on 4-thread CPU-only laptops; DirectML & optional CUDA 12.8 supported" },
+        { k: "cpu / gpu", v: "GPU optional. Parakeet-TDT int8 runs smoothly on 4-thread CPU-only laptops; DirectML & optional CUDA 12.8 supported" },
         { k: "ram", v: "4 GB minimum (8 GB+ recommended)" },
         { k: "disk", v: "250 MB (app) + ~500 MB–1.5 GB per cached model; zero Python" },
       ],
@@ -332,7 +332,7 @@ const EN: DownloadCopy = {
         { k: "parakeet", v: "NVIDIA Parakeet-TDT 0.6B v3 (recommended EN/ES) on ONNX Runtime (int8 CPU / DirectML GPU)" },
         { k: "whisper", v: "Whisper (tiny / base / small / turbo) for other languages, translate-to-English & context prompts" },
         { k: "cuda (opt)", v: "Optional NVIDIA CUDA 12.8 via CTranslate2 worker (opt-in download with cuBLAS 12.8 / cuDNN 9 + ONNX fallback)" },
-        { k: "network", v: "On-demand SHA-256 model downloads, optional 24 h release check (zero telemetry, toggleable), opt-in CUDA download — audio & transcripts never leave your PC" },
+        { k: "network", v: "On-demand SHA-256 model downloads, optional 24 h release check (zero telemetry, toggleable), and opt-in CUDA download. Audio & transcripts never leave your PC" },
       ],
     },
   ],
@@ -345,14 +345,14 @@ const EN: DownloadCopy = {
 };
 
 const ES: DownloadCopy = {
-  title: `Descargar LiveAudio ${LIVEAUDIO_TAG} — Subtítulos locales OBS`,
+  title: `Descargar LiveAudio ${LIVEAUDIO_TAG} | Subtítulos locales OBS`,
   description:
     `Descarga LiveAudio ${LIVEAUDIO_TAG} para Windows (.exe) y Linux (.AppImage/.deb): subtítulos locales gratis para OBS con Parakeet-TDT y Whisper.`,
 
   consoleEyebrow: `// descargar · ${LIVEAUDIO_TAG} · 100% rust + tauri 2`,
   heading: `Descargar LiveAudio ${LIVEAUDIO_TAG}.`,
   subheading:
-    "Descarga subtítulos en vivo locales y gratis (MIT) para OBS en Windows x64 y Linux x86_64. Impulsado por NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN, descarga bajo demanda) y Whisper en Rust nativo + ONNX Runtime — cero Python, sin clave API y sin recolección ni retención de datos en la app de escritorio.",
+    "Descarga subtítulos en vivo locales y gratis (MIT) para OBS en Windows x64 y Linux x86_64. Impulsado por NVIDIA Parakeet-TDT 0.6B v3 (recomendado para ES/EN, descarga bajo demanda) y Whisper en Rust nativo + ONNX Runtime. Cero Python, sin clave API y sin recolección ni retención de datos en la app de escritorio.",
   detecting: "Detectando SO…",
   detectedPrefix: "Detectado:",
   recommendedTag: "recomendado",
@@ -396,36 +396,36 @@ const ES: DownloadCopy = {
       filename: WINDOWS_INSTALLER_FILENAME,
       url: WINDOWS_INSTALLER_URL,
       size: WINDOWS_INSTALLER_SIZE,
-      use: "Instalador Windows x64 (primario) — NSIS, actualizador firmado Minisign Ed25519, loopback WASAPI, runtime VC++ incluido",
+      use: "Instalador Windows x64 (primario): NSIS, actualizador firmado Minisign Ed25519, loopback WASAPI, runtime VC++ incluido",
     },
     {
       filename: LINUX_APPIMAGE_FILENAME,
       url: LINUX_APPIMAGE_URL,
       size: LINUX_APPIMAGE_SIZE,
-      use: "App de escritorio Linux x86_64 — AppImage con loopback PipeWire/PulseAudio (respaldo ALSA) y actualizaciones firmadas Minisign Ed25519",
+      use: "App de escritorio Linux x86_64: AppImage con loopback PipeWire/PulseAudio (respaldo ALSA) y actualizaciones firmadas Minisign Ed25519",
     },
     {
       filename: LINUX_DEB_FILENAME,
       url: LINUX_DEB_URL,
       size: LINUX_DEB_SIZE,
-      use: "App de escritorio Linux x86_64 — paquete .deb con loopback PipeWire/PulseAudio (respaldo ALSA); actualizar vía GitHub Releases",
+      use: "App de escritorio Linux x86_64: paquete .deb con loopback PipeWire/PulseAudio (respaldo ALSA); actualizar vía GitHub Releases",
     },
     {
       filename: WINDOWS_CLI_FILENAME,
       url: WINDOWS_CLI_URL,
       size: WINDOWS_CLI_SIZE,
-      use: "Windows x64 — solo CLI (incluido liveaudio-cli mcp) y worker ASR (no la app de escritorio)",
+      use: "Windows x64: solo CLI (incluido liveaudio-cli mcp) y worker ASR (no la app de escritorio)",
     },
     {
       filename: LINUX_CLI_FILENAME,
       url: LINUX_CLI_URL,
       size: LINUX_CLI_SIZE,
-      use: "Linux x86_64 — solo CLI (incluido liveaudio-cli mcp) y worker ASR (no la app de escritorio)",
+      use: "Linux x86_64: solo CLI (incluido liveaudio-cli mcp) y worker ASR (no la app de escritorio)",
     },
     {
       filename: `notas de ${LIVEAUDIO_TAG} y SHA256SUMS`,
       url: RELEASE_LATEST_URL,
-      size: "—",
+      size: "N/A",
       use: "changelog, sumas de verificación y código fuente en GitHub Releases",
     },
   ],
@@ -440,7 +440,7 @@ const ES: DownloadCopy = {
     },
     {
       tag: "parakeet + whisper",
-      title: "NVIDIA Parakeet-TDT y Whisper — cero Python",
+      title: "NVIDIA Parakeet-TDT y Whisper (cero Python)",
       body: "LiveAudio es 100% Rust nativo sin preparación de Python. NVIDIA Parakeet-TDT 0.6B v3 es la opción recomendada para ES/EN (~2× más rápido en CPU que Whisper small, casi sin alucinaciones en silencio, descarga adaptada al hardware bajo demanda con respaldo CPU), y Whisper sigue disponible para otros idiomas, traducción al inglés y prompts de contexto.",
     },
     {
@@ -491,7 +491,7 @@ const ES: DownloadCopy = {
       rows: [
         { k: "so", v: "Windows 10/11 x64 (.exe), Linux x86_64 (.AppImage / .deb)" },
         { k: "audio", v: "Micrófono + loopback de audio del sistema en Windows (WASAPI) y Linux (PipeWire/PulseAudio + respaldo ALSA)" },
-        { k: "cpu / gpu", v: "GPU opcional — Parakeet-TDT int8 corre fluido en portátiles de 4 hilos sin GPU; admite DirectML y CUDA 12.8 opcional" },
+        { k: "cpu / gpu", v: "GPU opcional. Parakeet-TDT int8 corre fluido en portátiles de 4 hilos sin GPU; admite DirectML y CUDA 12.8 opcional" },
         { k: "ram", v: "4 GB mínimo (8 GB+ recomendado)" },
         { k: "disco", v: "250 MB (app) + ~500 MB–1.5 GB por modelo en caché; cero Python" },
       ],
@@ -502,7 +502,7 @@ const ES: DownloadCopy = {
         { k: "parakeet", v: "NVIDIA Parakeet-TDT 0.6B v3 (recomendado ES/EN) sobre ONNX Runtime (int8 CPU / DirectML GPU)" },
         { k: "whisper", v: "Whisper (tiny / base / small / turbo) para otros idiomas, traducción al inglés y prompts de contexto" },
         { k: "cuda (opt)", v: "NVIDIA CUDA 12.8 opcional vía worker CTranslate2 (descarga voluntaria con cuBLAS 12.8 / cuDNN 9 + respaldo ONNX)" },
-        { k: "red", v: "Descarga bajo demanda de modelos verificados por SHA-256, comprobación opcional cada 24 h (cero telemetría) y CUDA opcional — audio y transcripciones nunca salen de tu equipo" },
+        { k: "red", v: "Descarga bajo demanda de modelos verificados por SHA-256, comprobación opcional cada 24 h (cero telemetría) y CUDA opcional. El audio y las transcripciones nunca salen de tu equipo" },
       ],
     },
   ],

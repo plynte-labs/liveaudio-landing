@@ -30,7 +30,7 @@ export const ui = {
     // Common buttons / CTAs (chrome-level; page heroes own their own copy)
     "cta.download": `Download LiveAudio ${LIVEAUDIO_TAG} (free)`,
     "cta.github": "GitHub",
-    "cta.x": "X (@franguhh) — bug reports & collabs",
+    "cta.x": "X (@franguhh): bug reports & collabs",
     "cta.xShort": "X · @franguhh",
     "cta.copy": "Copy",
     "cta.copied": "copied",
@@ -85,7 +85,7 @@ export const ui = {
     // Common buttons / CTAs
     "cta.download": `Descargar LiveAudio ${LIVEAUDIO_TAG} (gratis)`,
     "cta.github": "GitHub",
-    "cta.x": "X (@franguhh) — reportes y colaboraciones",
+    "cta.x": "X (@franguhh): reportes y colaboraciones",
     "cta.xShort": "X · @franguhh",
     "cta.copy": "Copiar",
     "cta.copied": "copiado",

@@ -171,7 +171,7 @@ export interface HomeCopy {
 
 const en: HomeCopy = {
   meta: {
-    title: "Free Local Live Captions for OBS — LiveAudio (Windows & Linux)",
+    title: "Free Local Live Captions for OBS | LiveAudio (Windows & Linux)",
     description:
       "Add free local live captions to OBS on Windows and Linux. Native Rust app with NVIDIA Parakeet-TDT and Whisper, zero Python, no API key, zero app data.",
   },
@@ -194,11 +194,11 @@ const en: HomeCopy = {
     setupAlt:
       "LiveAudio native Rust and Tauri 2 main window showing the Setup tab (audio source, spoken language, Balanced profile), Live Subtitles Feed, OBS Studio Browser Source URL with Copy URL button, and Event Log.",
     setupCaption:
-      "Native Rust + Tauri 2 desktop capture (v1.6.0 baseline UI) — Setup tab, live subtitle feed, and one-click Copy URL for OBS Browser Source.",
+      "Native Rust + Tauri 2 desktop capture (v1.6.0 baseline UI): Setup tab, live subtitle feed, and one-click Copy URL for OBS Browser Source.",
     styleAlt:
       "LiveAudio native Rust and Tauri 2 Style tab showing the built-in style selector, custom preset controls (Save, Delete, Reset), and live subtitle preview.",
     styleCaption:
-      "Live Style Editor capture (v1.6.0 baseline UI) — switch live across 7 built-in OBS themes (default, karaoke, neon, minimal, bold, rgb, typewriter) and custom presets.",
+      "Live Style Editor capture (v1.6.0 baseline UI): switch live across 7 built-in OBS themes (default, karaoke, neon, minimal, bold, rgb, typewriter) and custom presets.",
     setupTitle: "Setup Home & Live Subtitles",
     styleTitle: "7-Theme Live Style Editor",
     expandLabel: "Expand",
@@ -215,7 +215,7 @@ const en: HomeCopy = {
       {
         kicker: "// zero app data",
         title: "Is it really 100% local?",
-        body: "Yes. Running 100% locally is the core benefit: the desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine — outbound requests are limited to on-demand SHA-256 model downloads, an optional 24 h update check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only this website uses Microsoft Clarity for web analytics.",
+        body: "Yes. Running 100% locally is the core benefit: the desktop app collects zero data and retains zero data. Audio and transcripts never leave your machine. Outbound requests are limited to on-demand SHA-256 model downloads, an optional 24 h update check (zero telemetry, toggleable), and opt-in CUDA runtime downloads. Only this website uses Microsoft Clarity for web analytics.",
         spec: "zero app data · zero telemetry · 100% native Rust · zero Python",
       },
       {
@@ -295,7 +295,7 @@ const en: HomeCopy = {
 
   ws: {
     eyebrow: "// integration",
-    title: "Works with OBS — or any WebSocket client.",
+    title: "Works with OBS or any WebSocket client.",
     body: "LiveAudio broadcasts clean subtitle JSON over a local WebSocket (ws://127.0.0.1:8765). OBS connects through the built-in /overlay Browser Source with 7 live themes and anti-burst reconnection, protected by a loopback-only listener and configurable Origin allowlist against Cross-Site WebSocket Hijacking (CSWSH).",
     codeTab: "ws://127.0.0.1:8765",
     codeLines: [
@@ -368,7 +368,7 @@ const en: HomeCopy = {
     eyebrow: "// the math",
     heading: "Local beats per-minute pricing.",
     intro:
-      "Cloud ASR APIs bill per minute; LiveAudio bills you nothing. Compare what cloud transcription would cost against your own electricity — hardware not included.",
+      "Cloud ASR APIs bill per minute; LiveAudio bills you nothing. Compare what cloud transcription would cost against your own electricity (hardware not included).",
   },
 
   features: {
@@ -417,7 +417,7 @@ const en: HomeCopy = {
       {
         question: "Is it free and open-source?",
         answer:
-          "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key — audio and transcripts never leave your machine.",
+          "Yes. LiveAudio is free and open-source under the MIT license, with no subscription and no API key. Audio and transcripts never leave your machine.",
       },
     ],
     cta: "Read the full FAQ",
@@ -434,7 +434,7 @@ const en: HomeCopy = {
 
 const es: HomeCopy = {
   meta: {
-    title: "Subtítulos en vivo gratis y locales para OBS — LiveAudio",
+    title: "Subtítulos en vivo gratis y locales para OBS | LiveAudio",
     description:
       "Subtítulos en vivo gratis y locales para OBS en Windows y Linux. App nativa en Rust con NVIDIA Parakeet-TDT y Whisper, cero Python y sin clave API.",
   },
@@ -457,11 +457,11 @@ const es: HomeCopy = {
     setupAlt:
       "Ventana principal de LiveAudio en Rust nativo y Tauri 2 mostrando la pestaña Setup (fuente de audio, idioma hablado, perfil Balanced), feed de subtítulos en vivo, URL de fuente de navegador de OBS Studio con botón Copiar URL y registro de eventos.",
     setupCaption:
-      "Captura de escritorio Rust + Tauri 2 (interfaz base v1.6.0) — pestaña de configuración, feed de subtítulos en vivo y botón Copiar URL para OBS Studio.",
+      "Captura de escritorio Rust + Tauri 2 (interfaz base v1.6.0): pestaña de configuración, feed de subtítulos en vivo y botón Copiar URL para OBS Studio.",
     styleAlt:
       "Pestaña Style de LiveAudio en Rust nativo y Tauri 2 mostrando el selector de estilos integrados, gestión de presets (Guardar, Eliminar, Restablecer) y vista previa en vivo.",
     styleCaption:
-      "Captura del editor de estilos en vivo (interfaz base v1.6.0) — cambia al instante entre 7 temas integrados para OBS (default, karaoke, neon, minimal, bold, rgb, typewriter) y presets propios.",
+      "Captura del editor de estilos en vivo (interfaz base v1.6.0): cambia al instante entre 7 temas integrados para OBS (default, karaoke, neon, minimal, bold, rgb, typewriter) y presets propios.",
     setupTitle: "Inicio de configuración y subtítulos en vivo",
     styleTitle: "Editor de estilos en vivo (7 temas)",
     expandLabel: "Ampliar",
@@ -558,7 +558,7 @@ const es: HomeCopy = {
 
   ws: {
     eyebrow: "// integración",
-    title: "Funciona con OBS — o cualquier cliente WebSocket.",
+    title: "Funciona con OBS o cualquier cliente WebSocket.",
     body: "LiveAudio emite subtítulos en JSON limpio por un WebSocket local (ws://127.0.0.1:8765). OBS se conecta mediante el overlay integrado /overlay con 7 temas en vivo y reconexión anti-ráfagas, protegido por un listener solo loopback y lista blanca de orígenes contra secuestro de WebSocket (CSWSH).",
     codeTab: "ws://127.0.0.1:8765",
     codeLines: [
@@ -631,7 +631,7 @@ const es: HomeCopy = {
     eyebrow: "// las cuentas",
     heading: "Lo local le gana al pago por minuto.",
     intro:
-      "Las APIs de ASR en la nube cobran por minuto; LiveAudio no te cobra nada. Compara lo que costaría la transcripción en la nube frente a tu propia electricidad — el hardware no está incluido.",
+      "Las APIs de ASR en la nube cobran por minuto; LiveAudio no te cobra nada. Compara lo que costaría la transcripción en la nube frente a tu propia electricidad (el hardware no está incluido).",
   },
 
   features: {

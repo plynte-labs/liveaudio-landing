@@ -62,7 +62,7 @@ export interface VsCopy {
 }
 
 const en: VsCopy = {
-  title: "LocalVocal & Caption.Ninja Alternative for OBS — LiveAudio",
+  title: "LocalVocal & Caption.Ninja Alternative for OBS | LiveAudio",
   description:
     "Compare LiveAudio vs LocalVocal, Caption.Ninja, and cloud ASR for OBS captions: native Rust app, Parakeet-TDT & Whisper, Windows/Linux, zero app data.",
   eyebrow: "// compare",
@@ -200,7 +200,7 @@ const en: VsCopy = {
 };
 
 const es: VsCopy = {
-  title: "Alternativa a LocalVocal y Caption.Ninja para OBS — LiveAudio",
+  title: "Alternativa a LocalVocal y Caption.Ninja para OBS | LiveAudio",
   description:
     "Compara LiveAudio frente a LocalVocal, Caption.Ninja y ASR en la nube para OBS: app nativa en Rust con Parakeet-TDT y Whisper en Windows y Linux.",
   eyebrow: "// comparativa",
