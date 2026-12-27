@@ -135,7 +135,10 @@ const dialogItems = captures.map((item) => ({
         {copy.dialogLabel}
       </h3>
       <div class="demo-dialog-image-wrap">
-        <img data-demo-image alt="" />
+        <button type="button" data-demo-zoom aria-pressed="false"
+          aria-label={lang === "es" ? "Ampliar captura" : "Zoom screenshot"}>
+          <img data-demo-image alt="" />
+        </button>
       </div>
       <div class="demo-dialog-nav" aria-label={copy.dialogLabel}>
         <button type="button" class="btn btn-secondary" data-demo-prev>
@@ -159,6 +162,22 @@ const dialogItems = captures.map((item) => ({
     const prevBtn = dialog.querySelector("[data-demo-prev]");
     const nextBtn = dialog.querySelector("[data-demo-next]");
     const image = dialog.querySelector("[data-demo-image]");
+    const zoom = dialog.querySelector("[data-demo-zoom]");
+    if (!(zoom instanceof HTMLButtonElement)) return;
+    const setZoom = (enabled) => {
+      zoom.setAttribute("aria-pressed", String(enabled));
+      zoom.scrollTo(0, 0);
+    };
+    zoom.addEventListener("click", (event) => {
+      const enabled = zoom.getAttribute("aria-pressed") !== "true";
+      const rect = zoom.getBoundingClientRect();
+      setZoom(enabled);
+      if (enabled) {
+        const x = event.detail ? event.clientX - rect.left : rect.width / 2;
+        const y = event.detail ? event.clientY - rect.top : rect.height / 2;
+        zoom.scrollTo(2 * x - rect.width / 2, 2 * y - rect.height / 2);
+      }
+    });
     const title = dialog.querySelector("[data-demo-title]");
     const count = dialog.querySelector("[data-demo-count]");
     let active = 0;
@@ -168,6 +187,7 @@ const dialogItems = captures.map((item) => ({
       const item = dialogItems[active];
       if (!(image instanceof HTMLImageElement) || !item) return;
       image.src = item.src;
+      setZoom(false);
       image.width = item.width;
       image.height = item.height;
       image.alt = item.alt;
@@ -416,14 +436,30 @@ const dialogItems = captures.map((item) => ({
     background: var(--color-bg);
     border-radius: var(--radius-sm);
   }
-  .demo-dialog-image-wrap img {
+  [data-demo-zoom] {
     display: block;
-    width: auto;
-    height: auto;
-    max-width: 100%;
-    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    overflow: auto;
+    cursor: zoom-in;
+    outline-offset: -3px;
+  }
+  [data-demo-zoom] img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
     object-fit: contain;
-    flex-shrink: 0;
+  }
+  [data-demo-zoom][aria-pressed="true"] {
+    cursor: zoom-out;
+  }
+  [data-demo-zoom][aria-pressed="true"] img {
+    width: 200%;
+    height: 200%;
   }
   .demo-dialog-count {
     color: var(--color-text-muted);
