@@ -60,7 +60,7 @@ const otherLangLabel = lang === "en" ? tt("lang.es") : tt("lang.en");
 const mobileLinks = navItems.map(({ href, label }) => ({ href, label, active: isActive(href) }));
 ---
 
-<header class="site-header" data-header>
+<header class="site-header" data-header data-hero-visible={currentPath === normalize(homeHref) ? "true" : undefined}>
   <nav
     class="container site-nav"
     aria-label={lang === "es" ? "Navegación principal" : "Primary"}
@@ -197,6 +197,19 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label, active: is
   </nav>
 </header>
 
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header][data-hero-visible]");
+  const hero = document.querySelector(".hero");
+  if (header && hero && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      header.toggleAttribute("data-hero-visible", entry.isIntersecting);
+    }, { rootMargin: `-${header.offsetHeight}px 0px 0px` });
+    observer.observe(hero);
+  } else {
+    header?.removeAttribute("data-hero-visible");
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;
@@ -236,6 +249,14 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label, active: is
   }
   .brand-link:hover {
     text-decoration: none;
+  }
+  .site-header[data-hero-visible] .brand-link img {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-link img {
+      transition: opacity 160ms var(--ease-mech);
+    }
   }
   .brand-name {
     font-weight: 800;
