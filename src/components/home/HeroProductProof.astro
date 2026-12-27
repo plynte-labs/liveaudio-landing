@@ -1,7 +1,7 @@
 ---
 import type { HomeCopy } from "../../i18n/pages/home";
 import { Picture } from "astro:assets";
-import setupHomeImg from "../../assets/media/v1-6-0-setup-home.webp";
+import liveImg from "../../assets/media/live-transcription.png";
 
 interface Props {
   copy: HomeCopy["hero"];
@@ -31,10 +31,10 @@ const { copy, expandLabel, downloadHref, gettingStartedHref } = Astro.props;
 
     <button type="button" class="hero-proof" data-demo-trigger data-index="0" aria-label={expandLabel + ": " + copy.proofAlt}>
       <Picture
-        src={setupHomeImg}
+        src={liveImg}
         formats={["avif", "webp"]}
         fallbackFormat="webp"
-        widths={[480, 768, 960, 1440, 1600]}
+        widths={[480, 768, 960, 1042]}
         sizes="(min-width: 1440px) 766px, (min-width: 1280px) calc(58vw - 69px), (min-width: 1200px) 605px, (min-width: 960px) calc(56vw - 67px), (min-width: 768px) min(702px, calc(100vw - 82px)), calc(100vw - 66px)"
         alt={copy.proofAlt}
         fetchpriority="high"
