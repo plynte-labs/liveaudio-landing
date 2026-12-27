@@ -319,7 +319,7 @@ const EN: Record<BofuSlug, BofuPageCopy> = {
         {
           label: "Download LiveAudio",
           route: "download",
-          desc: "Free MIT installers and Linux packages for v1.6.6.",
+          desc: `Free MIT installers and Linux packages for ${LIVEAUDIO_TAG}.`,
         },
         {
           label: "Full comparison table",
@@ -971,7 +971,7 @@ const ES: Record<BofuSlug, BofuPageCopy> = {
         {
           label: "Descargar LiveAudio",
           route: "download",
-          desc: "Instalador gratis (MIT) y paquetes Linux para la v1.6.6.",
+          desc: `Instalador gratis (MIT) y paquetes Linux para la ${LIVEAUDIO_TAG}.`,
         },
         {
           label: "Tabla comparativa completa",

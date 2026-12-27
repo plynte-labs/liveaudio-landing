@@ -132,7 +132,7 @@
     /* ---- Layout ---- */
     --container-max: 1200px;
     --site-nav-height: 64px;
-    --site-header-offset: calc(var(--site-nav-height) + 2px); /* glass borders */
+    --site-header-offset: calc(var(--site-nav-height) + 2px); /* header borders */
     --measure: 68ch;
     --measure-docs: 72ch;
     --transport-bar-height: calc(68px + env(safe-area-inset-bottom)); /* CTA height + iOS safe area, reserved by marketing pages */
@@ -340,16 +340,6 @@
   }
   .section-glow > * { position: relative; z-index: 1; }
 
-  /* Glass — RESERVED for nav header only */
-  .glass {
-    background: rgba(18, 25, 34, 0.90);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--color-border-soft);
-  }
-  @supports not (backdrop-filter: blur(12px)) {
-    .glass { background: var(--color-surface); }
-  }
   .glass-accent {
     background: var(--color-green-faint);
     backdrop-filter: blur(12px);

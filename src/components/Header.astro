@@ -1,6 +1,6 @@
 ---
 /**
- * Header / Nav — THE SIGNAL DESK sticky glass nav (per the design system).
+ * Header / Nav — THE SIGNAL DESK sticky nav.
  *
  * Left:   wordmark `LiveAudio` (Inter 800) + outlined release link.
  * Center: mono lowercase links (product-tour / getting-started / obs-setup /
@@ -60,7 +60,7 @@ const otherLangLabel = lang === "en" ? tt("lang.es") : tt("lang.en");
 const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
 ---
 
-<header class="site-header glass" data-header>
+<header class="site-header" data-header>
   <nav
     class="container site-nav"
     aria-label={lang === "es" ? "Navegación principal" : "Primary"}
@@ -202,7 +202,8 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     position: sticky;
     top: 0;
     z-index: 50;
-    border-bottom: 1px solid var(--color-border-soft);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-soft);
     /* Top "signal in" hairline — a quiet emerald edge that reads as the
        instrument's input rail. Faint token only; no glow. */
     box-shadow: inset 0 1px 0 var(--color-green-faint);
