@@ -14,6 +14,7 @@ import { localizedPath, type Locale } from "../i18n/routes";
 import { t } from "../i18n/ui";
 
 export interface MobileNavLink {
+  active?: boolean;
   href: string;
   label: string;
 }
@@ -142,9 +143,10 @@ const resolvedLinks: MobileNavLink[] =
                 <a
                   class="mobilenav-link"
                   href={link.href}
+                  aria-current={link.active ? "page" : undefined}
                   data-mobilenav-link
                 >
-                  {link.label}
+                  <span aria-hidden="true" class="mobile-caret">{">"}</span>{link.label}
                 </a>
               </li>
             ))
@@ -358,14 +360,20 @@ const resolvedLinks: MobileNavLink[] =
     transform-origin: center;
     transition: transform 140ms var(--ease-mech);
   }
+  .mobile-caret { color: var(--color-green); opacity: 0; }
+  .mobilenav-link:is(:hover, [aria-current]) .mobile-caret { opacity: 1; }
   .mobilenav-link:hover,
   .mobilenav-link:focus-visible {
     color: var(--color-green);
-    background: var(--color-green-faint);
+    box-shadow: inset 0 0 0 1px var(--color-green);
     text-decoration: none;
   }
-  .mobilenav-link:hover::before,
-  .mobilenav-link:focus-visible::before {
+  .mobilenav-link[aria-current] {
+    color: var(--color-neon);
+    background: var(--color-green-faint);
+    box-shadow: none;
+  }
+  .mobilenav-link[aria-current]::before {
     transform: translateY(-50%) scaleY(1);
   }
   .mobilenav-meta {

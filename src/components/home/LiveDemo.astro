@@ -15,6 +15,7 @@
 import { Picture } from "astro:assets";
 import type { Locale } from "../../i18n/routes";
 import { homeCopy } from "../../i18n/pages/home";
+import liveImg from "../../assets/media/live-transcription.png";
 import setupHomeImg from "../../assets/media/v1-6-0-setup-home.webp";
 import styleEditorImg from "../../assets/media/v1-6-0-style-editor.webp";
 
@@ -23,7 +24,7 @@ interface Props {
 }
 
 const { lang = "en" } = Astro.props;
-const copy = homeCopy(lang).demo;
+const { demo: copy, hero } = homeCopy(lang);
 
 const captures = [
   {
@@ -46,14 +47,19 @@ const captures = [
   },
 ] as const;
 
-const dialogItems = captures.map((item) => ({
+const dialogItems = [{
+  src: liveImg.src,
+  width: liveImg.width,
+  height: liveImg.height,
+  title: lang === "es" ? "Transcripción en vivo" : "Live transcription",
+  alt: hero.proofAlt,
+}, ...captures.map((item) => ({
   src: item.image.src,
   width: item.image.width,
   height: item.image.height,
   title: item.title,
   alt: item.alt,
-  caption: item.caption,
-}));
+}))];
 ---
 
 <section class="section section-glow demo" aria-labelledby="demo-h2">
@@ -77,7 +83,7 @@ const dialogItems = captures.map((item) => ({
               type="button"
               class="demo-trigger"
               data-demo-trigger
-              data-index={index}
+              data-index={index + 1}
               aria-label={`${copy.expandLabel}: ${item.title}`}
             >
               <Picture

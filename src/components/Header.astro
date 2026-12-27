@@ -57,10 +57,10 @@ const altHref = altLangPath(lang, path);
 const otherLangLabel = lang === "en" ? tt("lang.es") : tt("lang.en");
 
 // Links handed to the MobileNav drawer (already localized).
-const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
+const mobileLinks = navItems.map(({ href, label }) => ({ href, label, active: isActive(href) }));
 ---
 
-<header class="site-header" data-header>
+<header class="site-header" data-header data-hero-visible={currentPath === normalize(homeHref) ? "true" : undefined}>
   <nav
     class="container site-nav"
     aria-label={lang === "es" ? "Navegación principal" : "Primary"}
@@ -197,6 +197,19 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
   </nav>
 </header>
 
+<script>
+  const header = document.querySelector<HTMLElement>("[data-header][data-hero-visible]");
+  const hero = document.querySelector(".hero");
+  if (header && hero && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      header.toggleAttribute("data-hero-visible", entry.isIntersecting);
+    }, { rootMargin: `-${header.offsetHeight}px 0px 0px` });
+    observer.observe(hero);
+  } else {
+    header?.removeAttribute("data-hero-visible");
+  }
+</script>
+
 <style>
   .site-header {
     position: sticky;
@@ -236,6 +249,14 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
   }
   .brand-link:hover {
     text-decoration: none;
+  }
+  .site-header[data-hero-visible] .brand-link img {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .brand-link img {
+      transition: opacity 160ms var(--ease-mech);
+    }
   }
   .brand-name {
     font-weight: 800;
@@ -282,28 +303,28 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding: var(--space-2) var(--space-2);
+    padding: 10px clamp(5px, calc(5vw - 55px), 10px);
+    box-shadow: inset 0 0 0 1px var(--color-border-soft);
     border-radius: var(--radius-sm);
     white-space: nowrap;
     transition:
       color 120ms var(--ease-mech),
-      background 120ms var(--ease-mech);
+      background 120ms var(--ease-mech), box-shadow 120ms var(--ease-mech);
   }
-  /* Caret is always in the DOM (stable layout, no shift on active change);
-     it collapses to zero width until the channel is active. */
   .nav-caret {
     color: var(--color-green);
-    display: inline-block;
-    width: 0;
-    overflow: hidden;
     opacity: 0;
-    margin-right: -4px; /* cancel the row gap while collapsed */
-    transition:
-      width 140ms var(--ease-mech),
-      opacity 140ms var(--ease-mech),
-      margin-right 140ms var(--ease-mech);
+    transition: opacity 140ms var(--ease-mech);
   }
-  .nav-link:hover {
+  .nav-link:not(:hover, .is-active) .nav-label {
+    transform: translateX(calc(-0.5ch - 2px));
+  }
+  .nav-link:is(:hover, .is-active) .nav-caret {
+    opacity: 1;
+    font-weight: 700;
+  }
+  .nav-link:is(:hover, :focus-visible) {
+    box-shadow: inset 0 0 0 1px var(--color-green);
     color: var(--color-green);
     background: var(--color-green-faint);
     text-decoration: none;
@@ -312,11 +333,7 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     color: var(--color-neon);
     background: var(--color-green-faint);
   }
-  .nav-link.is-active .nav-caret {
-    width: 0.7em;
-    opacity: 1;
-    margin-right: 0;
-  }
+
   /* Active underline — a precise 2px emerald channel that animates in,
      reading as a selected/lit signal rather than a hairline. */
   .nav-link.is-active::after {
@@ -381,8 +398,11 @@ const mobileLinks = navItems.map(({ href, label }) => ({ href, label }));
     .brand-version { display: none; }
   }
   @media (min-width: 1200px) {
-    .site-nav { max-width: 1280px; gap: var(--space-2); }
-    .nav-link { padding-inline: var(--space-1); }
+    .site-nav {
+      max-width: 1360px;
+      gap: var(--space-2);
+      padding-inline: clamp(10px, calc(25vw - 290px), 32px);
+    }
     .nav-links,
     .nav-actions {
       display: flex;
